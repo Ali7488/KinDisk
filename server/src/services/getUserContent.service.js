@@ -1,19 +1,46 @@
 import { getUserFiles, getUserFolders } from "../model/get_content.model.js";
-import { logger } from "../utils/logger.js";
 
+// This retrieves the users file-system in hierarchical order
 export const getUserContent = async (id) => {
-  const folders = await getUserFolders(id);
-  const files = await getUserFiles(id);
-  logger.info("[User Content]", [folders.length, files.length]);
-  return { folders, files };
-  // const rootContent = createHeirarchy(folders, files);
-  // return rootContent;
+  const [folders, files] = await Promise.all([getUserFolders(id), getUserFiles(id)]);
+  return createHierarchy(folders, files);
 };
 
-export const createHeirarchy = (folders, files, parentId = null) => {
-  const directoryRootFolders = folders.filter((folder) => folder.parent_folder_id === parentId);
+export const createHierarchy = (folders, files, parentId = null) => {
+  const foldersByParent = new Map();
+  const filesByParent = new Map();
 
-  const directoryRootFiles = files.filter((file) => file.files_parent === parentId);
+  for (const folder of folders) {
+    const parent = folder.parent_folder_id;
 
-  return { directoryRootFolders, directoryRootFiles };
+    if (!foldersByParent.has(parent)) {
+      foldersByParent.set(parent, []);
+    }
+
+    foldersByParent.get(parent).push(folder);
+  }
+
+  for (const file of files) {
+    const parent = file.files_parent;
+
+    if (!filesByParent.has(parent)) {
+      filesByParent.set(parent, []);
+    }
+
+    filesByParent.get(parent).push(file);
+  }
+
+  const buildHierarchy = (parent) => {
+    const childFolders = foldersByParent.get(parent) ?? [];
+    const childFiles = filesByParent.get(parent) ?? [];
+
+    return {
+      folders: childFolders.map((folder) => ({
+        ...folder,
+        ...buildHierarchy(folder.folder_id),
+      })),
+      files: childFiles,
+    };
+  };
+  return buildHierarchy(parentId);
 };
