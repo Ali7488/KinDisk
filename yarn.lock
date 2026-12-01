@@ -317,9 +317,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dbmate/darwin-arm64@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/darwin-arm64@npm:2.38.2"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@dbmate/darwin-x64@npm:2.37.0":
   version: 2.37.0
   resolution: "@dbmate/darwin-x64@npm:2.37.0"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@dbmate/darwin-x64@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/darwin-x64@npm:2.38.2"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
@@ -331,9 +345,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dbmate/linux-arm64@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/linux-arm64@npm:2.38.2"
+  conditions: os=linux & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@dbmate/linux-arm@npm:2.37.0":
   version: 2.37.0
   resolution: "@dbmate/linux-arm@npm:2.37.0"
+  conditions: os=linux & cpu=arm
+  languageName: node
+  linkType: hard
+
+"@dbmate/linux-arm@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/linux-arm@npm:2.38.2"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
@@ -345,6 +373,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dbmate/linux-ia32@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/linux-ia32@npm:2.38.2"
+  conditions: os=linux & cpu=ia32
+  languageName: node
+  linkType: hard
+
 "@dbmate/linux-x64@npm:2.37.0":
   version: 2.37.0
   resolution: "@dbmate/linux-x64@npm:2.37.0"
@@ -352,9 +387,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dbmate/linux-x64@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/linux-x64@npm:2.38.2"
+  conditions: os=linux & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@dbmate/win32-x64@npm:2.37.0":
   version: 2.37.0
   resolution: "@dbmate/win32-x64@npm:2.37.0"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@dbmate/win32-x64@npm:2.38.2":
+  version: 2.38.2
+  resolution: "@dbmate/win32-x64@npm:2.38.2"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -1498,6 +1547,38 @@ __metadata:
   languageName: node
   linkType: hard
 
+"dbmate@npm:^2.38.2":
+  version: 2.38.2
+  resolution: "dbmate@npm:2.38.2"
+  dependencies:
+    "@dbmate/darwin-arm64": "npm:2.38.2"
+    "@dbmate/darwin-x64": "npm:2.38.2"
+    "@dbmate/linux-arm": "npm:2.38.2"
+    "@dbmate/linux-arm64": "npm:2.38.2"
+    "@dbmate/linux-ia32": "npm:2.38.2"
+    "@dbmate/linux-x64": "npm:2.38.2"
+    "@dbmate/win32-x64": "npm:2.38.2"
+  dependenciesMeta:
+    "@dbmate/darwin-arm64":
+      optional: true
+    "@dbmate/darwin-x64":
+      optional: true
+    "@dbmate/linux-arm":
+      optional: true
+    "@dbmate/linux-arm64":
+      optional: true
+    "@dbmate/linux-ia32":
+      optional: true
+    "@dbmate/linux-x64":
+      optional: true
+    "@dbmate/win32-x64":
+      optional: true
+  bin:
+    dbmate: dist/cli.js
+  checksum: 10c0/6a4a4308d87ab991d5b363c6701ddb44ab9f6796f5c7a452fb2d1f3cdd9894a3f929d0b19118d43e165eeae1eb5a529b20e76d4c86b75bc40a7016973fe2a376
+  languageName: node
+  linkType: hard
+
 "debug@npm:^4.1.0, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.4.0, debug@npm:^4.4.3":
   version: 4.4.3
   resolution: "debug@npm:4.4.3"
@@ -2375,6 +2456,7 @@ __metadata:
   dependencies:
     "@eslint/js": "npm:^10.0.1"
     concurrently: "npm:^9.2.1"
+    dbmate: "npm:^2.38.2"
     eslint: "npm:^10.12.0"
     eslint-config-prettier: "npm:^10.1.5"
     eslint-plugin-react-hooks: "npm:^7.1.1"
