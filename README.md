@@ -77,19 +77,40 @@ You need **Node.js 24+**, **Yarn 4**, and **Docker with Compose**.
    yarn install
    ```
 
-2. Copy `.env.example` to `.env` and `server/.env.example` to `server/.env`. Set your local PostgreSQL credentials and ensure `KINDISK_*` values in the root environment match the corresponding `DB_*` values in the server environment. Do **not** commit your real `.env` files.
+2. Copy `.env.example` to `.env` and `server/.env.example` to `server/.env`.
 
-3. Start the database, migrate, and populate the development records:
+   - In the root `.env`, set `KINDISK_USER=postgres`, `KINDISK_PASSWORD` to your administrator password, and `KINDISK_DBNAME=kindisk_dev`.
+   - In `server/.env`, set `DB_HOST=127.0.0.1`, `DB_PORT=5435`, `DB_NAME=kindisk_dev`, `DB_USER=kindisk_app`, and `DB_PASSWORD` to a separate application password.
+   - Set `DATABASE_URL=postgres://postgres:ADMIN_PASSWORD@127.0.0.1:5435/kindisk_dev?sslmode=disable` in `server/.env`, replacing `ADMIN_PASSWORD` with the administrator password (URL-encoded as needed). Dbmate uses this administrator connection for migrations; Express uses the restricted `DB_*` credentials.
+
+   Do **not** commit either real `.env` file.
+
+3. Start PostgreSQL and apply the migrations:
 
    ```bash
-   docker compose up -d
+   docker compose up -d db
    yarn db:migrate
+   ```
+
+   Wait for PostgreSQL to finish initializing before running migrations. Continue only after the migrations succeed, including the application-role migration.
+
+4. On a fresh database installation, set the application role's password:
+
+   ```bash
+   docker compose exec db psql -U postgres -d kindisk_dev -c '\password kindisk_app'
+   ```
+
+   Enter the same password as `DB_PASSWORD` in `server/.env` when prompted. The application-role migration creates the role and grants its permissions, but intentionally does not store its password in Git. This step is only needed on a fresh PostgreSQL cluster or when changing the application password, not on every container restart.
+
+5. Optionally populate the development records:
+
+   ```bash
    yarn db:seed
    ```
 
    **Warning:** `yarn db:seed` resets and replaces the *development* records. Never run it against a database containing data you need to keep.
 
-4. Start the API and frontend:
+6. Start the API and frontend:
 
    ```bash
    yarn dev
