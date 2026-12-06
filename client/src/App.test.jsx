@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import App from "./App.jsx";
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.stubGlobal("fetch", vi.fn());
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
@@ -91,4 +92,48 @@ test("remounting starts over instead of persisting folders", () => {
   unmount();
   render(<App />);
   expect(screen.queryByRole("button", { name: "Temporary" })).not.toBeInTheDocument();
+});
+
+test("direct /login route is a labeled mock and accepts empty fields", () => {
+  window.history.replaceState(null, "", "/login");
+  render(<App />);
+  expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+  expect(screen.getByText("Mock sign-in only")).toBeInTheDocument();
+  expect(screen.getByLabelText("Demo username (optional)")).toBeInTheDocument();
+  expect(screen.getByLabelText("Demo password (optional)")).toHaveAttribute("type", "password");
+  fireEvent.click(screen.getByRole("button", { name: "Continue to mock" }));
+  expect(window.location.pathname).toBe("/");
+  expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+  expect(document.getElementById("files")).toHaveFocus();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test("mock sign-in discards fictional inputs, never serializes them and resets on return", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("link", { name: "Mock sign-in" }));
+  expect(document.getElementById("login")).toHaveFocus();
+  fireEvent.change(screen.getByLabelText("Demo username (optional)"), {
+    target: { value: "fictional-reviewer" },
+  });
+  fireEvent.change(screen.getByLabelText("Demo password (optional)"), {
+    target: { value: "made-up-text" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Continue to mock" }));
+  expect(window.location.search).toBe("");
+  expect(window.history.state).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: "Mock sign-in" }));
+  expect(screen.getByLabelText("Demo username (optional)")).toHaveValue("");
+  expect(screen.getByLabelText("Demo password (optional)")).toHaveValue("");
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test("browse link and browser history navigation leave the file view accessible", () => {
+  window.history.replaceState(null, "", "/login");
+  render(<App />);
+  fireEvent.click(screen.getByRole("link", { name: "Browse files instead" }));
+  expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+  window.history.replaceState(null, "", "/login");
+  fireEvent.popState(window);
+  expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+  expect(fetch).not.toHaveBeenCalled();
 });

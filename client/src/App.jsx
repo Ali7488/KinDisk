@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import MockLogin from "./MockLogin.jsx";
 
 const SAMPLE_ITEMS = [
   {
@@ -158,7 +159,7 @@ function NewFolderDialog({ onCreate, onClose }) {
   );
 }
 
-function Workspace({ sample, onToggleSample }) {
+function Workspace({ sample, onToggleSample, onOpenLogin }) {
   const [items, setItems] = useState(sample ? SAMPLE_ITEMS : []);
   const [path, setPath] = useState([]);
   const [query, setQuery] = useState("");
@@ -233,7 +234,12 @@ function Workspace({ sample, onToggleSample }) {
       <div className="workspace-body">
         <header className="topbar">
           <span>{sample ? "Sample layout · fictional items" : "Local preview"}</span>
-          <span className="session-label">Session only</span>
+          <div className="topbar-actions">
+            <span className="session-label">Session only</span>
+            <a href="/login" onClick={onOpenLogin}>
+              Mock sign-in
+            </a>
+          </div>
         </header>
         <main id="files" className="file-area" tabIndex={-1}>
           <nav className="breadcrumbs" aria-label="Folder path">
@@ -351,11 +357,53 @@ function Workspace({ sample, onToggleSample }) {
 
 export default function App() {
   const [sample, setSample] = useState(false);
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+  const hasNavigated = useRef(false);
+
+  useEffect(() => {
+    function onPopState() {
+      hasNavigated.current = true;
+      setSample(false);
+      setPathname(window.location.pathname);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title = pathname === "/login" ? "Sign in · KinDisk mock" : "KinDisk mock";
+    if (hasNavigated.current) {
+      document.getElementById(pathname === "/login" ? "login" : "files")?.focus();
+    }
+  }, [pathname]);
+
+  function goTo(path) {
+    hasNavigated.current = true;
+    window.history.pushState(null, "", path);
+    setSample(false);
+    setPathname(path);
+  }
+
+  function followLink(event, path) {
+    // Preserve ordinary link behavior for opening a separate tab or window.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    goTo(path);
+  }
+
+  if (pathname === "/login") {
+    return (
+      <MockLogin onContinue={() => goTo("/")} onBrowseFiles={(event) => followLink(event, "/")} />
+    );
+  }
+
   return (
     <Workspace
       key={String(sample)}
       sample={sample}
       onToggleSample={() => setSample((current) => !current)}
+      onOpenLogin={(event) => followLink(event, "/login")}
     />
   );
 }

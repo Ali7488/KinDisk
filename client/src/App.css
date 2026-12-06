@@ -472,3 +472,127 @@
     min-height: 30px;
   }
 }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.topbar-actions a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+.login-page {
+  min-height: 100dvh;
+}
+.login-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 88px;
+  padding: 24px 36px;
+}
+.login-header .brand {
+  padding: 0;
+}
+.login-header > span:last-child {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.login-main {
+  display: grid;
+  justify-items: center;
+  padding: clamp(30px, 9vh, 90px) 20px 48px;
+}
+.login-panel {
+  width: min(100%, 410px);
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.login-eyebrow {
+  margin-bottom: 12px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.login-panel h1 {
+  font-size: 25px;
+  font-weight: 550;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+.login-note {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.login-panel form {
+  margin-top: 30px;
+}
+.login-panel label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.login-panel label span {
+  color: var(--color-text-muted);
+}
+.login-panel input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #a8b0a8;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+}
+.login-panel input + label {
+  margin-top: 22px;
+}
+.login-panel input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+  font-size: 13px;
+}
+.login-panel .primary-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 26px;
+}
+.login-back {
+  display: block;
+  width: fit-content;
+  margin: 20px auto 0;
+  padding-block: 4px;
+  color: var(--color-primary);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+.login-footnote {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .topbar-actions {
+    gap: 14px;
+  }
+  .topbar-actions .session-label {
+    display: none;
+  }
+  .login-header {
+    min-height: 76px;
+    padding: 20px 24px;
+  }
+  .login-main {
+    padding: 28px 16px 32px;
+  }
+  .login-panel {
+    padding: 26px 24px;
+  }
+}
