@@ -33,28 +33,6 @@
   text-align: left;
   font-weight: 600;
 }
-.rail-footer {
-  margin-top: auto;
-  padding: 64px 14px 0;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-.mock-label {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.rail-footer p {
-  margin: 7px 0 15px;
-}
-.sample-toggle {
-  border: 0;
-  padding: 0;
-  background: none;
-  text-align: left;
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .workspace-body {
   min-width: 0;
   display: flex;
@@ -288,11 +266,6 @@
   color: var(--color-text-muted);
   font-size: 13px;
 }
-.sample-note {
-  margin-top: 28px;
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
 .skip-link {
   position: fixed;
   left: 16px;
@@ -410,18 +383,6 @@
     width: fit-content;
     padding: 9px 13px;
   }
-  .rail-footer {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 16px;
-    margin-top: 0;
-    padding: 0;
-  }
-  .rail-footer p {
-    display: none;
-  }
   .topbar {
     height: 44px;
     padding: 0 20px;
@@ -465,9 +426,6 @@
   .empty-state {
     padding: 90px 0 110px;
   }
-  .sample-toggle {
-    min-height: 28px;
-  }
   .folder-link {
     min-height: 30px;
   }
@@ -496,10 +454,6 @@
 .login-header .brand {
   padding: 0;
 }
-.login-header > span:last-child {
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
 .login-main {
   display: grid;
   justify-items: center;
@@ -511,11 +465,6 @@
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-surface);
-}
-.login-eyebrow {
-  margin-bottom: 12px;
-  color: var(--color-text-muted);
-  font-size: 12px;
 }
 .login-panel h1 {
   font-size: 25px;
@@ -536,9 +485,6 @@
   margin-bottom: 8px;
   font-size: 13px;
 }
-.login-panel label span {
-  color: var(--color-text-muted);
-}
 .login-panel input {
   width: 100%;
   min-height: 44px;
@@ -551,11 +497,6 @@
 }
 .login-panel input + label {
   margin-top: 22px;
-}
-.login-panel input::placeholder {
-  color: var(--color-text-muted);
-  opacity: 1;
-  font-size: 13px;
 }
 .login-panel .primary-button {
   width: 100%;
@@ -571,19 +512,9 @@
   font-size: 13px;
   text-underline-offset: 3px;
 }
-.login-footnote {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
 @media (max-width: 640px) {
   .topbar-actions {
     gap: 14px;
-  }
-  .topbar-actions .session-label {
-    display: none;
   }
   .login-header {
     min-height: 76px;
@@ -595,4 +526,15 @@
   .login-panel {
     padding: 26px 24px;
   }
+}
+
+.login-panel input:disabled {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.primary-button:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
