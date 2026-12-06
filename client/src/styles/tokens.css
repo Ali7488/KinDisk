@@ -11,7 +11,21 @@
   --color-primary-soft: #e5ebe3;
   --color-on-primary: #fff;
   --color-danger: #9f3737;
-  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --radius-sm: 6px;
   --radius-md: 8px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-background: #191e1b;
+  --color-surface: #212823;
+  --color-surface-muted: #303b33;
+  --color-text: #e5eae5;
+  --color-text-muted: #b1beb4;
+  --color-border: #3a463d;
+  --color-primary: #9abfa5;
+  --color-primary-hover: #b3d4bd;
+  --color-primary-soft: #344d3d;
+  --color-on-primary: #17291e;
+  --color-danger: #f1a19c;
 }

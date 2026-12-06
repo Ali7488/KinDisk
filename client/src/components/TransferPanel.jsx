@@ -1,0 +1,56 @@
+import { useState } from "react";
+import { formatBytes } from "../lib/format.js";
+export default function TransferPanel({ jobs = [] }) {
+  const [expanded, setExpanded] = useState(true);
+  if (!jobs.length) return null;
+  return (
+    <aside className="transfer-panel" aria-label="Transfers">
+      <button
+        className="transfer-heading"
+        aria-expanded={expanded}
+        aria-controls="transfer-list"
+        onClick={() => setExpanded((value) => !value)}
+      >
+        Transfers ({jobs.length}) <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+      </button>
+      {expanded && (
+        <ul id="transfer-list">
+          {jobs.map((job) => {
+            const known =
+              Number.isFinite(job.totalBytes) &&
+              job.totalBytes > 0 &&
+              Number.isFinite(job.completedBytes) &&
+              job.completedBytes >= 0;
+            const percent = known
+              ? Math.min(100, (job.completedBytes / job.totalBytes) * 100)
+              : null;
+            return (
+              <li key={job.id}>
+                <div className="transfer-name">
+                  {job.direction === "download" ? "Download" : "Upload"}: {job.name}
+                </div>
+                <div
+                  className="transfer-track"
+                  role="progressbar"
+                  aria-label={job.name}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percent ?? undefined}
+                  aria-valuetext={known ? `${Math.floor(percent)}%` : "Progress unavailable"}
+                >
+                  <span style={{ width: `${percent ?? 0}%` }} />
+                </div>
+                <small>
+                  {known
+                    ? `${formatBytes(job.completedBytes)} / ${formatBytes(job.totalBytes)}`
+                    : "Progress unavailable"}
+                  {job.status ? ` · ${job.status}` : ""}
+                </small>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </aside>
+  );
+}

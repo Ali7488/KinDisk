@@ -1,46 +1,170 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
 import FileBrowser from "./FileBrowser.jsx";
 import LoginPage from "./LoginPage.jsx";
-
-export default function App() {
-  const [pathname, setPathname] = useState(() => window.location.pathname);
-  const hasNavigated = useRef(false);
-
-  useEffect(() => {
-    function onPopState() {
-      hasNavigated.current = true;
-      setPathname(window.location.pathname);
-    }
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+import Brand from "./Brand.jsx";
+import Icon from "./Icon.jsx";
+import SettingsPage from "./SettingsPage.jsx";
+import NotFound from "./NotFound.jsx";
+import { PreferencesProvider } from "./Preferences.jsx";
+import StorageMeter from "./components/StorageMeter.jsx";
+import TransferPanel from "./components/TransferPanel.jsx";
+const EMPTY = [];
+const pages = [
+  ["/", "My files", "drive"],
+  ["/shared", "Shared", "shared"],
+  ["/settings", "Settings", "settings"],
+  ["/admin-settings", "Admin Settings", "admin"],
+];
+function readLocation() {
+  return window.location.pathname + window.location.search;
+}
+function Application({
+  items: suppliedItems = EMPTY,
+  sharedItems = EMPTY,
+  storage,
+  transfers = EMPTY,
+  loading = false,
+  authState = "pending",
+}) {
+  const [location, setLocation] = useState(readLocation);
+  const [localItems, setLocalItems] = useState([]);
+  const items = [...suppliedItems, ...localItems];
+  const [collapsed, setCollapsed] = useState(false);
+  const navigated = useRef(false);
+  const path = location.split("?")[0];
+  const query = new URLSearchParams(location.split("?")[1]);
+  const navigate = useCallback((target, { replace = false } = {}) => {
+    if (!replace)
+      window.history.replaceState({ ...window.history.state, scrollY: window.scrollY }, "");
+    window.history[replace ? "replaceState" : "pushState"]({ scrollY: 0 }, "", target);
+    navigated.current = true;
+    setLocation(readLocation());
   }, []);
-
   useEffect(() => {
-    document.title = pathname === "/login" ? "Sign in · KinDisk" : "KinDisk";
-    if (hasNavigated.current) {
-      document.getElementById(pathname === "/login" ? "login" : "files")?.focus();
+    function pop() {
+      navigated.current = true;
+      setLocation(readLocation());
     }
-  }, [pathname]);
-
-  function goTo(path) {
-    hasNavigated.current = true;
-    window.history.pushState(null, "", path);
-    setPathname(path);
-  }
-
-  function followLink(event, path) {
-    // Preserve ordinary link behavior for opening a separate tab or window.
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  useEffect(() => {
+    document.title = `${pages.find((page) => page[0] === path)?.[1] ?? (path === "/login" ? "Sign in" : "Page not found")} · KinDisk`;
+    if (navigated.current)
+      document.getElementById(path === "/login" ? "login" : "page-content")?.focus();
+  }, [path]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      window.scrollTo(0, window.history.state?.scrollY ?? 0),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [location]);
+  function link(event, target) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    goTo(path);
+    navigate(target);
   }
-
-  if (pathname === "/login") {
-    return <LoginPage onBrowseFiles={(event) => followLink(event, "/")} />;
+  function changeFileLocation({ folder, search }, replace = false) {
+    const params = new URLSearchParams();
+    if (folder) params.set("folder", folder);
+    if (search) params.set("q", search);
+    navigate(`${path}${params.size ? `?${params}` : ""}`, { replace });
   }
-
-  // File data and writes are intentionally unconnected until backend integration.
-  return <FileBrowser onOpenLogin={(event) => followLink(event, "/login")} />;
+  async function createItem({ name, parentId, kind }) {
+    setLocalItems((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        name,
+        parent: parentId,
+        kind,
+        createdAt: new Date().toISOString(),
+        sizeBytes: null,
+        local: true,
+      },
+    ]);
+  }
+  if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
+  const knownPage = pages.some((page) => page[0] === path);
+  return (
+    <div className={`workspace ${collapsed ? "is-collapsed" : ""}`}>
+      <a className="skip-link" href="#page-content">
+        Skip to content
+      </a>
+      <aside className="rail" aria-label="Workspace">
+        <Brand compact={collapsed} />
+        <button
+          className="plain-button rail-toggle"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          {collapsed ? "»" : "«"}
+        </button>
+        <nav aria-label="Main navigation">
+          {pages.map(([href, label, icon]) => (
+            <a
+              key={href}
+              href={href}
+              className="nav-item"
+              aria-label={label}
+              aria-current={path === href ? "page" : undefined}
+              onClick={(event) => link(event, href)}
+            >
+              <Icon name={icon} />
+              <span className="nav-label">{label}</span>
+            </a>
+          ))}
+        </nav>
+        <StorageMeter used={storage?.used ?? null} total={storage?.total ?? null} />
+      </aside>
+      <div className="workspace-body">
+        <header className="topbar">
+          <span>{pages.find((page) => page[0] === path)?.[1] ?? "KinDisk"}</span>
+          <div className="topbar-actions">
+            <a href="/login" onClick={(event) => link(event, "/login")}>
+              Sign in
+            </a>
+          </div>
+        </header>
+        <main
+          id="page-content"
+          className={`file-area ${["/", "/shared"].includes(path) ? "file-content" : "page-content"}`}
+          tabIndex={-1}
+        >
+          {path === "/" || path === "/shared" ? (
+            <FileBrowser
+              key={path}
+              items={path === "/" ? items : sharedItems}
+              title={path === "/shared" ? "Shared" : "My files"}
+              folderId={query.get("folder")}
+              search={query.get("q") ?? ""}
+              onLocationChange={changeFileLocation}
+              onCreateItem={path === "/" ? createItem : undefined}
+              loading={loading}
+            />
+          ) : path === "/settings" ? (
+            <SettingsPage />
+          ) : path === "/admin-settings" ? (
+            <>
+              <h1>Admin Settings</h1>
+              <p className="page-description">Administrative settings are unavailable.</p>
+            </>
+          ) : !knownPage ? (
+            <NotFound authState={authState} navigate={navigate} link={link} />
+          ) : null}
+        </main>
+      </div>
+      <TransferPanel jobs={transfers} />
+    </div>
+  );
+}
+export default function App(props) {
+  return (
+    <PreferencesProvider>
+      <Application {...props} />
+    </PreferencesProvider>
+  );
 }

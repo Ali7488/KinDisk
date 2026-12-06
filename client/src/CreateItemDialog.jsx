@@ -1,28 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
-
-export default function NewFolderDialog({ onCreate, onClose }) {
-  const dialog = useRef(null);
-  const nameInput = useRef(null);
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-
+import { validateName } from "./lib/files.js";
+export default function CreateItemDialog({ kind, onCreate, onClose }) {
+  const dialog = useRef(null),
+    input = useRef(null);
+  const [name, setName] = useState(""),
+    [error, setError] = useState(""),
+    [pending, setPending] = useState(false);
+  const noun = kind.toLowerCase();
   useEffect(() => {
     dialog.current.showModal();
-    nameInput.current.focus();
+    input.current.focus();
   }, []);
-
   function close() {
-    if (pending) return;
-    dialog.current.close();
-    onClose();
+    if (!pending) {
+      dialog.current.close();
+      onClose();
+    }
   }
-
   async function submit(event) {
     event.preventDefault();
-    if (!name.trim()) {
-      setError("Enter a folder name.");
+    const invalid = validateName(name, kind);
+    if (invalid) {
+      setError(invalid);
       return;
     }
     setPending(true);
@@ -31,17 +31,16 @@ export default function NewFolderDialog({ onCreate, onClose }) {
       dialog.current.close();
       onClose();
     } catch {
-      setError("The folder could not be created. Try again.");
+      setError(`The ${noun} could not be created. Try again.`);
     } finally {
       setPending(false);
     }
   }
-
   return (
     <dialog
       ref={dialog}
       className="folder-dialog"
-      aria-labelledby="dialog-title"
+      aria-labelledby="create-title"
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -49,21 +48,23 @@ export default function NewFolderDialog({ onCreate, onClose }) {
     >
       <form onSubmit={submit}>
         <div className="dialog-heading">
-          <h2 id="dialog-title">New folder</h2>
+          <h2 id="create-title">Create {noun}</h2>
           <button
             type="button"
             className="icon-button"
             aria-label="Close dialog"
-            onClick={close}
             disabled={pending}
+            onClick={close}
           >
             <Icon name="close" />
           </button>
         </div>
-        <label htmlFor="folder-name">Folder name</label>
+        <label htmlFor="item-name">
+          {kind} name{kind === "File" ? " (include extension)" : ""}
+        </label>
         <input
-          id="folder-name"
-          ref={nameInput}
+          ref={input}
+          id="item-name"
           value={name}
           onChange={(event) => {
             setName(event.target.value);
@@ -72,19 +73,20 @@ export default function NewFolderDialog({ onCreate, onClose }) {
           maxLength={120}
           disabled={pending}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? "folder-error" : undefined}
+          aria-describedby={error ? "item-error" : undefined}
         />
         {error && (
-          <p id="folder-error" className="field-error" role="alert">
+          <p id="item-error" role="alert" className="field-error">
             {error}
           </p>
         )}
+        <p className="local-note">This item stays in memory and is not saved.</p>
         <div className="dialog-actions">
-          <button type="button" className="plain-button" onClick={close} disabled={pending}>
+          <button type="button" className="plain-button" disabled={pending} onClick={close}>
             Cancel
           </button>
-          <button type="submit" className="primary-button" disabled={pending}>
-            {pending ? "Creating…" : "Create folder"}
+          <button className="primary-button" disabled={pending}>
+            {pending ? "Creating…" : `Create ${noun}`}
           </button>
         </div>
       </form>
