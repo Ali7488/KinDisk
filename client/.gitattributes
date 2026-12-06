@@ -1,0 +1,3 @@
+# Preserve original upstream notice bytes, including CRLF, without whitespace noise.
+fonts/** whitespace=cr-at-eol
+public/notices/** whitespace=cr-at-eol

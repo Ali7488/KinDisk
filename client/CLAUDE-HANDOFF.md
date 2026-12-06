@@ -69,3 +69,5 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 - `07586a6`: pinned local IBM typography and exact redistributed notices/assets; three asset verification tests brought the suite to 41. The final documentation/evidence commit is discoverable in this file’s Git history and the package commit ledger, avoiding a self-referential hash.
 
 - Final acceptance rerun also exercised the native folder picker with a two-file test directory, alongside a native file picker and synthetic external-file drop; byte-read counters stayed zero. Final theme-aware link styling was inspected. All 13 browser groups and 41 tests passed after fixes; backend remained stopped.
+
+- `5a262e5`: canonical handoff and final verified acceptance record. Patch-tree replay then exposed expected CRLF whitespace warnings in preserved upstream notices and the derived CSV. Upstream bytes remain untouched; client attributes recognize CRLF for vendor notice paths, and only the derived inventory is normalized to LF. The commit ledger includes the final follow-up without rewriting history.
