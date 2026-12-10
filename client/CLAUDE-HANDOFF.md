@@ -72,3 +72,10 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 
 - `5a262e5`: canonical handoff and final verified acceptance record. Patch-tree replay then exposed expected CRLF whitespace warnings in preserved upstream notices and the derived CSV. Upstream bytes remain untouched; client attributes recognize CRLF for vendor notice paths, and only the derived inventory is normalized to LF. The commit ledger includes the final follow-up without rewriting history.
 - `95b3cd1`: normalized the derived CSV and retained upstream notice whitespace. Full-range review also identified original trailing spaces in IBM/Vite notices, not authored code defects. Vendor font/notice paths now explicitly disable EOL conversion and whitespace cleanup so exact license-byte tests work across checkouts; authored-code full-range diff checks remain enabled. No upstream legal text was reformatted.
+
+## Contents API wiring — 2026-12-10
+
+- `src/main.jsx` now mounts `src/ContentsApp.jsx`, which loads `GET /api/user/contents` and passes `items`, `loading`, `error` and `onRefresh` into App. App itself still makes no requests, so its tests and supplied-state seams are unchanged.
+- `src/lib/contents.js` is the only file that knows the server's nested `{folders, files}` shape. It flattens it into the display model above (`kind` is `Folder` or `File`; BIGINT `storage_used` becomes `sizeBytes` only when it is a safe integer). Replace it when the Axios + TanStack Query layer lands.
+- App shows a load error as an alert on `/` and a Refresh button in the top bar on `/`, matching what main's contents view did.
+- The API does not select `files.created_at`, so the Uploaded column shows "—". The adapter already reads `created_at` if the query adds it. Backend unchanged.
