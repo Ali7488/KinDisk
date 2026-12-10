@@ -25,6 +25,8 @@ function Application({
   storage,
   transfers = EMPTY,
   loading = false,
+  error = "",
+  onRefresh,
   authState = "pending",
 }) {
   const [location, setLocation] = useState(readLocation);
@@ -124,6 +126,11 @@ function Application({
         <header className="topbar">
           <span>{pages.find((page) => page[0] === path)?.[1] ?? "KinDisk"}</span>
           <div className="topbar-actions">
+            {onRefresh && path === "/" && (
+              <button type="button" className="plain-button" onClick={onRefresh} disabled={loading}>
+                Refresh
+              </button>
+            )}
             <a href="/login" onClick={(event) => link(event, "/login")}>
               Sign in
             </a>
@@ -134,6 +141,11 @@ function Application({
           className={`file-area ${["/", "/shared"].includes(path) ? "file-content" : "page-content"}`}
           tabIndex={-1}
         >
+          {path === "/" && error && (
+            <p className="field-error" role="alert">
+              Could not load your files: {error}
+            </p>
+          )}
           {path === "/" || path === "/shared" ? (
             <FileBrowser
               key={path}
