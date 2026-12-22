@@ -1,0 +1,16 @@
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 8px 20px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 13px;
+  text-align: center;
+}
+@media (min-width: 641px) {
+  .demo-banner + .workspace .rail {
+    top: 36px;
+    height: calc(100dvh - 36px);
+  }
+}

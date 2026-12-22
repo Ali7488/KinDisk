@@ -1,0 +1,4 @@
+# Preserve upstream legal/font bytes verbatim, including original spaces and EOLs.
+# Authored code remains subject to the normal whitespace checks.
+fonts/** -text -whitespace
+public/notices/** -text -whitespace

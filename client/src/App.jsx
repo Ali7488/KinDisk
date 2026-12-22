@@ -1,153 +1,185 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
-
-const CONTENTS_URL = "/api/user/contents";
-
-function displayBytes(value) {
-  if (value == null) return "—";
-
-  // PostgreSQL BIGINT values arrive as strings; avoid losing precision.
-  try {
-    return `${BigInt(value).toLocaleString("en-CA")} B`;
-  } catch {
-    return "—";
-  }
+import FileBrowser from "./FileBrowser.jsx";
+import LoginPage from "./LoginPage.jsx";
+import Brand from "./Brand.jsx";
+import Icon from "./Icon.jsx";
+import SettingsPage from "./SettingsPage.jsx";
+import NotFound from "./NotFound.jsx";
+import { PreferencesProvider } from "./Preferences.jsx";
+import StorageMeter from "./components/StorageMeter.jsx";
+import TransferPanel from "./components/TransferPanel.jsx";
+const EMPTY = [];
+const pages = [
+  ["/", "My files", "drive"],
+  ["/shared", "Shared", "shared"],
+  ["/settings", "Settings", "settings"],
+  ["/admin-settings", "Admin Settings", "admin"],
+];
+function readLocation() {
+  return window.location.pathname + window.location.search;
 }
-
-export default function App() {
-  const [content, setContent] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [refreshCount, setRefreshCount] = useState(0);
-
+function Application({
+  items: suppliedItems = EMPTY,
+  sharedItems = EMPTY,
+  storage,
+  transfers = EMPTY,
+  loading = false,
+  error = "",
+  onRefresh,
+  authState = "pending",
+}) {
+  const [location, setLocation] = useState(readLocation);
+  const [localItems, setLocalItems] = useState([]);
+  const items = [...suppliedItems, ...localItems];
+  const [collapsed, setCollapsed] = useState(false);
+  const navigated = useRef(false);
+  const path = location.split("?")[0];
+  const query = new URLSearchParams(location.split("?")[1]);
+  const navigate = useCallback((target, { replace = false } = {}) => {
+    if (!replace)
+      window.history.replaceState({ ...window.history.state, scrollY: window.scrollY }, "");
+    window.history[replace ? "replaceState" : "pushState"]({ scrollY: 0 }, "", target);
+    navigated.current = true;
+    setLocation(readLocation());
+  }, []);
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadContents() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const response = await fetch(CONTENTS_URL, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`Request failed (HTTP ${response.status}).`);
-        }
-
-        const data = await response.json();
-        if (!Array.isArray(data.folders) || !Array.isArray(data.files)) {
-          throw new Error("The API returned an unexpected contents format.");
-        }
-
-        if (!controller.signal.aborted) setContent(data);
-      } catch (caughtError) {
-        if (controller.signal.aborted) return;
-
-        setContent(null);
-        setError(caughtError instanceof Error ? caughtError.message : "Unable to load contents.");
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
+    function pop() {
+      navigated.current = true;
+      setLocation(readLocation());
     }
-
-    void loadContents();
-    return () => controller.abort();
-  }, [refreshCount]);
-
-  const folders = content?.folders ?? [];
-  const files = content?.files ?? [];
-
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  useEffect(() => {
+    document.title = `${pages.find((page) => page[0] === path)?.[1] ?? (path === "/login" ? "Sign in" : "Page not found")} · KinDisk`;
+    if (navigated.current)
+      document.getElementById(path === "/login" ? "login" : "page-content")?.focus();
+  }, [path]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      window.scrollTo(0, window.history.state?.scrollY ?? 0),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [location]);
+  function link(event, target) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    navigate(target);
+  }
+  function changeFileLocation({ folder, search }, replace = false) {
+    const params = new URLSearchParams();
+    if (folder) params.set("folder", folder);
+    if (search) params.set("q", search);
+    navigate(`${path}${params.size ? `?${params}` : ""}`, { replace });
+  }
+  async function createItem({ name, parentId, kind }) {
+    setLocalItems((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        name,
+        parent: parentId,
+        kind,
+        createdAt: new Date().toISOString(),
+        sizeBytes: null,
+        local: true,
+      },
+    ]);
+  }
+  if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
+  const knownPage = pages.some((page) => page[0] === path);
   return (
-    <main className="app container">
-      <header className="app__header">
-        <div>
-          <h1>KinDisk</h1>
-          <p>Development view: current seeded user's file and folder metadata.</p>
-        </div>
+    <div
+      className={`workspace ${collapsed ? "is-collapsed" : ""} ${transfers.length ? "has-transfers" : ""}`}
+    >
+      <a className="skip-link" href="#page-content">
+        Skip to content
+      </a>
+      <aside className="rail" aria-label="Workspace">
+        <Brand compact={collapsed} />
         <button
-          type="button"
-          onClick={() => setRefreshCount((count) => count + 1)}
-          disabled={loading}
+          className="plain-button rail-toggle"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed((value) => !value)}
         >
-          Refresh
+          {collapsed ? "»" : "«"}
         </button>
-      </header>
-
-      {loading && <p role="status">Loading contents…</p>}
-      {error && <p role="alert">Could not load contents: {error}</p>}
-
-      {!loading && !error && (
-        <>
-          <section aria-labelledby="folder-heading">
-            <h2 id="folder-heading">Folders ({folders.length})</h2>
-            <div className="app__table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Folder name</th>
-                    <th scope="col">Folder ID</th>
-                    <th scope="col">Parent folder ID</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {folders.length === 0 ? (
-                    <tr>
-                      <td colSpan={3}>No folders found.</td>
-                    </tr>
-                  ) : (
-                    folders.map((folder) => (
-                      <tr key={folder.folder_id}>
-                        <td>{folder.folder_name}</td>
-                        <td><code>{folder.folder_id}</code></td>
-                        <td><code>{folder.parent_folder_id ?? "Root"}</code></td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section aria-labelledby="file-heading">
-            <h2 id="file-heading">Files ({files.length})</h2>
-            <div className="app__table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">File name</th>
-                    <th scope="col">File ID</th>
-                    <th scope="col">Folder ID</th>
-                    <th scope="col">Size</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {files.length === 0 ? (
-                    <tr>
-                      <td colSpan={4}>No files found.</td>
-                    </tr>
-                  ) : (
-                    files.map((file) => (
-                      <tr key={file.file_id}>
-                        <td>{file.file_name}</td>
-                        <td><code>{file.file_id}</code></td>
-                        <td><code>{file.files_parent ?? "Root"}</code></td>
-                        <td className="app__number">{displayBytes(file.storage_used)}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <p className="app__note">
-            This is a flat development listing, not the finished folder hierarchy.
-            Seeded file records do not yet have downloadable contents.
-          </p>
-        </>
-      )}
-    </main>
+        <nav aria-label="Main navigation">
+          {pages.map(([href, label, icon]) => (
+            <a
+              key={href}
+              href={href}
+              className="nav-item"
+              aria-label={label}
+              aria-current={path === href ? "page" : undefined}
+              onClick={(event) => link(event, href)}
+            >
+              <Icon name={icon} />
+              <span className="nav-label">{label}</span>
+            </a>
+          ))}
+        </nav>
+        <StorageMeter used={storage?.used ?? null} total={storage?.total ?? null} />
+      </aside>
+      <div className="workspace-body">
+        <header className="topbar">
+          <span>{pages.find((page) => page[0] === path)?.[1] ?? "KinDisk"}</span>
+          <div className="topbar-actions">
+            {onRefresh && path === "/" && (
+              <button type="button" className="plain-button" onClick={onRefresh} disabled={loading}>
+                Refresh
+              </button>
+            )}
+            <a href="/login" onClick={(event) => link(event, "/login")}>
+              Sign in
+            </a>
+          </div>
+        </header>
+        <main
+          id="page-content"
+          className={`file-area ${["/", "/shared"].includes(path) ? "file-content" : "page-content"}`}
+          tabIndex={-1}
+        >
+          {path === "/" && error && (
+            <p className="field-error" role="alert">
+              Could not load your files: {error}
+            </p>
+          )}
+          {path === "/" || path === "/shared" ? (
+            <FileBrowser
+              key={path}
+              items={path === "/" ? items : sharedItems}
+              title={path === "/shared" ? "Shared" : "My files"}
+              folderId={query.get("folder")}
+              search={query.get("q") ?? ""}
+              onLocationChange={changeFileLocation}
+              onCreateItem={path === "/" ? createItem : undefined}
+              loading={path === "/" && loading}
+              unavailable={path === "/" && Boolean(error)}
+            />
+          ) : path === "/settings" ? (
+            <SettingsPage />
+          ) : path === "/admin-settings" ? (
+            <>
+              <h1>Admin Settings</h1>
+              <p className="page-description">Administrative settings are unavailable.</p>
+            </>
+          ) : !knownPage ? (
+            <NotFound authState={authState} navigate={navigate} link={link} />
+          ) : null}
+        </main>
+      </div>
+      <TransferPanel jobs={transfers} />
+    </div>
+  );
+}
+export default function App(props) {
+  return (
+    <PreferencesProvider>
+      <Application {...props} />
+    </PreferencesProvider>
   );
 }
