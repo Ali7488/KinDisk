@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node scripts/template-check.js --remind && concurrently -k -n CLIENT,SERVER -c blue,green \"yarn workspace client dev\" \"yarn workspace server dev\"",
     "dev:client": "yarn workspace client dev",
+    "demo": "yarn workspace client demo",
     "dev:server": "yarn workspace server dev",
     "build": "yarn workspace client build",
     "start": "yarn workspace server start",
