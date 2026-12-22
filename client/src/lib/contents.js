@@ -3,10 +3,16 @@
 export const CONTENTS_URL = "/api/user/contents";
 
 export async function fetchContents(signal) {
-  const response = await fetch(CONTENTS_URL, { signal });
+  let response;
+  try {
+    response = await fetch(CONTENTS_URL, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new Error("The server could not be reached.", { cause: error });
+  }
   if (!response.ok) throw new Error(`Request failed (HTTP ${response.status}).`);
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
   if (!Array.isArray(data?.folders) || !Array.isArray(data?.files)) {
     throw new Error("The API returned an unexpected contents format.");
   }

@@ -894,10 +894,21 @@
   z-index: 6;
   white-space: nowrap;
 }
+/* Sits above the list and stays in view, so it is seen in a long folder too. */
 .intake-notice {
-  color: var(--color-text-muted);
+  position: sticky;
+  top: 44px;
+  z-index: 2;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
   font-size: 13px;
-  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.intake-notice:empty {
+  margin: 0;
+  padding: 0;
 }
 .is-dragging {
   outline: 2px dashed var(--color-primary);
@@ -973,5 +984,52 @@
   .file-content .file-browser {
     padding: 22px 18px;
     min-height: 65vh;
+  }
+}
+/* Keep navigation and storage on screen while a long folder scrolls. */
+@media (min-width: 641px) {
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
+/* Room to scroll the last rows clear of the fixed selection tray and transfer panel. */
+.file-content .file-browser {
+  padding-bottom: 80px;
+}
+.has-transfers .file-area {
+  padding-bottom: 340px;
+}
+@media (max-width: 640px) {
+  .has-transfers .file-area {
+    padding-bottom: 80px;
+  }
+  .view-label {
+    white-space: nowrap;
+  }
+  .search-controls {
+    flex: 1;
+    max-width: 260px;
+  }
+  .search-field {
+    flex: 1;
+    width: auto;
+  }
+}
+.file-content > .field-error {
+  margin: 0;
+  padding: 20px 36px 0;
+  font-size: 13px;
+}
+@media (max-width: 1000px) {
+  .file-content > .field-error {
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .file-content > .field-error {
+    padding-inline: 18px;
   }
 }
