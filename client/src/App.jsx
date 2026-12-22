@@ -91,7 +91,9 @@ function Application({
   if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
   const knownPage = pages.some((page) => page[0] === path);
   return (
-    <div className={`workspace ${collapsed ? "is-collapsed" : ""}`}>
+    <div
+      className={`workspace ${collapsed ? "is-collapsed" : ""} ${transfers.length ? "has-transfers" : ""}`}
+    >
       <a className="skip-link" href="#page-content">
         Skip to content
       </a>
@@ -155,7 +157,8 @@ function Application({
               search={query.get("q") ?? ""}
               onLocationChange={changeFileLocation}
               onCreateItem={path === "/" ? createItem : undefined}
-              loading={loading}
+              loading={path === "/" && loading}
+              unavailable={path === "/" && Boolean(error)}
             />
           ) : path === "/settings" ? (
             <SettingsPage />

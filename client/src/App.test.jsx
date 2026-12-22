@@ -192,3 +192,31 @@ test("not-found waits for supplied auth then replaces history with the appropria
   vi.advanceTimersByTime(2000);
   expect(navigate).toHaveBeenCalledWith("/", { replace: true });
 });
+test("a failed load never claims the drive is empty", () => {
+  render(<App error="Request failed (HTTP 500)." />);
+  expect(screen.getByRole("alert")).toHaveTextContent("HTTP 500");
+  expect(screen.getByText("Files unavailable")).toBeInTheDocument();
+  expect(screen.queryByText("Nothing here yet")).not.toBeInTheDocument();
+  expect(screen.queryByText("0 items")).not.toBeInTheDocument();
+});
+test("an unknown folder waits for loading, then blocks creating inside it", () => {
+  window.history.replaceState(null, "", "/?folder=missing");
+  const { rerender } = render(<App loading />);
+  expect(screen.queryByText("Folder unavailable")).not.toBeInTheDocument();
+  rerender(<App items={ITEMS} />);
+  expect(screen.getByRole("heading", { name: "Folder unavailable", level: 1 })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Add", exact: true })).not.toBeInTheDocument();
+});
+test("the Shared page has its own loading state and search paths", () => {
+  window.history.replaceState(null, "", "/shared?q=notes");
+  render(<App loading sharedItems={ITEMS} />);
+  expect(screen.queryByText("Loading files")).not.toBeInTheDocument();
+  expect(screen.getByText("Shared / Projects")).toBeInTheDocument();
+});
+test("the selection count drops items that a refresh removed", () => {
+  const { rerender } = render(<App items={ITEMS} />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Select Projects" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Select Elsewhere" }));
+  rerender(<App items={ITEMS.filter((item) => item.id !== "a")} />);
+  expect(screen.getByLabelText("Selection")).toHaveTextContent("1 selected");
+});

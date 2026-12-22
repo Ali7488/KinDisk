@@ -60,3 +60,23 @@ test("rejects HTTP errors and unexpected shapes", async () => {
   );
   await expect(fetchContents()).rejects.toThrow("unexpected contents format");
 });
+
+test("explains an unreachable server and a reply that is not JSON", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    }),
+  );
+  await expect(fetchContents()).rejects.toThrow("The server could not be reached.");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({
+      ok: true,
+      json: async () => {
+        throw new SyntaxError("Unexpected token '<'");
+      },
+    })),
+  );
+  await expect(fetchContents()).rejects.toThrow("unexpected contents format");
+});

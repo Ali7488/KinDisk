@@ -42,7 +42,7 @@ export function fileType(item) {
     ? "Folder"
     : (extensions[item.name?.split(".").at(-1)?.toLowerCase()] ?? "File");
 }
-export function itemPath(item, items) {
+export function itemPath(item, items, root = "My files") {
   const byId = new Map(items.map((node) => [node.id, node]));
   const names = [],
     visited = new Set([item.id]);
@@ -52,7 +52,7 @@ export function itemPath(item, items) {
     visited.add(parent.id);
     parent = byId.get(parent.parent);
   }
-  return ["My files", ...names].join(" / ");
+  return [root, ...names].join(" / ");
 }
 export function searchItems(items, query) {
   const term = query.trim().toLocaleLowerCase();

@@ -15,6 +15,7 @@ export default function FileBrowser({
   onLocationChange,
   onCreateItem,
   loading = false,
+  unavailable = false,
 }) {
   const { preferences } = usePreferences();
   const [menu, setMenu] = useState(null),
@@ -31,8 +32,12 @@ export default function FileBrowser({
     depth = useRef(0),
     previousFolder = useRef(folderId);
   const folder = items.find((item) => item.id === folderId && item.kind === "Folder");
+  const missingFolder = Boolean(folderId) && !folder;
+  const canCreate = Boolean(onCreateItem) && !missingFolder;
   const children = items.filter((item) => item.parent === (folderId ?? null));
   const visible = search.trim() ? searchItems(items, search) : children;
+  // A refresh can remove a selected item, so count only the ones that still exist.
+  const selectedCount = items.filter((item) => selected.has(item.id)).length;
   const byId = new Map(items.map((item) => [item.id, item]));
   const ancestors = [],
     seen = new Set();
@@ -80,6 +85,7 @@ export default function FileBrowser({
     });
   }
   function go(folder) {
+    setNotice("");
     onLocationChange?.({ folder, search: "" });
   }
   function toggle(id) {
@@ -117,7 +123,7 @@ export default function FileBrowser({
     });
   }
   function background(event, keyboard = false) {
-    if (!onCreateItem || event.target.closest("tr,button,input,a,select")) return;
+    if (!canCreate || event.target.closest("tr,button,input,a,select")) return;
     openMenu(event, backgroundActions, "File actions", keyboard);
   }
   async function create(name) {
@@ -132,6 +138,19 @@ export default function FileBrowser({
   function isFileDrag(event) {
     return [...(event.dataTransfer?.types ?? [])].includes("Files");
   }
+  // An empty list only means "nothing here" when the contents really loaded.
+  const emptyMessage = unavailable
+    ? ["Files unavailable", "Your files could not be loaded, so none are shown."]
+    : search.trim()
+      ? ["No matching items", "Try a different name."]
+      : missingFolder
+        ? ["Folder unavailable", "It may have been moved or removed."]
+        : [
+            "Nothing here yet",
+            title === "Shared"
+              ? "Shared items will appear here."
+              : "Files and folders will appear here.",
+          ];
   return (
     <section
       ref={area}
@@ -144,14 +163,14 @@ export default function FileBrowser({
           background(event, true);
       }}
       onDragEnter={(event) => {
-        if (onCreateItem && isFileDrag(event)) {
+        if (canCreate && isFileDrag(event)) {
           event.preventDefault();
           depth.current++;
           setDragging(true);
         }
       }}
       onDragOver={(event) => {
-        if (onCreateItem && isFileDrag(event)) {
+        if (canCreate && isFileDrag(event)) {
           event.preventDefault();
           event.dataTransfer.dropEffect = "copy";
         }
@@ -167,7 +186,7 @@ export default function FileBrowser({
         event.preventDefault();
         depth.current = 0;
         setDragging(false);
-        if (onCreateItem) acknowledge(event.dataTransfer.files);
+        if (canCreate) acknowledge(event.dataTransfer.files);
       }}
     >
       <nav className="breadcrumbs" aria-label="Folder path">
@@ -198,11 +217,15 @@ export default function FileBrowser({
           <h1 tabIndex={-1}>
             {search.trim()
               ? "Search results"
-              : (folder?.name ?? (folderId ? "Folder unavailable" : title))}
+              : (folder?.name ?? (missingFolder && !loading ? "Folder unavailable" : title))}
           </h1>
-          <p>{loading ? "" : `${visible.length} ${visible.length === 1 ? "item" : "items"}`}</p>
+          <p>
+            {loading || unavailable || missingFolder
+              ? ""
+              : `${visible.length} ${visible.length === 1 ? "item" : "items"}`}
+          </p>
         </div>
-        {onCreateItem && (
+        {canCreate && (
           <button
             className="primary-button"
             aria-haspopup="menu"
@@ -243,6 +266,9 @@ export default function FileBrowser({
           )}
         </div>
       </div>
+      <p className="intake-notice" role="status">
+        {notice}
+      </p>
       <Spinner loading={loading} label="Loading files" />
       {!loading && (
         <>
@@ -304,7 +330,7 @@ export default function FileBrowser({
                           )}
                           <span className="sr-only">{type}</span>
                           {search.trim() && (
-                            <small className="item-path">{itemPath(item, items)}</small>
+                            <small className="item-path">{itemPath(item, items, title)}</small>
                           )}
                           {item.local && <small className="local-note">Not saved</small>}
                         </div>
@@ -351,14 +377,8 @@ export default function FileBrowser({
           </table>
           {visible.length === 0 && (
             <div className="empty-state">
-              <h2>{search.trim() ? "No matching items" : "Nothing here yet"}</h2>
-              <p>
-                {search.trim()
-                  ? "Try a different name."
-                  : title === "Shared"
-                    ? "Shared items will appear here."
-                    : "Files and folders will appear here."}
-              </p>
+              <h2>{emptyMessage[0]}</h2>
+              <p>{emptyMessage[1]}</p>
             </div>
           )}
         </>
@@ -368,9 +388,6 @@ export default function FileBrowser({
           Drop files to select<span>No upload will start.</span>
         </div>
       )}
-      <p className="intake-notice" role="status">
-        {notice}
-      </p>
       <input
         ref={fileInput}
         className="sr-only"
@@ -405,9 +422,9 @@ export default function FileBrowser({
         />
       )}
       {creating && <CreateItemDialog kind={creating} onCreate={create} onClose={closeDialog} />}
-      {selected.size > 0 && (
+      {selectedCount > 0 && (
         <div className="selection-tray" role="region" aria-label="Selection">
-          <span>{selected.size} selected</span>
+          <span>{selectedCount} selected</span>
           <button className="plain-button" onClick={() => setSelected(new Set())}>
             Clear selection
           </button>

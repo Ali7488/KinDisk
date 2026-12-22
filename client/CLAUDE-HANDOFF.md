@@ -2,9 +2,9 @@
 
 ## Status and run
 
-This is the current local frontend foundation on `kin/mock-frontend`, descended from public main `f1535338c7567aa507a0c43500e68dc1283f5c45`. Main is unchanged; no code was pushed, merged or deployed. The earlier planning-only task was canceled. All subsequent work was explicitly authorized frontend work. There is no application API client, auth/session implementation, database use, file-byte read/write, persistent preference store, or production credential handling.
+This is the current local frontend foundation on `kin/mock-frontend`, descended from public main `f1535338c7567aa507a0c43500e68dc1283f5c45`. These sections describe the 2026-12-06 state; the dated sections at the end record what changed later. The earlier planning-only task was canceled. All subsequent work was explicitly authorized frontend work. The only API client is the contents loader described under 2026-12-10. There is no auth/session implementation, database use, file-byte read/write, persistent preference store, or production credential handling.
 
-Node 24+ and Yarn 4: `corepack yarn install --immutable`, then `corepack yarn dev:client`. Open `http://127.0.0.1:3000/`. Root `dev` also starts Express and is unnecessary here. Vite's existing API proxy is unchanged and unused. Production build: `corepack yarn build`.
+Node 24+ and Yarn 4: `corepack yarn install --immutable`, then `corepack yarn dev:client`. Open `http://127.0.0.1:3000/`. Root `dev` also starts Express and is unnecessary here. Vite's existing API proxy is unchanged and carries the contents request. Production build: `corepack yarn build`.
 
 ## Routes and state ownership
 
@@ -79,3 +79,10 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 - `src/lib/contents.js` is the only file that knows the server's nested `{folders, files}` shape. It flattens it into the display model above (`kind` is `Folder` or `File`; BIGINT `storage_used` becomes `sizeBytes` only when it is a safe integer). Replace it when the Axios + TanStack Query layer lands.
 - App shows a load error as an alert on `/` and a Refresh button in the top bar on `/`, matching what main's contents view did.
 - The API does not select `files.created_at`, so the Uploaded column shows "—". The adapter already reads `created_at` if the query adds it. Backend unchanged.
+
+## Integrity pass and demo mode — 2026-12-22
+
+- `yarn demo` (Vite's `demo` mode) mounts `src/demo/DemoApp.jsx` with the invented files in `src/demo/data.js`. A banner labels every page as demo data and no API request is made. `yarn dev` and `yarn build` never include it; to remove it, delete `src/demo/`, the `demo` scripts and the mode check in `src/main.jsx`.
+- `GET /api/user/contents` is still the only network request. An unreachable server and a reply that is not JSON now give readable errors.
+- A failed load shows "Files unavailable" instead of "Nothing here yet" and a 0 count. An unknown folder is only reported after loading, and nothing can be created inside it. Shared no longer shows the loading state of My files, and its search paths start at Shared.
+- The local-action notice moved above the list and stays in view. The sidebar stays in view on wide screens. Transfers start collapsed on phones, and the last rows can scroll clear of the panel.
