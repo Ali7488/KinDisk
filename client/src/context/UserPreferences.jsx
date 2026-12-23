@@ -24,7 +24,7 @@ function useMediaQuery(query) {
     () => false,
   );
 }
-export function PreferencesProvider({ children }) {
+export function UserPreferencesProvider({ children }) {
   const [preferences, setPreferences] = useState(defaults);
   const darkSystem = useMediaQuery("(prefers-color-scheme: dark)");
   const reducedSystem = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -49,6 +49,6 @@ export function PreferencesProvider({ children }) {
 }
 // Shared by the file rows and settings; no storage or network side effects.
 // eslint-disable-next-line react-refresh/only-export-components
-export function usePreferences() {
+export function useUserPreferences() {
   return useContext(PreferencesContext);
 }

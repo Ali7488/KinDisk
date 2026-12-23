@@ -11,7 +11,7 @@ import { useSelection } from "./useSelection.js";
 import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import Spinner from "../feedback/Spinner.jsx";
 import ContextMenu from "../menus/ContextMenu.jsx";
-import { usePreferences } from "../../context/Preferences.jsx";
+import { useUserPreferences } from "../../context/UserPreferences.jsx";
 import { ancestorsOf, itemPath, rowActions, searchItems, sortItems } from "../../utils/files.js";
 
 const EMPTY = [];
@@ -28,7 +28,7 @@ export default function FileBrowser({
   loading = false,
   unavailable = false,
 }) {
-  const { preferences } = usePreferences();
+  const { preferences } = useUserPreferences();
   const [menu, setMenu] = useState(null),
     [creating, setCreating] = useState(null),
     [deleting, setDeleting] = useState(null),

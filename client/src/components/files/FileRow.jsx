@@ -1,6 +1,6 @@
 import Icon from "../icons/Icon.jsx";
 import FileGlyph from "../icons/FileGlyph.jsx";
-import { usePreferences } from "../../context/Preferences.jsx";
+import { useUserPreferences } from "../../context/UserPreferences.jsx";
 import { fileType } from "../../utils/files.js";
 import { formatBytes, formatTimestamp } from "../../utils/format.js";
 
@@ -17,7 +17,7 @@ export default function FileRow({
   onMenu,
   onDelete,
 }) {
-  const { preferences } = usePreferences();
+  const { preferences } = useUserPreferences();
   const type = fileType(item);
   return (
     <tr

@@ -1,9 +1,9 @@
 import AccountPanel from "./AccountPanel.jsx";
 import Setting from "./Setting.jsx";
-import { usePreferences } from "../../context/Preferences.jsx";
+import { useUserPreferences } from "../../context/UserPreferences.jsx";
 
 export default function SettingsPage(account) {
-  const { preferences, update } = usePreferences();
+  const { preferences, update } = useUserPreferences();
   return (
     <>
       <h1 className="page-heading">Settings</h1>

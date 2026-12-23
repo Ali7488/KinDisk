@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
-import { PreferencesProvider } from "../context/Preferences.jsx";
+import { UserPreferencesProvider } from "../context/UserPreferences.jsx";
 import Sidebar from "../components/layout/Sidebar.jsx";
 import TopBar from "../components/layout/TopBar.jsx";
 import Spinner from "../components/feedback/Spinner.jsx";
@@ -211,8 +211,8 @@ function Application({
 
 export default function App(props) {
   return (
-    <PreferencesProvider>
+    <UserPreferencesProvider>
       <Application {...props} />
-    </PreferencesProvider>
+    </UserPreferencesProvider>
   );
 }
