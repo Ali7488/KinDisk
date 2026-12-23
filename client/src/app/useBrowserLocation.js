@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { allPages } from "./pages.js";
+import { viewedFileId } from "../utils/route.js";
 
 function readLocation() {
   return window.location.pathname + window.location.search;
@@ -9,11 +10,14 @@ function readLocation() {
 export function useBrowserLocation(searchInput) {
   const [location, setLocation] = useState(readLocation);
   const navigated = useRef(false);
-  const [path, queryText] = location.split("?");
-  const navigate = useCallback((target, { replace = false } = {}) => {
+  const path = location.split("?")[0];
+  // The viewer sits over a page, which keeps its own focus and scroll position.
+  const viewing = viewedFileId(path) !== null;
+  const wasViewing = useRef(viewing);
+  const navigate = useCallback((target, { replace = false, state } = {}) => {
     if (!replace)
       window.history.replaceState({ ...window.history.state, scrollY: window.scrollY }, "");
-    window.history[replace ? "replaceState" : "pushState"]({ scrollY: 0 }, "", target);
+    window.history[replace ? "replaceState" : "pushState"]({ scrollY: 0, ...state }, "", target);
     navigated.current = true;
     setLocation(readLocation());
   }, []);
@@ -26,22 +30,27 @@ export function useBrowserLocation(searchInput) {
     return () => window.removeEventListener("popstate", pop);
   }, []);
   useEffect(() => {
+    const closedViewer = wasViewing.current && !viewing;
+    wasViewing.current = viewing;
+    if (viewing) return;
     document.title = `${allPages.find((page) => page[0] === path)?.[1] ?? (path === "/login" ? "Sign in" : "Page not found")} · KinDisk`;
-    // Typing in the top bar can change the page, and the typing must carry on.
-    if (navigated.current && document.activeElement !== searchInput.current)
+    // Typing in the top bar can change the page, and the typing must carry on. Closing the
+    // viewer returns focus to the file it was opened from.
+    if (navigated.current && !closedViewer && document.activeElement !== searchInput.current)
       document.getElementById(path === "/login" ? "login" : "page-content")?.focus();
-  }, [path, searchInput]);
+  }, [path, viewing, searchInput]);
   useEffect(() => {
+    if (viewing) return;
     const frame = requestAnimationFrame(() =>
       window.scrollTo(0, window.history.state?.scrollY ?? 0),
     );
     return () => cancelAnimationFrame(frame);
-  }, [location]);
+  }, [location, viewing]);
   function link(event, target) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
     navigate(target);
   }
-  return { path, query: new URLSearchParams(queryText), navigate, link };
+  return { location, navigate, link };
 }

@@ -12,6 +12,7 @@ export default function FileRow({
   onPress,
   onPressName,
   onOpen,
+  onDoubleClick,
   onToggle,
   onMenu,
   onDelete,
@@ -22,14 +23,14 @@ export default function FileRow({
     <tr
       className={selected ? "is-selected" : ""}
       tabIndex={0}
-      onClick={(event) => onPress(event, item.id)}
-      onDoubleClick={(event) => onOpen(event, item)}
+      onClick={(event) => onPress(event, item)}
+      onDoubleClick={(event) => onDoubleClick(event, item)}
       onContextMenu={(event) => onMenu(event, item)}
       onKeyDown={(event) => {
         if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
           onMenu(event, item, true);
         else if (event.key === "Delete" && onDelete) onDelete(item);
-        else if (event.target === event.currentTarget && event.key === "Enter") onOpen(event, item);
+        else if (event.target === event.currentTarget && event.key === "Enter") onOpen(item);
         else if (event.target === event.currentTarget && event.key === " ") {
           event.preventDefault();
           onToggle(item.id);
@@ -46,19 +47,14 @@ export default function FileRow({
           />
           <FileGlyph type={type} />
           <div className="name-detail">
-            {item.kind === "Folder" ? (
-              <button
-                className="folder-link"
-                title={item.name}
-                onClick={(event) => onPressName(event, item.id)}
-              >
-                {item.name}
-              </button>
-            ) : (
-              <span className="file-name" title={item.name}>
-                {item.name}
-              </span>
-            )}
+            <button
+              type="button"
+              className={item.kind === "Folder" ? "folder-link" : "file-name"}
+              title={item.name}
+              onClick={(event) => onPressName(event, item)}
+            >
+              {item.name}
+            </button>
             <span className="sr-only">{type}</span>
             {path && <small className="item-path">{path}</small>}
             {item.local && <small className="local-note">Not saved</small>}

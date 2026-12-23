@@ -22,12 +22,6 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/");
   vi.stubGlobal("fetch", vi.fn());
   window.scrollTo = vi.fn();
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
 });
 afterEach(() => {
   cleanup();
@@ -259,7 +253,7 @@ test("a mouse click on a folder name selects it and a double click opens it", ()
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Projects");
   expect(screen.queryByLabelText("Selection")).not.toBeInTheDocument();
   fireEvent.doubleClick(row("notes.md"));
-  expect(screen.getByRole("status")).toHaveTextContent("Opening files is not available yet.");
+  expect(window.location.pathname).toMatch(/^\/file\//);
 });
 test("Select mode shows the checkboxes, toggles rows without opening, and Done clears", () => {
   const { container } = render(<App authState="signed-in" items={ITEMS} />);

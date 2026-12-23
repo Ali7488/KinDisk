@@ -22,6 +22,7 @@ export default function FileBrowser({
   search = "",
   searchPool = items,
   onLocationChange,
+  onOpenFile,
   onCreateItem,
   onTrash,
   loading = false,
@@ -83,23 +84,32 @@ export default function FileBrowser({
     if (!selecting) selection.reset();
     onLocationChange?.({ folder, search: "" });
   }
-  // Click selects, ctrl or cmd adds to the selection, Select mode toggles.
-  function select(event, id) {
-    if (event.target.closest("input,.actions-column")) return;
-    if (selecting || event.ctrlKey || event.metaKey) toggle(id);
-    else selection.only(id);
-  }
-  function open(event, item) {
-    if (selecting || event.target.closest("input,.actions-column")) return;
+  const isTouch = () => window.matchMedia?.("(hover: none)").matches;
+  function open(item) {
     if (item.kind === "Folder") go(item.id);
-    else setNotice("Opening files is not available yet.");
+    else
+      onOpenFile?.(
+        item.id,
+        visible.filter((other) => other.kind !== "Folder").map((other) => other.id),
+      );
   }
-  // Keyboard activation opens. So does a tap on touch screens, where double tap is unreliable.
-  function pressName(event, id) {
-    const touch = window.matchMedia?.("(hover: none)").matches;
-    if (selecting || (event.detail > 0 && !touch)) return;
+  // Click selects, ctrl or cmd adds to the selection, Select mode toggles. A tap opens, since
+  // double tap is unreliable on touch screens.
+  function press(event, item) {
+    if (event.target.closest("input,.actions-column")) return;
+    if (selecting || event.ctrlKey || event.metaKey) toggle(item.id);
+    else if (isTouch()) open(item);
+    else selection.only(item.id);
+  }
+  function doublePress(event, item) {
+    if (selecting || isTouch() || event.target.closest("input,.actions-column")) return;
+    open(item);
+  }
+  // Keyboard activation of a name opens it. Mouse and touch are left to the row.
+  function pressName(event, item) {
+    if (selecting || event.detail > 0) return;
     event.stopPropagation();
-    go(id);
+    open(item);
   }
   function acknowledge(files) {
     const count = files?.length ?? 0;
@@ -219,9 +229,10 @@ export default function FileBrowser({
                 selected={selected.has(item.id)}
                 path={search.trim() ? itemPath(item, searchPool, item.root ?? title) : null}
                 now={now}
-                onPress={select}
+                onPress={press}
                 onPressName={pressName}
                 onOpen={open}
+                onDoubleClick={doublePress}
                 onToggle={toggle}
                 onMenu={openRowMenu}
                 onDelete={

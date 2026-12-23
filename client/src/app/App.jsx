@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
 import { PreferencesProvider } from "../context/Preferences.jsx";
 import Sidebar from "../components/layout/Sidebar.jsx";
@@ -6,6 +6,7 @@ import TopBar from "../components/layout/TopBar.jsx";
 import Spinner from "../components/feedback/Spinner.jsx";
 import TransferPanel from "../components/transfers/TransferPanel.jsx";
 import AdminSettingsPage from "../pages/AdminSettings/AdminSettingsPage.jsx";
+import FileViewer from "../pages/FileViewer/FileViewer.jsx";
 import LoginPage from "../pages/Login/LoginPage.jsx";
 import MyFilesPage from "../pages/MyFiles/MyFilesPage.jsx";
 import NotFound from "../pages/NotFound/NotFound.jsx";
@@ -16,6 +17,7 @@ import { allPages } from "./pages.js";
 import { useBrowserLocation } from "./useBrowserLocation.js";
 import { useLocalItems } from "./useLocalItems.js";
 import { useTrash } from "./useTrash.js";
+import { filePath, viewedFileId } from "../utils/route.js";
 
 const EMPTY = [];
 // Every page that shows a user needs a signed-in one; this stands in until authentication exists.
@@ -39,7 +41,7 @@ function Application({
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const searchInput = useRef(null);
-  const { path, query, navigate, link } = useBrowserLocation(searchInput);
+  const { location, navigate, link } = useBrowserLocation(searchInput);
   const [localItems, createItem] = useLocalItems();
   const trash = useTrash({
     supplied: suppliedItems,
@@ -48,6 +50,22 @@ function Application({
     storage: suppliedStorage,
   });
   const { items, storage } = trash;
+
+  // A file is viewed over the page it was opened from. A direct link has its folder instead.
+  const viewing = viewedFileId(location.split("?")[0]);
+  const pool = [...items, ...sharedItems];
+  const viewed =
+    viewing === null
+      ? undefined
+      : pool.find((item) => item.kind !== "Folder" && String(item.id) === viewing);
+  const from = viewing === null ? null : window.history.state?.from;
+  const home = () => {
+    const root = viewed && sharedItems.includes(viewed) ? "/shared" : "/";
+    return viewed?.parent ? `${root}?folder=${encodeURIComponent(viewed.parent)}` : root;
+  };
+  const shown = viewing === null ? location : (from ?? home());
+  const [path, queryText] = shown.split("?");
+  const query = new URLSearchParams(queryText);
 
   const filesPage = path === "/" || path === "/shared";
   const search = filesPage ? (query.get("q") ?? "") : "";
@@ -68,6 +86,27 @@ function Application({
     const folder = filesPage ? query.get("folder") : null;
     changeFileLocation({ folder, search: value }, filesPage);
   }
+  function openFile(id, order) {
+    navigate(filePath(id), { state: { from: location, order } });
+  }
+  // The order on screen when it was opened, or else the folder as loaded.
+  const order = viewed
+    ? (window.history.state?.order ??
+      pool.filter((i) => i.parent === viewed.parent).map((i) => i.id))
+    : [];
+  const siblings = order
+    .map((id) => pool.find((item) => item.id === id && item.kind !== "Folder"))
+    .filter(Boolean);
+  const position = siblings.findIndex((item) => item.id === viewed?.id);
+  // Moving between files replaces the entry, so Back still closes the viewer.
+  const showFile = useCallback(
+    (id) => navigate(filePath(id), { replace: true, state: window.history.state }),
+    [navigate],
+  );
+  const closeFile = useCallback(() => {
+    if (window.history.state?.from) window.history.back();
+    else navigate(shown, { replace: true });
+  }, [navigate, shown]);
   // Navigation only: no session is started or ended until authentication exists.
   const switchAccount = () => navigate("/login");
   const signOut = () => navigate("/");
@@ -76,6 +115,7 @@ function Application({
     search,
     searchPool,
     onLocationChange: changeFileLocation,
+    onOpenFile: openFile,
   };
 
   if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
@@ -155,6 +195,16 @@ function Application({
         </main>
       </div>
       <TransferPanel jobs={transfers} />
+      {viewing !== null && (
+        <FileViewer
+          item={viewed}
+          loading={loading}
+          previous={siblings[position - 1]}
+          next={position < 0 ? undefined : siblings[position + 1]}
+          onShow={showFile}
+          onClose={closeFile}
+        />
+      )}
     </div>
   );
 }
