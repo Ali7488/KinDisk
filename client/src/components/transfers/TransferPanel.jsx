@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatBytes } from "../../utils/format.js";
+import styles from "./TransferPanel.module.css";
 export default function TransferPanel({ jobs = [] }) {
   // On phones the open list would cover most of the files, so it starts closed there.
   const [expanded, setExpanded] = useState(
@@ -7,9 +8,9 @@ export default function TransferPanel({ jobs = [] }) {
   );
   if (!jobs.length) return null;
   return (
-    <aside className="transfer-panel" aria-label="Transfers">
+    <aside className={styles.panel} aria-label="Transfers">
       <button
-        className="transfer-heading"
+        className={styles.heading}
         aria-expanded={expanded}
         aria-controls="transfer-list"
         onClick={() => setExpanded((value) => !value)}
@@ -29,11 +30,11 @@ export default function TransferPanel({ jobs = [] }) {
               : null;
             return (
               <li key={job.id}>
-                <div className="transfer-name">
+                <div className={styles.name}>
                   {job.direction === "download" ? "Download" : "Upload"}: {job.name}
                 </div>
                 <div
-                  className="transfer-track"
+                  className={styles.track}
                   role="progressbar"
                   aria-label={job.name}
                   aria-valuemin={0}

@@ -1,0 +1,241 @@
+.meter {
+  flex-shrink: 0;
+  margin-top: 4px;
+  padding: 18px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-background);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  transition: padding var(--duration-rail) var(--ease-rail);
+}
+.meter h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 10px;
+}
+.track {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}
+.track span {
+  transition: width 600ms var(--ease);
+  animation: grow 800ms var(--ease);
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+.track.over span {
+  background: var(--color-danger);
+}
+.meter p {
+  margin-top: 8px;
+}
+.meter dl {
+  margin: 8px 0 0;
+}
+.meter dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.meter dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+:global(.is-collapsed) .meter {
+  padding: 10px 5px;
+  font-size: 11px;
+  text-align: center;
+}
+.meter h2,
+.meter dl {
+  max-height: 110px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-height var(--duration-rail) var(--ease-rail),
+    margin var(--duration-rail) var(--ease-rail),
+    opacity var(--duration-rail) var(--ease-rail);
+}
+:global(.is-collapsed) .meter h2,
+:global(.is-collapsed) .meter dl {
+  max-height: 0;
+  margin: 0;
+  opacity: 0;
+}
+/* One green bar when closed; it grows and splits into file types when expanded. */
+.meter .track {
+  display: flex;
+  transition: height var(--duration) var(--ease);
+}
+.meter .track span {
+  flex-shrink: 0;
+  transition:
+    background var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+.meter.expanded .track {
+  height: 14px;
+  border-radius: 8px;
+}
+.meter.expanded .track span {
+  background: var(--segment);
+  box-shadow: inset -2px 0 var(--color-background);
+}
+.meter.expanded dl {
+  max-height: 0;
+  margin: 0;
+  opacity: 0;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.toggle:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.toggle svg {
+  width: 16px;
+  height: 16px;
+  rotate: -90deg;
+  transition: rotate var(--duration) var(--ease);
+}
+.expanded .toggle svg {
+  rotate: 90deg;
+}
+.legend {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  animation: enter var(--duration) var(--ease);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--segment);
+}
+.legend b {
+  margin-left: auto;
+  color: var(--color-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+:global(.is-collapsed) .toggle,
+:global(.is-collapsed) .legend {
+  display: none;
+}
+:global(.is-collapsed) .meter .track {
+  height: 6px;
+}
+@media (max-width: 640px) {
+  .meter,
+  :global(.is-collapsed) .meter {
+    margin-top: 10px;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .meter dl,
+  :global(.is-collapsed) .meter dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .meter dl div {
+    gap: 5px;
+  }
+  :global(.is-collapsed) .toggle {
+    display: flex;
+  }
+  :global(.is-collapsed) .legend {
+    display: block;
+  }
+  :global(.is-collapsed) .meter h2,
+  :global(.is-collapsed) .meter dl {
+    max-height: none;
+    opacity: 1;
+  }
+  :global(.is-collapsed) .meter h2 {
+    margin-bottom: 10px;
+  }
+  :global(.is-collapsed) .meter dl {
+    margin-top: 8px;
+  }
+}
+/* One colour per file type, used by the bar and its legend. */
+.segment-videos {
+  --segment: #257de0;
+}
+.segment-photos {
+  --segment: #f47230;
+}
+.segment-documents {
+  --segment: #00b894;
+}
+.segment-audio {
+  --segment: #f2a600;
+}
+.segment-archives {
+  --segment: #ee7fac;
+}
+.segment-other {
+  --segment: #8b8b95;
+}
+:global(:root[data-theme="dark"]) .segment-videos {
+  --segment: #338ced;
+}
+:global(:root[data-theme="dark"]) .segment-photos {
+  --segment: #e76624;
+}
+:global(:root[data-theme="dark"]) .segment-documents {
+  --segment: #00a888;
+}
+:global(:root[data-theme="dark"]) .segment-audio {
+  --segment: #d28e05;
+}
+:global(:root[data-theme="dark"]) .segment-archives {
+  --segment: #e24d8b;
+}
+.segment-trash {
+  --segment: #5f5f68;
+}
+:global(:root[data-theme="dark"]) .segment-trash {
+  --segment: #c4c4cb;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}

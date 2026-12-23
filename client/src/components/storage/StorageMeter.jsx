@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Icon from "../icons/Icon.jsx";
 import { capacity, formatBytes } from "../../utils/format.js";
+import styles from "./StorageMeter.module.css";
 export default function StorageMeter({ used = null, total = null, breakdown = [], trash }) {
   const usage = capacity(used, total);
   const [expanded, setExpanded] = useState(false);
@@ -15,10 +16,10 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
   // Segments share the track with free space, and shrink to fit when over capacity.
   const scale = Math.max(usage.used, usage.total);
   return (
-    <section className={`storage-meter ${open ? "is-expanded" : ""}`} aria-label="Storage">
+    <section className={`${styles.meter} ${open ? styles.expanded : ""}`} aria-label="Storage">
       <h2>Storage</h2>
       <div
-        className={`capacity-track ${usage.over ? "over-capacity" : ""}`}
+        className={`${styles.track} ${usage.over ? styles.over : ""}`}
         {...(usage.known
           ? {
               role: "meter",
@@ -34,7 +35,7 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
           breakdown.map(({ type, bytes }) => (
             <span
               key={type}
-              className={`segment-${type.toLowerCase()}`}
+              className={styles[`segment-${type.toLowerCase()}`]}
               title={`${type}: ${formatBytes(bytes)}`}
               style={{ width: `${(bytes / scale) * 100}%` }}
             />
@@ -61,7 +62,7 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
       {canExpand && (
         <button
           type="button"
-          className="storage-toggle"
+          className={styles.toggle}
           aria-expanded={open}
           onClick={() => setExpanded((value) => !value)}
         >
@@ -70,12 +71,12 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
         </button>
       )}
       {open && (
-        <ul className="storage-legend" aria-label="Storage by file type">
+        <ul className={styles.legend} aria-label="Storage by file type">
           {breakdown
             .filter((part) => part.bytes > 0)
             .map(({ type, bytes }) => (
               <li key={type}>
-                <i className={`segment-${type.toLowerCase()}`} aria-hidden="true" />
+                <i className={styles[`segment-${type.toLowerCase()}`]} aria-hidden="true" />
                 <span>{type}</span>
                 <b>{formatBytes(bytes)}</b>
               </li>
