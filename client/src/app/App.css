@@ -37,76 +37,7 @@
   }
 }
 /* Beside the wordmark when open; a tab hanging off the edge next to KD when closed. */
-.breadcrumbs {
-  margin-bottom: 18px;
-  font-size: 15px;
-  color: color-mix(in srgb, var(--color-text) 85%, var(--color-text-muted));
-}
-.breadcrumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.breadcrumbs li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-  max-width: 100%;
-}
 /* Parent folders read as links; the folder you are in is bold. */
-.breadcrumbs button {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-.breadcrumbs button:hover {
-  color: var(--color-text);
-}
-.breadcrumb-name {
-  color: var(--color-text);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-.file-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin: 0 0 24px;
-}
-.file-title {
-  min-width: 0;
-}
-.file-title h1 {
-  font-size: 34px;
-  line-height: 1.2;
-  font-weight: 650;
-  letter-spacing: -0.8px;
-  overflow-wrap: anywhere;
-}
-.file-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 17px;
-}
-.view-label {
-  margin-left: auto;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
 /* Rows round through their end cells, which carry the hover and selection colour. Only
    highlighted rows round, so the dividers between the others stay straight. */
 /* The arrow keeps its space so the header does not shift when a column is chosen. */
@@ -140,9 +71,6 @@ button.file-name {
   text-underline-offset: 3px;
 }
 @media (max-width: 640px) {
-  .file-title h1 {
-    font-size: 26px;
-  }
   .folder-link {
     min-height: 30px;
   }
@@ -226,13 +154,6 @@ button.file-name {
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
-.file-browser {
-  min-height: 70vh;
-  position: relative;
-}
-.file-browser h1:focus {
-  outline: none;
-}
 .name-cell {
   display: flex;
   gap: 0;
@@ -263,10 +184,6 @@ button.file-name {
 .name-cell > svg {
   margin-right: 12px;
 }
-.select-toggle[aria-pressed="true"] {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
 .name-detail {
   min-width: 0;
 }
@@ -281,134 +198,20 @@ button.file-name {
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
-.selection-tray {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  max-width: 100vw;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-width: 1px 0 0 1px;
-  border-radius: 18px 0 0 0;
-  padding: 6px 14px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  z-index: 6;
-  white-space: nowrap;
-  box-shadow: var(--shadow-floating);
-  animation: rise var(--duration) var(--ease);
-}
 /* Sits above the list and stays in view, so it is seen in a long folder too. */
-.intake-notice {
-  position: sticky;
-  top: 44px;
-  z-index: 2;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.intake-notice:empty {
-  margin: 0;
-  padding: 0;
-}
-.drop-affordance {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: var(--color-surface);
-  color: var(--color-primary);
-  pointer-events: none;
-  border-radius: 18px;
-}
-.drop-affordance .drop-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.drop-ring rect {
-  x: 1px;
-  y: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  rx: 18px;
-  fill: none;
-  stroke: var(--color-primary);
-  stroke-width: 2px;
-  stroke-dasharray: 10 8;
-  /* Off under reduced motion, by the rule for the root's data-motion. */
-  animation: march 1.4s linear infinite;
-}
 @keyframes march {
   to {
     stroke-dashoffset: -18;
   }
 }
-.drop-affordance span {
-  font-size: 12px;
-  margin-top: 8px;
-}
-.file-browser .modified-column {
-  width: 165px;
-}
-@media (max-width: 760px) {
-  .file-browser .modified-column {
-    display: none;
-  }
-}
 @media (max-width: 640px) {
-  .file-browser .size-column {
-    display: none;
-  }
-  .file-heading {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-  }
   .name-cell svg {
     width: 17px;
     height: 17px;
   }
-  .file-browser .files-table th,
-  .file-browser .files-table td {
-    padding-inline: 4px;
-  }
-}
-.file-content {
-  padding: 0;
-}
-.file-content .file-browser {
-  min-height: calc(100dvh - 138px);
-  padding: 32px 40px;
-}
-@media (max-width: 1000px) {
-  .file-content .file-browser {
-    padding: 24px;
-  }
-}
-@media (max-width: 640px) {
-  .file-content .file-browser {
-    padding: 22px 18px;
-    min-height: 65vh;
-  }
 }
 /* Keep navigation and storage on screen while a long folder scrolls. */
 /* Room to scroll the last rows clear of the fixed selection tray and transfer panel. */
-.file-content .file-browser {
-  padding-bottom: 80px;
-}
-@media (max-width: 640px) {
-  .select-toggle {
-    padding-inline: 12px;
-  }
-}
 .file-content > .field-error {
   margin: 0;
   padding: 20px 40px 0;
@@ -426,13 +229,6 @@ button.file-name {
 }
 
 /* Motion answers an action: opening a page or folder, a dialog, a menu. */
-.file-browser > .file-heading,
-.file-browser > .file-toolbar {
-  animation: enter var(--duration) var(--ease);
-}
-.drop-affordance {
-  animation: fade var(--duration) var(--ease);
-}
 @keyframes enter {
   from {
     opacity: 0;

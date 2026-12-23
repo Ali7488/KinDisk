@@ -1,3 +1,5 @@
+import "./SelectionTray.module.css";
+
 export default function SelectionTray({ count, onTrash, onClear }) {
   return (
     <div className="selection-tray" role="region" aria-label="Selection">

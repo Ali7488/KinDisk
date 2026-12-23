@@ -1,6 +1,8 @@
+import styles from "./Breadcrumbs.module.css";
+
 export default function Breadcrumbs({ title, ancestors, onOpen }) {
   return (
-    <nav className="breadcrumbs" aria-label="Folder path">
+    <nav className={styles.breadcrumbs} aria-label="Folder path">
       <ol>
         <li>
           <button onClick={() => onOpen(null)}>{title}</button>
@@ -9,7 +11,7 @@ export default function Breadcrumbs({ title, ancestors, onOpen }) {
           <li key={ancestor.id}>
             <span aria-hidden="true">/</span>
             {index === ancestors.length - 1 ? (
-              <span className="breadcrumb-name" aria-current="location">
+              <span className={styles.current} aria-current="location">
                 {ancestor.name}
               </span>
             ) : (

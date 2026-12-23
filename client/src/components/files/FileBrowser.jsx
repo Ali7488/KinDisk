@@ -20,6 +20,7 @@ import {
   sortItems,
   filledFolders,
 } from "../../utils/files.js";
+import styles from "./FileBrowser.module.css";
 
 const EMPTY = [];
 export default function FileBrowser({
@@ -198,8 +199,8 @@ export default function FileBrowser({
       {...drop.handlers}
     >
       {folderId && <Breadcrumbs title={title} ancestors={ancestors} onOpen={go} />}
-      <div className="file-heading">
-        <div className="file-title">
+      <div className={styles.heading}>
+        <div className={styles.title}>
           <h1 tabIndex={-1}>
             {search.trim()
               ? "Search results"
@@ -218,7 +219,7 @@ export default function FileBrowser({
             : undefined
         }
       />
-      <p className="intake-notice" role="status">
+      <p className={styles.notice} role="status">
         {notice}
       </p>
       <Spinner loading={loading} label="Loading files" />
@@ -260,7 +261,7 @@ export default function FileBrowser({
         </>
       )}
       {drop.dragging && (
-        <div className="drop-affordance">
+        <div className={styles.drop}>
           {/* The dashed edge is drawn here so that the dashes can travel around it. */}
           <svg className="drop-ring" aria-hidden="true">
             <rect />
