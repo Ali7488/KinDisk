@@ -52,7 +52,7 @@ function Application({
   const filesPage = path === "/" || path === "/shared";
   const search = filesPage ? (query.get("q") ?? "") : "";
   const searchPool = [
-    ...items.map((item) => ({ ...item, root: "My files" })),
+    ...items.map((item) => ({ ...item, root: "My Files" })),
     ...sharedItems.map((item) => ({ ...item, root: "Shared" })),
   ];
   function changeFileLocation({ folder, search }, replace = false) {

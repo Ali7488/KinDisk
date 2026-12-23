@@ -47,11 +47,11 @@ test("filename search covers the complete loaded tree with path disambiguation a
     { id: "2", name: "notes.md", parent: "b" },
   ];
   expect(searchItems(items, "notes")).toHaveLength(2);
-  expect(itemPath(items[2], items)).toBe("My files / Alpha");
-  expect(itemPath(items[3], items)).toBe("My files / Beta");
+  expect(itemPath(items[2], items)).toBe("My Files / Alpha");
+  expect(itemPath(items[3], items)).toBe("My Files / Beta");
   expect(
     itemPath({ id: "loop", parent: "loop" }, [{ id: "loop", parent: "loop", name: "Loop" }]),
-  ).toBe("My files");
+  ).toBe("My Files");
 });
 test.each([
   ["BOOK.PDF", "PDF"],

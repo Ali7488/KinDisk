@@ -1,4 +1,4 @@
-// The invented file trees shown under "My files" and "Shared". Edit these to change the demo.
+// The invented file trees shown under "My Files" and "Shared". Edit these to change the demo.
 import { GB, KB, MB } from "./units.js";
 
 const file = (name, size, ageDays) => ({ name, size, ageDays });

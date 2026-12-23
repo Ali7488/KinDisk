@@ -16,7 +16,7 @@ import { ancestorsOf, itemPath, rowActions, searchItems, sortItems } from "../..
 const EMPTY = [];
 export default function FileBrowser({
   items = EMPTY,
-  title = "My files",
+  title = "My Files",
   folderId = null,
   search = "",
   searchPool = items,

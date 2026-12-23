@@ -37,7 +37,7 @@ export function useTrash({ supplied, local, suppliedTrash, storage }) {
   }
   function restore(id) {
     const entry = resolved.entries.find((item) => item.id === id);
-    // If its folder is still in Trash or gone, it comes back to the top of My files.
+    // If its folder is still in Trash or gone, it comes back to the top of My Files.
     const homeless = entry.parent && !items.some((item) => item.id === entry.parent);
     setChanges((current) => ({
       ...current,

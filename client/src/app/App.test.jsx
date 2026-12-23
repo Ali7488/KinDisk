@@ -71,7 +71,7 @@ test("sign-in stays unavailable and cannot imply authentication", () => {
   fireEvent.submit(screen.getByLabelText("Username").closest("form"));
   expect(window.location.pathname).toBe("/login");
   fireEvent.click(screen.getByRole("link", { name: "Back to files" }));
-  expect(screen.getByRole("heading", { name: "My files" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "My Files" })).toBeInTheDocument();
 });
 test("whole-tree search disambiguates paths and clear restores the current folder", () => {
   render(<App authState="signed-in" items={ITEMS} />);
@@ -79,8 +79,8 @@ test("whole-tree search disambiguates paths and clear restores the current folde
   const search = screen.getByRole("searchbox");
   fireEvent.change(search, { target: { value: "NOTES" } });
   expect(screen.getAllByText("notes.md")).toHaveLength(2);
-  expect(screen.getByText("My files / Projects")).toBeInTheDocument();
-  expect(screen.getByText("My files / Elsewhere")).toBeInTheDocument();
+  expect(screen.getByText("My Files / Projects")).toBeInTheDocument();
+  expect(screen.getByText("My Files / Elsewhere")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
   expect(screen.getAllByText("notes.md")).toHaveLength(1);
   expect(search).toHaveFocus();
@@ -101,7 +101,7 @@ test("named local file and folder creation remains transient and handles validat
 });
 test("background menu has exactly four requested actions, row menu uses a separate registry", () => {
   render(<App authState="signed-in" items={ITEMS} />);
-  fireEvent.contextMenu(screen.getByRole("region", { name: "My files file area" }), {
+  fireEvent.contextMenu(screen.getByRole("region", { name: "My Files file area" }), {
     clientX: 100,
     clientY: 100,
   });
@@ -124,7 +124,7 @@ test("drop acknowledges selection without reading file bytes or calling fetch", 
   const file = new File(["content"], "selected.txt");
   file.text = vi.fn();
   file.arrayBuffer = vi.fn();
-  const area = screen.getByRole("region", { name: "My files file area" });
+  const area = screen.getByRole("region", { name: "My Files file area" });
   fireEvent.dragEnter(area, { dataTransfer: { types: ["Files"], files: [file] } });
   expect(screen.getByText("Drop files to select")).toBeInTheDocument();
   fireEvent.drop(area, { dataTransfer: { types: ["Files"], files: [file] } });
@@ -251,7 +251,7 @@ test("clicking anywhere on a row selects only that item, and ctrl-click adds ano
 test("a mouse click on a folder name selects it and a double click opens it", () => {
   render(<App authState="signed-in" items={ITEMS} />);
   fireEvent.click(screen.getByRole("button", { name: "Projects" }), { detail: 1 });
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My files");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My Files");
   expect(row("Projects")).toHaveClass("is-selected");
   fireEvent.doubleClick(row("Projects"));
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Projects");
@@ -266,7 +266,7 @@ test("Select mode shows the checkboxes, toggles rows without opening, and Done c
   fireEvent.click(row("Projects"), { detail: 1 });
   fireEvent.click(row("Elsewhere"), { detail: 1 });
   fireEvent.doubleClick(row("Projects"));
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My files");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My Files");
   expect(screen.getByLabelText("Selection")).toHaveTextContent("2 selected");
   fireEvent.click(screen.getByRole("button", { name: "Done" }));
   expect(container.querySelector(".file-browser")).not.toHaveClass("is-selecting");
@@ -299,7 +299,7 @@ test("the Account menu offers switching accounts or signing out to the homepage"
   ]);
   fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
   expect(window.location.pathname).toBe("/");
-  expect(screen.getByRole("heading", { name: "My files" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "My Files" })).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Account" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Switch account" }));
   expect(window.location.pathname).toBe("/login");
@@ -365,7 +365,7 @@ test("a menu opened by mouse highlights nothing, and by keyboard focuses its fir
   fireEvent.click(account);
   expect(screen.getByRole("menuitem", { name: "Switch account" })).toHaveFocus();
 });
-test("the top bar searches My files and Shared from any page and replaces Sign in", () => {
+test("the top bar searches My Files and Shared from any page and replaces Sign in", () => {
   window.history.replaceState(null, "", "/settings");
   const shared = [
     { id: "s", name: "Trip", parent: null, kind: "Folder" },
@@ -493,7 +493,7 @@ test("deleting moves an item and its contents to Trash, where it can be restored
   fireEvent.click(screen.getByRole("button", { name: "Restore Taxes" }));
   expect(screen.getByRole("heading", { name: "Trash is empty" })).toBeInTheDocument();
   expect(meter).toHaveTextContent("Trash0 B");
-  fireEvent.click(screen.getByRole("link", { name: "My files" }));
+  fireEvent.click(screen.getByRole("link", { name: "My Files" }));
   expect(screen.getByRole("button", { name: "Taxes" })).toBeInTheDocument();
 });
 test("deleting forever asks twice, frees the storage, and old items expire after 30 days", () => {

@@ -94,7 +94,7 @@ export function ancestorsOf(item, items) {
   }
   return ancestors;
 }
-export function itemPath(item, items, root = "My files") {
+export function itemPath(item, items, root = "My Files") {
   return [root, ...ancestorsOf(item, items).map((node) => node.name)].join(" / ");
 }
 export function searchItems(items, query) {

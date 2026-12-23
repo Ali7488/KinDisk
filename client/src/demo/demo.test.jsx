@@ -32,7 +32,7 @@ test("demo items have unique ids, real parents and valid dates", () => {
 
 test("the demo is labelled on every page and never calls the API", () => {
   render(<DemoApp />);
-  for (const page of ["Shared", "Settings", "Admin Settings", "My files"]) {
+  for (const page of ["Shared", "Settings", "Admin Settings", "My Files"]) {
     fireEvent.click(screen.getByRole("link", { name: page }));
     expect(screen.getByRole("note")).toHaveTextContent("Demo data.");
   }

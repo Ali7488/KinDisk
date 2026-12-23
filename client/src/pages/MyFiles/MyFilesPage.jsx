@@ -11,7 +11,7 @@ export default function MyFilesPage({ items, loading, error, ...browser }) {
       <FileBrowser
         {...browser}
         items={items}
-        title="My files"
+        title="My Files"
         loading={loading}
         unavailable={Boolean(error)}
       />
