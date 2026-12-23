@@ -6,6 +6,12 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
   const [expanded, setExpanded] = useState(false);
   const canExpand = usage.known && breakdown.length > 0;
   const open = canExpand && expanded;
+  const rows = [
+    ["Used", usage.used],
+    ["Free", usage.free],
+    ["Total", usage.total],
+    ...(trash == null ? [] : [["Trash", trash]]),
+  ];
   // Segments share the track with free space, and shrink to fit when over capacity.
   const scale = Math.max(usage.used, usage.total);
   return (
@@ -45,24 +51,12 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
             : `${formatBytes(usage.free)} remaining`}
       </p>
       <dl>
-        <div>
-          <dt>Used</dt>
-          <dd>{formatBytes(usage.used)}</dd>
-        </div>
-        <div>
-          <dt>Free</dt>
-          <dd>{formatBytes(usage.free)}</dd>
-        </div>
-        <div>
-          <dt>Total</dt>
-          <dd>{formatBytes(usage.total)}</dd>
-        </div>
-        {trash != null && (
-          <div>
-            <dt>Trash</dt>
-            <dd>{formatBytes(trash)}</dd>
+        {rows.map(([term, bytes]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{formatBytes(bytes)}</dd>
           </div>
-        )}
+        ))}
       </dl>
       {canExpand && (
         <button
