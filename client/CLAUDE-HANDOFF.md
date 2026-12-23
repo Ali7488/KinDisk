@@ -99,7 +99,7 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 
 ## File viewer and layout — 2026-12-22
 
-- Double-click, Enter or a tap on touch opens a file at `/file/:id`, full screen over the list. Esc, Close and Back return; Left and Right follow the order that was on screen. Images, video, audio, PDF and plain text are shown; anything else says "Can't display this". HTML and SVG are shown as source.
+- Double-click, Enter or a tap on touch opens a file at `/file/:id`, full screen over the list. Esc, Close and Back return; Left and Right follow the order that was on screen. Images, video, audio, PDF and plain text are shown; anything else says the type is not supported, with Download (disabled when there is no URL) and Back. HTML and SVG are shown as source.
 - `src/utils/fileUrl.js` is the only source of file URLs. The server has no download route, so only demo items (with samples from `src/demo/samples/`) have one. The viewer is the only new place that makes requests (text and PDF).
 - Deleting asks first; Empty Trash holds Delete Permanently for five seconds. The selection bar shows only in Select mode or with two or more selected.
 - Layout: `src/app/` (shell, hooks), `src/components/<category>/`, `src/pages/<Page>/`, `src/context/`, `src/utils/` (formerly `lib/`), `src/styles/`, `src/demo/`. Older sections of this file use the former paths.

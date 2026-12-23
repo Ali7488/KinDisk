@@ -67,8 +67,28 @@
   overflow-wrap: anywhere;
 }
 .message {
+  max-width: 34ch;
   color: var(--color-text-muted);
   font-size: 18px;
+  text-align: center;
+}
+.unsupported {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.download {
+  text-decoration: none;
+}
+.download:disabled {
+  opacity: 0.5;
 }
 .step {
   position: absolute;

@@ -51,7 +51,7 @@ function byCategory(items) {
 // One original sample stands in for every file of a kind the viewer can show.
 const samples = { image, video, audio, pdf, text };
 const withSample = (item) =>
-  item.kind === "Folder" ? item : { ...item, url: samples[previewKind(item.name)] };
+  item.kind === "Folder" ? item : { ...item, url: samples[previewKind(item.name)] ?? text };
 
 export function createDemoData(now = Date.now()) {
   const items = toItems(toTree(MY_FILES, "demo", now)).map(withSample);

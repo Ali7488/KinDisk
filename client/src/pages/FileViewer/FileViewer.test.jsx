@@ -73,17 +73,31 @@ test("arrow keys follow the visible order, skip folders and stop at the ends", a
   );
 });
 
-test.each(["doc.docx", "none.png"])("%s cannot be displayed", (name) => {
+test("an unsupported file offers Download and Back", async () => {
   show();
-  open(name);
-  expect(viewer()).toHaveTextContent("Can't display this");
+  open("doc.docx");
+  expect(viewer()).toHaveTextContent(
+    "This file type is not supported by the viewer, download it to view the file",
+  );
+  const link = screen.getByRole("link", { name: "Download" });
+  expect(link).toHaveAttribute("href", "/samples/doc.docx");
+  expect(link).toHaveAttribute("download", "doc.docx");
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  await waitFor(() => expect(viewer()).not.toBeInTheDocument());
+  expect(window.location.pathname).toBe("/");
+});
+
+test("with nowhere to download from, the button is disabled", () => {
+  show();
+  open("none.png");
+  expect(screen.getByRole("button", { name: "Download" })).toBeDisabled();
 });
 
 test("a picture or player that fails to load falls back", () => {
   show();
   open("song.mp3");
   fireEvent.error(viewer().querySelector("audio"));
-  expect(viewer()).toHaveTextContent("Can't display this");
+  expect(viewer()).toHaveTextContent("not supported by the viewer");
 });
 
 test.each(["page.html", "drawing.svg", "notes.txt"])(
@@ -108,7 +122,7 @@ test("a PDF is framed only when its bytes really are a PDF", async () => {
   await waitFor(() => expect(viewer().querySelector("iframe")).toHaveAttribute("src", "blob:pdf"));
   expect(URL.createObjectURL.mock.calls[0][0].type).toBe("application/pdf");
   key("ArrowRight");
-  await waitFor(() => expect(viewer()).toHaveTextContent("Can't display this"));
+  await waitFor(() => expect(viewer()).toHaveTextContent("not supported by the viewer"));
   expect(viewer().querySelector("iframe")).toBeNull();
 });
 

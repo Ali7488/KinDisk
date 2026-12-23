@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Spinner from "../../components/feedback/Spinner.jsx";
-import Unsupported from "./Unsupported.jsx";
 import { useFetched } from "./useFetched.js";
 import styles from "./FileViewer.module.css";
 
@@ -23,9 +22,9 @@ function Frame({ blob, name }) {
   return source && <iframe className={styles.frame} src={source} title={name} />;
 }
 
-export default function PdfPreview({ url, name }) {
+export default function PdfPreview({ url, name, fallback }) {
   const { data, failed } = useFetched(url, readPdf);
   // Phones mostly have no built-in PDF viewer to put in the frame.
-  if (failed || navigator.pdfViewerEnabled === false) return <Unsupported />;
+  if (failed || navigator.pdfViewerEnabled === false) return fallback;
   return data ? <Frame blob={data} name={name} /> : <Spinner loading />;
 }

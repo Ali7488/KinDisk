@@ -1,5 +1,4 @@
 import Spinner from "../../components/feedback/Spinner.jsx";
-import Unsupported from "./Unsupported.jsx";
 import { useFetched } from "./useFetched.js";
 import styles from "./FileViewer.module.css";
 
@@ -7,9 +6,9 @@ import styles from "./FileViewer.module.css";
 const LIMIT = 500_000;
 const readText = (response) => response.text();
 
-export default function TextPreview({ url, name }) {
+export default function TextPreview({ url, name, fallback }) {
   const { data, failed } = useFetched(url, readText);
-  if (failed) return <Unsupported />;
+  if (failed) return fallback;
   if (data === null) return <Spinner loading />;
   return (
     // A text child is never parsed as markup.

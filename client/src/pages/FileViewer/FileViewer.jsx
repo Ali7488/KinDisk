@@ -57,7 +57,7 @@ export default function FileViewer({ item, loading, previous, next, onShow, onCl
       </header>
       <div className={styles.stage}>
         {item ? (
-          <Preview key={item.id} item={item} />
+          <Preview key={item.id} item={item} onBack={onClose} />
         ) : loading ? (
           <Spinner loading />
         ) : (
