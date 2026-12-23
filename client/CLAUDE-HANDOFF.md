@@ -115,3 +115,8 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 ## Profile picture — 2026-12-22
 
 - Six original avatars (`src/assets/avatars/`), initials, or an uploaded PNG, JPEG, WebP or GIF up to 5 MB, chosen on Account Settings. Held in `UserContext` for the visit only; saving and uploading need a backend route.
+
+## Home and folder icons — 2026-12-22
+
+- `/home` shows the ten newest files as cards. `/` is still My Files. Production shows none until `GET /api/user/contents` returns `created_at`.
+- Folders are drawn open when empty and closed over paper when they hold anything (`components/icons/FolderGlyph.jsx`, our own art).

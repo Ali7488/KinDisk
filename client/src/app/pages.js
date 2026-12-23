@@ -1,4 +1,5 @@
 export const pages = [
+  ["/home", "Home", "home"],
   ["/", "My Files", "drive"],
   ["/shared", "Shared", "shared"],
   ["/group-settings", "Group Settings", "admin"],

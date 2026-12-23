@@ -17,6 +17,7 @@ export default function Icon({ name = "file", ...props }) {
       </>
     ),
     trash: <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />,
+    home: <path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
     chevron: <path d="m14 6-6 6 6 6" />,
     user: (
       <>

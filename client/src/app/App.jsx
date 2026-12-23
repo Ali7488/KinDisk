@@ -9,6 +9,7 @@ import Spinner from "../components/feedback/Spinner.jsx";
 import TransferPanel from "../components/transfers/TransferPanel.jsx";
 import FileViewer from "../pages/FileViewer/FileViewer.jsx";
 import GroupSettingsPage from "../pages/GroupSettings/GroupSettingsPage.jsx";
+import HomePage from "../pages/Home/HomePage.jsx";
 import LoginPage from "../pages/Login/LoginPage.jsx";
 import MyFilesPage from "../pages/MyFiles/MyFilesPage.jsx";
 import NotFound from "../pages/NotFound/NotFound.jsx";
@@ -168,6 +169,8 @@ function Application({
               onCreateItem={createItem}
               onTrash={trash.moveToTrash}
             />
+          ) : path === "/home" ? (
+            <HomePage items={items} loading={loading} error={error} onOpenFile={openFile} />
           ) : path === "/shared" ? (
             <SharedPage {...browserProps} items={sharedItems} />
           ) : path === "/settings" ? (
