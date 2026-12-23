@@ -50,3 +50,8 @@ test("unused Fontsource dependencies are absent from the final client manifest",
   const manifest = JSON.parse(read("../../package.json"));
   expect(Object.keys(manifest.dependencies)).toEqual(["react", "react-dom"]);
 });
+test("the copied Phosphor glyphs ship with their license", () => {
+  expect(read("../../public/notices/phosphor-LICENSE.txt").toString()).toMatch(
+    /MIT License[\s\S]*Phosphor Icons/,
+  );
+});

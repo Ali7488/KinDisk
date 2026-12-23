@@ -1,4 +1,14 @@
+import fileIcons from "./lib/fileIcons.js";
+
 export default function Icon({ name = "file", ...props }) {
+  const glyph = fileIcons[name];
+  if (glyph)
+    return (
+      <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" {...props}>
+        {glyph.soft && <path d={glyph.soft} opacity="0.2" />}
+        <path d={glyph.solid} />
+      </svg>
+    );
   const symbols = {
     drive: (
       <>
@@ -6,68 +16,21 @@ export default function Icon({ name = "file", ...props }) {
         <path d="M3 14h18m-5 3h2" />
       </>
     ),
-    folder: <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3Z" />,
-    file: (
+    trash: <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" />,
+    chevron: <path d="m14 6-6 6 6 6" />,
+    user: (
       <>
-        <path d="M6 3h8l4 4v14H6Z" />
-        <path d="M14 3v5h4" />
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
       </>
     ),
-    document: (
+    check: (
       <>
-        <path d="M6 3h12v18H6Z" />
-        <path d="M9 8h6m-6 4h6m-6 4h4" />
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <path d="m8 12 3 3 5-6" />
       </>
     ),
-    pdf: (
-      <>
-        <path d="M6 3h12v18H6Z" />
-        <path d="m8 15 4-8 4 8m-7-3h6" />
-      </>
-    ),
-    text: (
-      <>
-        <path d="M6 3h12v18H6Z" />
-        <path d="M8 8h8m-4 0v9m-3 0h6" />
-      </>
-    ),
-    image: (
-      <>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <circle cx="8" cy="9" r="1.5" />
-        <path d="m4 18 6-5 4 3 3-3 4 4" />
-      </>
-    ),
-    audio: (
-      <>
-        <path d="M9 17V5l10-2v12M9 8l10-2" />
-        <ellipse cx="6" cy="18" rx="3" ry="2" />
-        <ellipse cx="16" cy="16" rx="3" ry="2" />
-      </>
-    ),
-    video: (
-      <>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="m10 8 6 4-6 4Z" />
-      </>
-    ),
-    spreadsheet: (
-      <>
-        <rect x="4" y="3" width="16" height="18" rx="1" />
-        <path d="M4 9h16M4 15h16M10 3v18" />
-      </>
-    ),
-    archive: (
-      <>
-        <rect x="4" y="3" width="16" height="18" rx="2" />
-        <path d="M11 3v3h3v3h-3v3h3v3h-3v3" />
-      </>
-    ),
-    code: (
-      <>
-        <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" />
-      </>
-    ),
+    signout: <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />,
     plus: <path d="M12 5v14M5 12h14" />,
     search: (
       <>
@@ -115,7 +78,7 @@ export default function Icon({ name = "file", ...props }) {
       aria-hidden="true"
       {...props}
     >
-      {symbols[name] ?? symbols.file}
+      {symbols[name]}
     </svg>
   );
 }

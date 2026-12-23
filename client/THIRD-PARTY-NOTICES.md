@@ -12,7 +12,8 @@ The only dependency changes are removal of unused `@fontsource-variable/fraunces
 - Existing React `19.3.1`, React DOM `19.3.1`, scheduler `0.28.0`: exact installed package LICENSE files (MIT, Meta Platforms, Inc. and affiliates) copied verbatim to `public/notices/`. Production build includes their runtime modules.
 - Existing Vite `8.3.6`: module-preload browser helper in build; exact installed `LICENSE.md` retained as `public/notices/vite-LICENSE.md`. Build-time dependencies are not thereby part of the browser bundle.
 - Existing Rolldown `1.2.16`: generated browser runtime helper appears in the production module graph. Exact installed MIT notice (Copyright 2024-present VoidZero Inc. & Contributors) and its referenced original THIRD-PARTY-LICENSE are copied verbatim to `public/notices/`. Native build tooling is not included.
-- Original generic file/navigation SVG glyphs, green-dot KinDisk wordmark, K favicon, CSS spinner and layout are authored in this task; no icon/brand-mark library or third-party graphic was imported. No claim of public-domain status is made.
+- Phosphor Icons `@phosphor-icons/core@2.1.1`: the filled folder and duotone file-type paths in `src/lib/fileIcons.js`, copied unmodified from the official npm package (no dependency added). Copyright (c) 2023 Phosphor Icons, MIT; the notice ships verbatim as `public/notices/phosphor-LICENSE.txt`.
+- Original generic navigation SVG glyphs, green-dot KinDisk wordmark, K favicon, CSS spinner and layout are authored in this task; no brand mark was imported. No claim of public-domain status is made.
 
 ## Installed vs shipped evidence
 
