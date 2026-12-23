@@ -13,6 +13,7 @@
   --color-primary-soft: #e6f4eb;
   --color-on-primary: #fff;
   --color-danger: #b42318;
+  --color-on-danger: #fff;
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 7%), 0 2px 8px rgb(0 0 0 / 5%);
   --shadow-floating: 0 12px 32px rgb(0 0 0 / 16%);
   --shadow-primary: 0 4px 14px rgb(21 128 61 / 28%);
@@ -40,6 +41,7 @@
   --color-primary-soft: #17301f;
   --color-on-primary: #062b13;
   --color-danger: #f6a29b;
+  --color-on-danger: #3b0a06;
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-floating: 0 12px 32px rgb(0 0 0 / 55%);
   --shadow-primary: 0 4px 14px rgb(74 222 128 / 18%);

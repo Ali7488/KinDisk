@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import App from "./App.jsx";
 import StorageMeter from "../components/storage/StorageMeter.jsx";
 import TransferPanel from "../components/transfers/TransferPanel.jsx";
@@ -464,6 +464,7 @@ test("column headers sort one category at a time, ascending then descending", ()
 function trashFromMenu(name) {
   fireEvent.click(screen.getByRole("button", { name: `Actions for ${name}` }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Move to Trash" }));
+  fireEvent.click(screen.getByRole("button", { name: "Yes, move to Trash" }));
 }
 const sidebar = () => screen.getByRole("complementary", { name: "Workspace" });
 test("deleting moves an item and its contents to Trash, where it can be restored", () => {
@@ -498,7 +499,7 @@ test("deleting moves an item and its contents to Trash, where it can be restored
   fireEvent.click(screen.getByRole("link", { name: "My Files" }));
   expect(screen.getByRole("button", { name: "Taxes" })).toBeInTheDocument();
 });
-test("deleting forever asks twice, frees the storage, and old items expire after 30 days", () => {
+test("deleting forever asks first, frees the storage, and old items expire after 30 days", () => {
   const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
   const trash = [
     { id: "a", name: "old.zip", parent: null, kind: "File", sizeBytes: 500, deletedAt: ago(31) },
@@ -512,8 +513,8 @@ test("deleting forever asks twice, frees the storage, and old items expire after
   expect(meter).toHaveTextContent("Used700 B");
   expect(screen.getByRole("row", { name: /new.zip/ })).toHaveTextContent("20 days left");
   fireEvent.click(screen.getByRole("button", { name: "Delete new.zip forever" }));
-  expect(screen.getByText("new.zip")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Confirm deleting new.zip forever" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent("new.zip");
+  fireEvent.click(screen.getByRole("button", { name: "Delete Permanently" }));
   expect(screen.queryByText("new.zip")).not.toBeInTheDocument();
   expect(meter).toHaveTextContent("Used0 B");
 });
@@ -522,4 +523,47 @@ test("shared items cannot be moved to Trash", () => {
   render(<App authState="signed-in" sharedItems={ITEMS} />);
   fireEvent.click(screen.getByRole("button", { name: "Actions for Projects" }));
   expect(screen.queryByRole("menuitem", { name: "Move to Trash" })).not.toBeInTheDocument();
+});
+
+test("one selected row has no selection bar; two do", () => {
+  render(<App authState="signed-in" items={ITEMS} />);
+  fireEvent.click(row("Projects"), { detail: 1 });
+  expect(screen.queryByLabelText("Selection")).not.toBeInTheDocument();
+  fireEvent.click(row("Elsewhere"), { detail: 1, ctrlKey: true });
+  expect(screen.getByLabelText("Selection")).toHaveTextContent("2 selected");
+});
+test("cancelling the question keeps the item", () => {
+  render(<App authState="signed-in" items={ITEMS} />);
+  fireEvent.keyDown(row("Projects"), { key: "Delete" });
+  expect(screen.getByRole("dialog")).toHaveTextContent("Are you sure");
+  expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(row("Projects")).toBeInTheDocument();
+});
+test("emptying Trash holds Delete Permanently for five seconds", () => {
+  vi.useFakeTimers();
+  const file = (id) => ({
+    id,
+    name: `${id}.zip`,
+    parent: null,
+    kind: "File",
+    sizeBytes: 5,
+    deletedAt: new Date().toISOString(),
+  });
+  window.history.replaceState(null, "", "/trash");
+  render(<App authState="signed-in" trash={[file("a"), file("b")]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Empty Trash" }));
+  const confirm = () => screen.getByRole("button", { name: /^Delete Permanently/ });
+  expect(confirm()).toBeDisabled();
+  expect(confirm()).toHaveTextContent("(5)");
+  act(() => vi.advanceTimersByTime(4000));
+  expect(confirm()).toBeDisabled();
+  expect(confirm()).toHaveTextContent("(1)");
+  act(() => vi.advanceTimersByTime(1000));
+  expect(confirm()).toBeEnabled();
+  fireEvent.click(confirm());
+  expect(screen.getByRole("heading", { name: "Trash is empty" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Empty Trash" })).not.toBeInTheDocument();
+  vi.useRealTimers();
 });

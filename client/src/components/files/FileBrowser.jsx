@@ -8,6 +8,7 @@ import SelectionTray from "./SelectionTray.jsx";
 import UploadInputs from "./UploadInputs.jsx";
 import { useFileDrop } from "./useFileDrop.js";
 import { useSelection } from "./useSelection.js";
+import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import Spinner from "../feedback/Spinner.jsx";
 import ContextMenu from "../menus/ContextMenu.jsx";
 import { usePreferences } from "../../context/Preferences.jsx";
@@ -29,6 +30,7 @@ export default function FileBrowser({
   const { preferences } = usePreferences();
   const [menu, setMenu] = useState(null),
     [creating, setCreating] = useState(null),
+    [deleting, setDeleting] = useState(null),
     [notice, setNotice] = useState(""),
     [sort, setSort] = useState(null),
     [now, setNow] = useState(Date.now);
@@ -37,7 +39,7 @@ export default function FileBrowser({
     folderInput = useRef(null),
     returnFocus = useRef(null),
     previousFolder = useRef(folderId);
-  const selection = useSelection(Boolean(menu || creating));
+  const selection = useSelection(Boolean(menu || creating || deleting));
   const { selected, selecting, toggle, clear } = selection;
   const folder = items.find((item) => item.id === folderId && item.kind === "Folder");
   const missingFolder = Boolean(folderId) && !folder;
@@ -118,14 +120,16 @@ export default function FileBrowser({
   ];
   // Only your own items can be deleted; search results may include shared ones.
   const canTrash = (item) => Boolean(onTrash) && item.root !== "Shared";
+  // "report.pdf", or "3 items".
+  const describe = (ids) =>
+    ids.length === 1
+      ? (searchPool.find((item) => item.id === ids[0])?.name ?? "this item")
+      : `${ids.length} items`;
   function moveToTrash(ids) {
-    const names = searchPool.filter((item) => ids.includes(item.id)).map((item) => item.name);
+    const what = describe(ids);
     onTrash(ids);
     clear();
-    setNotice(
-      `Moved ${names.length === 1 ? names[0] : `${names.length} items`} to Trash. Not saved.`,
-    );
-    document.getElementById("page-content")?.focus();
+    setNotice(`Moved ${what} to Trash. Not saved.`);
   }
   function openRowMenu(event, item, keyboard = false) {
     openMenu(event, actionsFor(item), `Actions for ${item.name}`, keyboard);
@@ -135,7 +139,7 @@ export default function FileBrowser({
       openFolder: go,
       showLocation: go,
       toggleSelection: toggle,
-      moveToTrash: canTrash(item) ? moveToTrash : undefined,
+      moveToTrash: canTrash(item) ? setDeleting : undefined,
       selected: selected.has(item.id),
       searching: Boolean(search.trim()),
     });
@@ -222,7 +226,7 @@ export default function FileBrowser({
                 onMenu={openRowMenu}
                 onDelete={
                   canTrash(item)
-                    ? () => moveToTrash(selected.has(item.id) ? [...selected] : [item.id])
+                    ? () => setDeleting(selected.has(item.id) ? [...selected] : [item.id])
                     : undefined
                 }
               />
@@ -253,13 +257,22 @@ export default function FileBrowser({
           onClose={closeMenu}
         />
       )}
+      {deleting && (
+        <ConfirmDialog
+          title="Are you sure?"
+          message={`Move ${describe(deleting)} to Trash?`}
+          confirmLabel="Yes, move to Trash"
+          onConfirm={() => moveToTrash(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       {creating && <CreateItemDialog kind={creating} onCreate={create} onClose={closeDialog} />}
       {(pickable.length > 1 || (selecting && pickable.length > 0)) && (
         <SelectionTray
           count={pickable.length}
           onTrash={
             pickable.every(canTrash)
-              ? () => moveToTrash(pickable.map((item) => item.id))
+              ? () => setDeleting(pickable.map((item) => item.id))
               : undefined
           }
           onClear={clear}

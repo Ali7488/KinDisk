@@ -2,7 +2,7 @@ import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import { fileType } from "../../utils/files.js";
 import { formatBytes } from "../../utils/format.js";
 
-export default function TrashRow({ item, path, confirming, onConfirming, onRestore, onPurge }) {
+export default function TrashRow({ item, path, onRestore, onDelete }) {
   return (
     <tr>
       <td>
@@ -33,13 +33,10 @@ export default function TrashRow({ item, path, confirming, onConfirming, onResto
           <button
             type="button"
             className="secondary-button is-danger"
-            aria-label={
-              confirming ? `Confirm deleting ${item.name} forever` : `Delete ${item.name} forever`
-            }
-            onClick={() => (confirming ? onPurge(item.id) : onConfirming(item.id))}
-            onBlur={() => onConfirming(null)}
+            aria-label={`Delete ${item.name} forever`}
+            onClick={() => onDelete(item)}
           >
-            {confirming ? "Confirm" : "Delete forever"}
+            Delete forever
           </button>
         </div>
       </td>

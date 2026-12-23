@@ -45,8 +45,8 @@ export function useTrash({ supplied, local, suppliedTrash, storage }) {
       moved: homeless ? new Set([...current.moved, id]) : current.moved,
     }));
   }
-  function purge(id) {
-    const ids = withDescendants(resolved.inTrash, [id], resolved.own);
+  function purge(roots) {
+    const ids = withDescendants(resolved.inTrash, roots, resolved.own);
     setChanges((current) => ({ ...current, purged: new Set([...current.purged, ...ids]) }));
   }
   return {
