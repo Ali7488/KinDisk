@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 const defaults = { theme: "system", motion: "system", clock: "24", timestamps: "relative" };
-const PreferencesContext = createContext({ preferences: defaults, update: () => {} });
+const UserPreferencesContext = createContext({ preferences: defaults, update: () => {} });
 // Follows one media query, so "System" settings change as the operating system does.
 function useMediaQuery(query) {
   const subscribe = useCallback(
@@ -37,18 +37,18 @@ export function UserPreferencesProvider({ children }) {
       preferences.motion === "system" ? (reducedSystem ? "reduce" : "full") : preferences.motion;
   }, [preferences.motion, reducedSystem]);
   return (
-    <PreferencesContext.Provider
+    <UserPreferencesContext.Provider
       value={{
         preferences,
         update: (key, value) => setPreferences((current) => ({ ...current, [key]: value })),
       }}
     >
       {children}
-    </PreferencesContext.Provider>
+    </UserPreferencesContext.Provider>
   );
 }
 // Shared by the file rows and settings; no storage or network side effects.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useUserPreferences() {
-  return useContext(PreferencesContext);
+  return useContext(UserPreferencesContext);
 }

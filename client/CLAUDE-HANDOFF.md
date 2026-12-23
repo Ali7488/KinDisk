@@ -20,7 +20,7 @@ Node 24+ and Yarn 4: `corepack yarn install --immutable`, then `corepack yarn de
 
 `src/main.jsx` mounts App and local styles. `src/App.jsx` owns URL/history handling, route focus/scroll restoration, sidebar collapse and transient local metadata. It accepts `items`, `sharedItems`, `storage: {used,total}`, `transfers`, `loading` and `authState` as plain supplied-state seams. Supplied `items` remain caller-owned; session-local created entries are separate and never presented as saved. Back/Forward restores folder URLs and stored scroll position when practical. Only route/scroll navigation state enters browser history; preferences and file contents do not.
 
-`src/Preferences.jsx` owns in-memory preferences and OS color-scheme subscription. Explicit Light/Dark overrides OS changes; System follows them. Reload resets preferences. `src/SettingsPage.jsx` renders native labeled selects and uses the same timestamp formatter as file rows. `src/lib/format.js` formats decimal bytes, computes unknown/normal/over-quota capacity, and formats elapsed upload age or exact local date/time honoring clock style. Relative rows refresh their local clock once per minute only when metadata exists; this is not network polling.
+`src/context/UserPreferences.jsx` owns in-memory preferences and OS color-scheme subscription. Explicit Light/Dark overrides OS changes; System follows them. Reload resets preferences. `src/SettingsPage.jsx` renders native labeled selects and uses the same timestamp formatter as file rows. `src/lib/format.js` formats decimal bytes, computes unknown/normal/over-quota capacity, and formats elapsed upload age or exact local date/time honoring clock style. Relative rows refresh their local clock once per minute only when metadata exists; this is not network polling.
 
 ## File interactions and component seams
 
@@ -103,3 +103,7 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 - `src/utils/fileUrl.js` is the only source of file URLs. The server has no download route, so only demo items (with samples from `src/demo/samples/`) have one. The viewer is the only new place that makes requests (text and PDF).
 - Deleting asks first; Empty Trash holds Delete Permanently for five seconds. The selection bar shows only in Select mode or with two or more selected.
 - Layout: `src/app/` (shell, hooks), `src/components/<category>/`, `src/pages/<Page>/`, `src/context/`, `src/utils/` (formerly `lib/`), `src/styles/`, `src/demo/`. Older sections of this file use the former paths.
+
+## Auth and user context — 2026-12-22
+
+- `src/context/AuthProvider.jsx` is a stub that the route guard reads through `useAuth`; `App` feeds it the `authState` prop and real auth belongs there. `src/context/UserContext.jsx` holds the current user (the `demo` user unless `account` is passed). `Preferences.jsx` is now `UserPreferences.jsx`. Behaviour is unchanged, so **do not merge until real login works** still applies.

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
+import { AuthProvider, useAuth } from "../context/AuthProvider.jsx";
+import { UserProvider, useUser } from "../context/UserContext.jsx";
 import { UserPreferencesProvider } from "../context/UserPreferences.jsx";
 import Sidebar from "../components/layout/Sidebar.jsx";
 import TopBar from "../components/layout/TopBar.jsx";
@@ -20,8 +22,6 @@ import { useTrash } from "./useTrash.js";
 import { filePath, viewedFileId } from "../utils/route.js";
 
 const EMPTY = [];
-// Every page that shows a user needs a signed-in one; this stands in until authentication exists.
-const DEMO_USER = { username: "demo", role: "Administrator" };
 
 function RedirectToLogin({ navigate }) {
   useEffect(() => navigate("/login", { replace: true }), [navigate]);
@@ -36,9 +36,9 @@ function Application({
   transfers = EMPTY,
   loading = false,
   error = "",
-  authState = "pending",
-  account = DEMO_USER,
 }) {
+  const authState = useAuth();
+  const account = useUser();
   const [collapsed, setCollapsed] = useState(false);
   const searchInput = useRef(null);
   const { location, navigate, link } = useBrowserLocation(searchInput);
@@ -209,10 +209,14 @@ function Application({
   );
 }
 
-export default function App(props) {
+export default function App({ authState, account, ...props }) {
   return (
-    <UserPreferencesProvider>
-      <Application {...props} />
-    </UserPreferencesProvider>
+    <AuthProvider state={authState}>
+      <UserProvider user={account}>
+        <UserPreferencesProvider>
+          <Application {...props} />
+        </UserPreferencesProvider>
+      </UserProvider>
+    </AuthProvider>
   );
 }
