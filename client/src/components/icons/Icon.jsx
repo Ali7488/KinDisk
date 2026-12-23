@@ -40,13 +40,6 @@ export default function Icon({ name = "file", ...props }) {
         <path d="M2 21v-3a6 6 0 0 1 12 0v3m2-6a5 5 0 0 1 6 5" />
       </>
     ),
-    settings: (
-      <>
-        <circle cx="12" cy="12" r="7" />
-        <circle cx="12" cy="12" r="2.5" />
-        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
-      </>
-    ),
     admin: (
       <>
         <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z" />

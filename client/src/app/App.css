@@ -836,12 +836,6 @@ button.file-name {
   flex-shrink: 0;
   margin-top: auto;
 }
-.account-button {
-  flex-shrink: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-}
 .storage-meter {
   flex-shrink: 0;
   margin-top: 4px;

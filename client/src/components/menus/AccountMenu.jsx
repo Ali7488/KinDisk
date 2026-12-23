@@ -2,13 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import ContextMenu from "./ContextMenu.jsx";
 
 // Navigation only until authentication exists: no session is started or ended here.
-export default function AccountMenu({
-  actions,
-  label = "Account",
-  className = "nav-item account-button",
-  below = false,
-  children,
-}) {
+export default function AccountMenu({ actions, label, className, children }) {
   const button = useRef(null);
   const [position, setPosition] = useState(null);
   const close = useCallback((restore = true) => {
@@ -19,9 +13,7 @@ export default function AccountMenu({
     const pointer = event.detail > 0;
     const rect = button.current.getBoundingClientRect();
     // Below the trigger the menu hangs from its right edge; the menu clamps itself to the window.
-    const place = below
-      ? { x: rect.right - 200, y: rect.bottom + 8 }
-      : { x: rect.left, y: rect.top - 8, above: true };
+    const place = { x: rect.right - 200, y: rect.bottom + 8 };
     setPosition((current) => (current ? null : { ...place, pointer }));
   }
   return (
