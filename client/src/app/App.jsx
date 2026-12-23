@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import "./App.css";
 import { AuthProvider, useAuth } from "../context/AuthProvider.jsx";
 import { UserProvider, useUser } from "../context/UserContext.jsx";
 import { UserPreferencesProvider } from "../context/UserPreferences.jsx";
@@ -21,6 +20,7 @@ import { useBrowserLocation } from "./useBrowserLocation.js";
 import { useLocalItems } from "./useLocalItems.js";
 import { useTrash } from "./useTrash.js";
 import { filePath, viewedFileId } from "../utils/route.js";
+import styles from "./App.module.css";
 
 const EMPTY = [];
 
@@ -125,7 +125,7 @@ function Application({
   if (knownPage && authState === "signed-out") return <RedirectToLogin navigate={navigate} />;
   if (knownPage && authState !== "signed-in")
     return (
-      <main id="page-content" className="auth-pending" tabIndex={-1}>
+      <main id="page-content" className={styles.authPending} tabIndex={-1}>
         <Spinner loading />
       </main>
     );
@@ -134,7 +134,7 @@ function Application({
     <div
       className={`workspace ${collapsed ? "is-collapsed" : ""} ${transfers.length ? "has-transfers" : ""}`}
     >
-      <a className="skip-link" href="#page-content">
+      <a className={styles.skipLink} href="#page-content">
         Skip to content
       </a>
       <Sidebar
@@ -145,7 +145,7 @@ function Application({
         storage={storage}
         trashBytes={trash.trashBytes}
       />
-      <div className="workspace-body">
+      <div className={styles.body}>
         <TopBar
           searchInput={searchInput}
           search={search}
@@ -157,7 +157,7 @@ function Application({
         />
         <main
           id="page-content"
-          className={`file-area ${filesPage ? "file-content" : "page-content"}`}
+          className={`${styles.fileArea} ${filesPage ? "file-content" : styles.pageContent}`}
           tabIndex={-1}
         >
           {path === "/" ? (
