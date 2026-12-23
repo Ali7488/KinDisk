@@ -1,0 +1,60 @@
+/* Explanations live behind a circled question mark beside their heading. */
+.help {
+  display: inline-flex;
+}
+.button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: help;
+}
+.help:hover .button,
+.button:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.tip {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 72px));
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast),
+    visibility var(--duration-fast);
+}
+/* Covers the gap so the pointer can move onto the tip without it closing. */
+.tip::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 18px;
+}
+.help:hover .tip,
+.help:focus-within .tip {
+  opacity: 1;
+  visibility: visible;
+}

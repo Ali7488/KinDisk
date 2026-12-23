@@ -1,0 +1,63 @@
+.glyph {
+  color: var(--color-primary);
+}
+.type-file {
+  color: #6b6b75;
+}
+.type-text {
+  color: #6b6b75;
+}
+.type-pdf {
+  color: #c0362c;
+}
+.type-document {
+  color: #2563b8;
+}
+.type-spreadsheet {
+  color: #15803d;
+}
+.type-image {
+  color: #c2540f;
+}
+.type-video {
+  color: #6d46c4;
+}
+.type-audio {
+  color: #a16a00;
+}
+.type-archive {
+  color: #b83b70;
+}
+.type-code {
+  color: #0f766e;
+}
+:global(:root[data-theme="dark"]) .type-file {
+  color: #a3a3ad;
+}
+:global(:root[data-theme="dark"]) .type-text {
+  color: #a3a3ad;
+}
+:global(:root[data-theme="dark"]) .type-pdf {
+  color: #f28b82;
+}
+:global(:root[data-theme="dark"]) .type-document {
+  color: #7fb0f5;
+}
+:global(:root[data-theme="dark"]) .type-spreadsheet {
+  color: #4ade80;
+}
+:global(:root[data-theme="dark"]) .type-image {
+  color: #fb9a5c;
+}
+:global(:root[data-theme="dark"]) .type-video {
+  color: #b79cf7;
+}
+:global(:root[data-theme="dark"]) .type-audio {
+  color: #f2bc3d;
+}
+:global(:root[data-theme="dark"]) .type-archive {
+  color: #f28fb8;
+}
+:global(:root[data-theme="dark"]) .type-code {
+  color: #4fd1c5;
+}
