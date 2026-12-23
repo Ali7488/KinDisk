@@ -2,16 +2,17 @@ import AccountPanel from "./AccountPanel.jsx";
 import AvatarPicker from "./AvatarPicker.jsx";
 import Setting from "./Setting.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
+import styles from "./SettingsPage.module.css";
 
 export default function SettingsPage(account) {
   const { preferences, update } = useUserPreferences();
   return (
     <>
       <h1 className="page-heading">Account Settings</h1>
-      <div className="settings-layout">
+      <div className={styles.layout}>
         <AccountPanel {...account} />
         <AvatarPicker account={account.account} />
-        <div className="settings-list">
+        <div className={styles.list}>
           <Setting
             title="Appearance"
             label="Theme"

@@ -1,6 +1,7 @@
 import Icon from "../../components/icons/Icon.jsx";
 import { formatBytes } from "../../utils/format.js";
 import Avatar from "../../components/avatar/Avatar.jsx";
+import styles from "./AccountPanel.module.css";
 
 export default function AccountPanel({ account, items, storage, onSwitchAccount, onSignOut }) {
   const files = items.filter((item) => item.kind !== "Folder").length;
@@ -14,16 +15,16 @@ export default function AccountPanel({ account, items, storage, onSwitchAccount,
       <h2 id="account-title" className="sr-only">
         Account
       </h2>
-      <div className="account-identity">
-        <span className="avatar" aria-hidden="true">
+      <div className={styles.identity}>
+        <span className={styles.avatar} aria-hidden="true">
           <Avatar account={account} />
         </span>
         <div>
-          <p className="account-name">{account.username}</p>
-          <p className="account-role">{account.role}</p>
+          <p className={styles.name}>{account.username}</p>
+          <p className={styles.role}>{account.role}</p>
         </div>
       </div>
-      <div className="account-actions">
+      <div className={styles.actions}>
         <button type="button" className="secondary-button" onClick={onSwitchAccount}>
           <Icon name="shared" />
           Switch account
