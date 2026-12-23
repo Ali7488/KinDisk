@@ -357,9 +357,6 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.breadcrumb-separator {
-  color: var(--color-text-muted);
-}
 .file-heading {
   display: flex;
   align-items: center;
@@ -992,11 +989,6 @@
 .file-browser h1:focus {
   outline: none;
 }
-.search-controls {
-  display: flex;
-  min-width: 0;
-  gap: 4px;
-}
 .context-menu {
   position: fixed;
   z-index: 20;
@@ -1148,9 +1140,6 @@
 }
 :root[data-theme="dark"] .type-code {
   color: #4fd1c5;
-}
-.is-selected {
-  background: var(--color-primary-soft);
 }
 .selection-tray {
   position: fixed;
@@ -1684,10 +1673,6 @@
   font-size: 28px;
   font-weight: 650;
 }
-.avatar svg {
-  width: 36px;
-  height: 36px;
-}
 .account-name {
   font-size: 24px;
   font-weight: 650;
@@ -1766,9 +1751,6 @@
     padding: 22px 18px;
   }
 }
-.topbar .secondary-button {
-  min-height: 40px;
-}
 .avatar-button {
   display: grid;
   flex: none;
@@ -1813,7 +1795,6 @@
     padding: 0 10px;
     gap: 8px;
   }
-  .topbar .secondary-button,
   .search-field {
     height: 40px;
     min-height: 40px;
@@ -1836,9 +1817,6 @@
 .trash-note {
   margin: 8px 0 20px;
   color: var(--color-text-muted);
-}
-.files-table tbody tr:is(:hover, :focus-visible) td:first-child {
-  border-radius: 18px 0 0 18px;
 }
 .trash-table tbody tr {
   cursor: default;
