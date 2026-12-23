@@ -3,6 +3,7 @@ import FileGlyph from "../icons/FileGlyph.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
 import { fileType } from "../../utils/files.js";
 import { formatBytes, formatTimestamp } from "../../utils/format.js";
+import styles from "./NameCell.module.css";
 
 export default function FileRow({
   item,
@@ -39,7 +40,7 @@ export default function FileRow({
       }}
     >
       <td>
-        <div className="name-cell">
+        <div className={styles.cell}>
           <input
             type="checkbox"
             checked={selected}
@@ -47,7 +48,7 @@ export default function FileRow({
             aria-label={`Select ${item.name}`}
           />
           <FileGlyph type={type} empty={empty} />
-          <div className="name-detail">
+          <div className={styles.detail}>
             <button
               type="button"
               className={item.kind === "Folder" ? "folder-link" : "file-name"}
@@ -57,8 +58,8 @@ export default function FileRow({
               {item.name}
             </button>
             <span className="sr-only">{type}</span>
-            {path && <small className="item-path">{path}</small>}
-            {item.local && <small className="local-note">Not saved</small>}
+            {path && <small className={styles.path}>{path}</small>}
+            {item.local && <small className={styles.localNote}>Not saved</small>}
           </div>
         </div>
       </td>

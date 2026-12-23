@@ -3,6 +3,7 @@ import ConfirmDialog from "../../components/dialogs/ConfirmDialog.jsx";
 import TrashRow from "./TrashRow.jsx";
 import { filledFolders, itemPath } from "../../utils/files.js";
 import { TRASH_DAYS } from "../../utils/trash.js";
+import styles from "./TrashPage.module.css";
 
 export default function TrashPage({ entries, items, onRestore, onPurge }) {
   // What is waiting on an answer: one entry, or "all". Neither can be undone.
@@ -12,8 +13,8 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
   return (
     <>
       <h1 className="page-heading">Trash</h1>
-      <div className="trash-bar">
-        <p className="trash-note">Items are deleted forever after {TRASH_DAYS} days.</p>
+      <div className={styles.bar}>
+        <p className={styles.note}>Items are deleted forever after {TRASH_DAYS} days.</p>
         {entries.length > 0 && (
           <button
             type="button"
@@ -29,7 +30,7 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
           <h2>Trash is empty</h2>
         </div>
       ) : (
-        <table className="files-table trash-table" aria-label="Contents of Trash">
+        <table className={`files-table ${styles.table}`} aria-label="Contents of Trash">
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -39,7 +40,7 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
               <th scope="col" className="modified-column">
                 Time left
               </th>
-              <th scope="col" className="trash-actions">
+              <th scope="col" className={styles.actions}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>

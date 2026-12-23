@@ -1,18 +1,20 @@
 import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import { fileType } from "../../utils/files.js";
 import { formatBytes } from "../../utils/format.js";
+import nameCell from "../../components/files/NameCell.module.css";
+import styles from "./TrashPage.module.css";
 
 export default function TrashRow({ item, empty, path, onRestore, onDelete }) {
   return (
     <tr>
       <td>
-        <div className="name-cell">
+        <div className={nameCell.cell}>
           <FileGlyph type={fileType(item)} empty={empty} />
-          <div className="name-detail">
+          <div className={nameCell.detail}>
             <span className="file-name" title={item.name}>
               {item.name}
             </span>
-            <small className="item-path">{path}</small>
+            <small className={nameCell.path}>{path}</small>
           </div>
         </div>
       </td>
@@ -20,7 +22,7 @@ export default function TrashRow({ item, empty, path, onRestore, onDelete }) {
       <td className="modified-column">
         {item.daysLeft} {item.daysLeft === 1 ? "day" : "days"} left
       </td>
-      <td className="trash-actions">
+      <td className={styles.actions}>
         <div>
           <button
             type="button"

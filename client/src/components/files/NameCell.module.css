@@ -1,0 +1,76 @@
+/* A row's icon and name, shared by the file lists and Trash. */
+:global(.folder-link),
+:global(.file-name) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+:global(.folder-link),
+button:global(.file-name) {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+:global(.folder-link) {
+  font-weight: 600;
+}
+:global(.folder-link):hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cell {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  min-width: 0;
+}
+/* Checkboxes slide in with Select mode and push the icon and name to the right. */
+.cell input {
+  flex-shrink: 0;
+  width: 0;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  accent-color: var(--color-primary);
+  transition:
+    width var(--duration) var(--ease),
+    margin var(--duration) var(--ease),
+    opacity var(--duration) var(--ease),
+    visibility var(--duration);
+}
+:global(.is-selecting) .cell input {
+  width: 18px;
+  margin-right: 14px;
+  opacity: 1;
+  visibility: visible;
+}
+.cell > svg {
+  margin-right: 12px;
+}
+.detail {
+  min-width: 0;
+}
+.path,
+.localNote {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  :global(.folder-link) {
+    min-height: 30px;
+  }
+  .cell svg {
+    width: 17px;
+    height: 17px;
+  }
+}

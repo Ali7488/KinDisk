@@ -41,40 +41,6 @@
 /* Rows round through their end cells, which carry the hover and selection colour. Only
    highlighted rows round, so the dividers between the others stay straight. */
 /* The arrow keeps its space so the header does not shift when a column is chosen. */
-.folder-link,
-.file-name {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
-  color: var(--color-text);
-  font-size: 15px;
-}
-.folder-link,
-button.file-name {
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  text-align: left;
-}
-.folder-link {
-  font-weight: 600;
-}
-.folder-link span,
-.file-name span {
-  overflow-wrap: anywhere;
-}
-.folder-link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 640px) {
-  .folder-link {
-    min-height: 30px;
-  }
-}
 
 .login-page {
   min-height: 100dvh;
@@ -154,60 +120,11 @@ button.file-name {
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
-.name-cell {
-  display: flex;
-  gap: 0;
-  align-items: center;
-  min-width: 0;
-}
 /* Checkboxes slide in with Select mode and push the icon and name to the right. */
-.name-cell input {
-  flex-shrink: 0;
-  width: 0;
-  height: 18px;
-  margin: 0;
-  opacity: 0;
-  visibility: hidden;
-  accent-color: var(--color-primary);
-  transition:
-    width var(--duration) var(--ease),
-    margin var(--duration) var(--ease),
-    opacity var(--duration) var(--ease),
-    visibility var(--duration);
-}
-.is-selecting .name-cell input {
-  width: 18px;
-  margin-right: 14px;
-  opacity: 1;
-  visibility: visible;
-}
-.name-cell > svg {
-  margin-right: 12px;
-}
-.name-detail {
-  min-width: 0;
-}
-.folder-link,
-.file-name {
-  overflow-wrap: anywhere;
-}
-.item-path,
-.local-note {
-  display: block;
-  font-size: 11px;
-  color: var(--color-text-muted);
-  overflow-wrap: anywhere;
-}
 /* Sits above the list and stays in view, so it is seen in a long folder too. */
 @keyframes march {
   to {
     stroke-dashoffset: -18;
-  }
-}
-@media (max-width: 640px) {
-  .name-cell svg {
-    width: 17px;
-    height: 17px;
   }
 }
 /* Keep navigation and storage on screen while a long folder scrolls. */
@@ -393,37 +310,6 @@ button.file-name {
   object-fit: cover;
   border-radius: 50%;
 }
-.trash-note {
-  margin: 8px 0 20px;
-  color: var(--color-text-muted);
-}
-.trash-table tbody tr {
-  cursor: default;
-}
-.trash-actions {
-  width: 250px;
-}
-.trash-actions div {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-@media (max-width: 640px) {
-  .trash-actions {
-    width: 138px;
-  }
-  .trash-actions div {
-    flex-direction: column;
-  }
-  .trash-table .modified-column {
-    display: none;
-  }
-}
-@media (max-width: 640px) {
-  .trash-table .size-column {
-    display: none;
-  }
-}
 /* The selection bar takes the bottom right corner, so Transfers moves up past it. */
 @keyframes countdown {
   from {
@@ -432,16 +318,5 @@ button.file-name {
   to {
     width: 100%;
   }
-}
-.trash-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.trash-bar .trash-note {
-  margin: 0;
 }
 

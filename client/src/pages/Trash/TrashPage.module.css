@@ -1,0 +1,42 @@
+.note {
+  margin: 8px 0 20px;
+  color: var(--color-text-muted);
+}
+.table tbody tr {
+  cursor: default;
+}
+.actions {
+  width: 250px;
+}
+.actions div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.bar .note {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .actions {
+    width: 138px;
+  }
+  .actions div {
+    flex-direction: column;
+  }
+  .table :global(.modified-column) {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .table :global(.size-column) {
+    display: none;
+  }
+}
