@@ -1911,6 +1911,9 @@
   from {
     width: 0;
   }
+  to {
+    width: 100%;
+  }
 }
 .trash-bar {
   display: flex;
@@ -1922,4 +1925,7 @@
 }
 .trash-bar .trash-note {
   margin: 0;
+}
+.nav-item.trash-link[aria-current] svg {
+  color: var(--color-danger);
 }
