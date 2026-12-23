@@ -16,8 +16,4 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .demo-banner + .workspace .rail {
-    top: 36px;
-    height: calc(100dvh - 36px);
-  }
 }

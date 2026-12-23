@@ -1,30 +1,3 @@
-.rail {
-  position: relative;
-  z-index: 8;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 0;
-  border-radius: 0 30px 30px 0;
-}
-.rail-head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 112px;
-  flex-shrink: 0;
-  padding: 0 26px;
-}
-.rail-scroll {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden auto;
-  padding: 8px 14px 24px;
-}
 .brand {
   position: relative;
   display: inline-block;
@@ -165,127 +138,6 @@
   }
 }
 /* Beside the wordmark when open; a tab hanging off the edge next to KD when closed. */
-.rail-toggle {
-  position: absolute;
-  top: 39px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-raised);
-  transition:
-    right var(--duration-rail) var(--ease-rail),
-    width var(--duration-rail) var(--ease-rail),
-    border-radius var(--duration-rail) var(--ease-rail),
-    background var(--duration-fast),
-    color var(--duration-fast);
-}
-.rail-toggle:hover {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-.rail-toggle svg {
-  transition: transform var(--duration-rail) var(--ease-rail);
-}
-.is-collapsed .rail-toggle {
-  right: -23px;
-  width: 23px;
-  border-left-color: var(--color-surface);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  color: var(--color-primary);
-}
-.is-collapsed .rail-toggle:hover {
-  color: var(--color-on-primary);
-  border-color: var(--color-primary);
-}
-.is-collapsed .rail-toggle svg {
-  transform: rotate(180deg);
-}
-.nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  height: 60px;
-  margin-bottom: 6px;
-  padding: 0 16px;
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  font-size: 18px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background var(--duration-fast),
-    color var(--duration-fast),
-    padding var(--duration-rail) var(--ease-rail),
-    gap var(--duration-rail) var(--ease-rail);
-}
-.nav-item::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 4px;
-  height: 30px;
-  border-radius: 0 8px 8px 0;
-  background: var(--color-primary);
-  transform: scaleY(0);
-  transition: transform var(--duration) var(--ease);
-}
-.nav-item svg {
-  width: 26px;
-  height: 26px;
-  transition: transform var(--duration-fast) var(--ease);
-}
-.nav-item:hover {
-  color: var(--color-text);
-  background: var(--color-surface-muted);
-}
-.nav-item:hover svg {
-  transform: scale(1.12);
-}
-.nav-item[aria-current] {
-  color: var(--color-text);
-  background: var(--color-surface-muted);
-  font-weight: 600;
-}
-.nav-item[aria-current]::before {
-  transform: none;
-}
-.nav-item[aria-current] svg {
-  color: var(--color-primary);
-}
-.nav-label {
-  overflow: hidden;
-  max-width: 180px;
-  transition:
-    opacity var(--duration-rail) var(--ease-rail),
-    max-width var(--duration-rail) var(--ease-rail);
-}
-.is-collapsed .rail-scroll {
-  padding-inline: 8px;
-}
-.is-collapsed .nav-item {
-  padding: 0 25px;
-}
-.is-collapsed .rail-head {
-  padding: 0;
-  justify-content: center;
-}
-.is-collapsed .nav-item {
-  gap: 0;
-}
-.is-collapsed .nav-label {
-  max-width: 0;
-  opacity: 0;
-}
 .topbar {
   display: flex;
   align-items: center;
@@ -482,17 +334,6 @@ button.file-name {
   }
 }
 @media (max-width: 640px) {
-  .rail {
-    border-width: 0 0 1px;
-    border-radius: 0 0 26px 26px;
-  }
-  .rail-head {
-    height: 64px;
-    padding: 0 20px;
-  }
-  .rail-scroll {
-    padding: 0 12px 10px;
-  }
   .brand {
     font-size: 24px;
   }
@@ -592,12 +433,6 @@ button.file-name {
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
-.rail-foot {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  margin-top: auto;
-}
 .storage-meter {
   flex-shrink: 0;
   margin-top: 4px;
@@ -671,26 +506,6 @@ button.file-name {
   opacity: 0;
 }
 @media (max-width: 640px) {
-  .rail nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .nav-item,
-  .is-collapsed .nav-item {
-    width: auto;
-    height: 40px;
-    margin: 0;
-    padding: 0 10px;
-    gap: 8px;
-    font-size: 13px;
-  }
-  .nav-item::before {
-    display: none;
-  }
-  .rail-toggle {
-    display: none;
-  }
   .storage-meter,
   .is-collapsed .storage-meter {
     margin-top: 10px;
@@ -706,10 +521,6 @@ button.file-name {
   .storage-meter dl div {
     gap: 5px;
   }
-  .is-collapsed .nav-label {
-    max-width: none;
-    opacity: 1;
-  }
   .is-collapsed .brand-tail {
     grid-template-columns: 1fr;
     opacity: 1;
@@ -723,10 +534,6 @@ button.file-name {
   }
   .is-collapsed .brand-mark {
     display: none;
-  }
-  .is-collapsed .rail-head {
-    justify-content: flex-start;
-    padding: 0 20px;
   }
 }
 .file-browser {
@@ -1003,13 +810,6 @@ button.file-name {
   }
 }
 /* Keep navigation and storage on screen while a long folder scrolls. */
-@media (min-width: 641px) {
-  .rail {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-  }
-}
 /* Room to scroll the last rows clear of the fixed selection tray and transfer panel. */
 .file-content .file-browser {
   padding-bottom: 80px;
@@ -1207,12 +1007,6 @@ button.file-name {
   }
   .is-collapsed .storage-legend {
     display: block;
-  }
-}
-@media (max-width: 640px) {
-  .rail-foot {
-    flex-direction: row;
-    margin-top: 6px;
   }
 }
 @media (max-width: 640px) {
@@ -1513,26 +1307,9 @@ button.file-name {
 .context-menu button.is-danger {
   color: var(--color-danger);
 }
-@media (min-width: 641px) {
-  .is-collapsed .nav-item {
-    padding: 0 23px;
-  }
-}
 @media (max-width: 640px) {
-  .rail-head {
-    height: 76px;
-  }
   .brand {
     font-size: 30px;
-  }
-  .nav-item,
-  .is-collapsed .nav-item {
-    height: 46px;
-    font-size: 14px;
-  }
-  .nav-item svg {
-    width: 22px;
-    height: 22px;
   }
   .topbar {
     min-height: 68px;
@@ -1575,16 +1352,6 @@ button.file-name {
   .trash-table .modified-column {
     display: none;
   }
-}
-.nav-item.trash-link:hover {
-  color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
-}
-.nav-item.trash-link:hover svg {
-  color: var(--color-danger);
-}
-.nav-item.trash-link::before {
-  background: var(--color-danger);
 }
 @media (max-width: 640px) {
   .trash-table .size-column {
@@ -1630,8 +1397,5 @@ button.file-name {
 }
 .trash-bar .trash-note {
   margin: 0;
-}
-.nav-item.trash-link[aria-current] svg {
-  color: var(--color-danger);
 }
 
