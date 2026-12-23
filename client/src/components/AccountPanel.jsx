@@ -1,7 +1,8 @@
 import Icon from "../Icon.jsx";
 import { formatBytes } from "../lib/format.js";
+import { initials } from "../lib/account.js";
 
-export default function AccountPanel({ account, items = [], storage, onSwitchAccount, onSignOut }) {
+export default function AccountPanel({ account, items, storage, onSwitchAccount, onSignOut }) {
   const files = items.filter((item) => item.kind !== "Folder").length;
   const stats = [
     ["Files", files],
@@ -15,7 +16,7 @@ export default function AccountPanel({ account, items = [], storage, onSwitchAcc
       </h2>
       <div className="account-identity">
         <span className="avatar" aria-hidden="true">
-          {account.username.slice(0, 2).toUpperCase()}
+          {initials(account)}
         </span>
         <div>
           <p className="account-name">{account.username}</p>
