@@ -3,12 +3,19 @@
   top: 0;
   z-index: 4;
   padding: 8px 20px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  border-bottom: 2px solid var(--color-primary);
   font-size: 13px;
   text-align: center;
 }
 @media (min-width: 641px) {
+  .demo-banner {
+    height: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .demo-banner + .workspace .rail {
     top: 36px;
     height: calc(100dvh - 36px);
