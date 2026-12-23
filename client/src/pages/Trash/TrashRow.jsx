@@ -2,12 +2,12 @@ import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import { fileType } from "../../utils/files.js";
 import { formatBytes } from "../../utils/format.js";
 
-export default function TrashRow({ item, path, onRestore, onDelete }) {
+export default function TrashRow({ item, empty, path, onRestore, onDelete }) {
   return (
     <tr>
       <td>
         <div className="name-cell">
-          <FileGlyph type={fileType(item)} />
+          <FileGlyph type={fileType(item)} empty={empty} />
           <div className="name-detail">
             <span className="file-name" title={item.name}>
               {item.name}

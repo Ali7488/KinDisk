@@ -51,6 +51,18 @@ const sortValues = {
 const compareText = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
 // One column at a time. Folders stay on top except when sorting by type, and a missing value
 // stays at the bottom in both directions. Ties are ordered by name.
+// Folder ids that have anything directly inside.
+export function filledFolders(items) {
+  return new Set(items.map((item) => item.parent));
+}
+// The newest files by creation date. Files without a date cannot be placed, so they are left out.
+export function recentFiles(items, count = 10) {
+  const time = (item) => new Date(item.createdAt ?? NaN).getTime();
+  return items
+    .filter((item) => item.kind !== "Folder" && Number.isFinite(time(item)))
+    .sort((a, b) => time(b) - time(a))
+    .slice(0, count);
+}
 export function sortItems(items, sort) {
   if (!sort) return items;
   const value = sortValues[sort.key];

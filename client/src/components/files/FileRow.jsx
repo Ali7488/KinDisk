@@ -7,6 +7,7 @@ import { formatBytes, formatTimestamp } from "../../utils/format.js";
 export default function FileRow({
   item,
   selected,
+  empty,
   path,
   now,
   onPress,
@@ -45,7 +46,7 @@ export default function FileRow({
             onChange={() => onToggle(item.id)}
             aria-label={`Select ${item.name}`}
           />
-          <FileGlyph type={type} />
+          <FileGlyph type={type} empty={empty} />
           <div className="name-detail">
             <button
               type="button"

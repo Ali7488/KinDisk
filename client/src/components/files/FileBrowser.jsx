@@ -12,7 +12,14 @@ import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import Spinner from "../feedback/Spinner.jsx";
 import ContextMenu from "../menus/ContextMenu.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
-import { ancestorsOf, itemPath, rowActions, searchItems, sortItems } from "../../utils/files.js";
+import {
+  ancestorsOf,
+  itemPath,
+  rowActions,
+  searchItems,
+  sortItems,
+  filledFolders,
+} from "../../utils/files.js";
 
 const EMPTY = [];
 export default function FileBrowser({
@@ -49,6 +56,7 @@ export default function FileBrowser({
   const visible = sortItems(search.trim() ? searchItems(searchPool, search) : children, sort);
   // Looked up in the loaded items, so anything a reload removed stops counting.
   const pickable = searchPool.filter((item) => selected.has(item.id));
+  const filled = filledFolders(searchPool);
   const ancestors = folder ? [...ancestorsOf(folder, items), folder] : [];
   useEffect(() => {
     if (items.length && preferences.timestamps === "relative") {
@@ -226,6 +234,7 @@ export default function FileBrowser({
               <FileRow
                 key={item.id}
                 item={item}
+                empty={!filled.has(item.id)}
                 selected={selected.has(item.id)}
                 path={search.trim() ? itemPath(item, searchPool, item.root ?? title) : null}
                 now={now}

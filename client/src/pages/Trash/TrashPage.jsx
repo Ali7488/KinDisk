@@ -1,13 +1,14 @@
 import { useState } from "react";
 import ConfirmDialog from "../../components/dialogs/ConfirmDialog.jsx";
 import TrashRow from "./TrashRow.jsx";
-import { itemPath } from "../../utils/files.js";
+import { filledFolders, itemPath } from "../../utils/files.js";
 import { TRASH_DAYS } from "../../utils/trash.js";
 
 export default function TrashPage({ entries, items, onRestore, onPurge }) {
   // What is waiting on an answer: one entry, or "all". Neither can be undone.
   const [pending, setPending] = useState(null);
   const all = pending === "all";
+  const filled = filledFolders(items);
   return (
     <>
       <h1 className="page-heading">Trash</h1>
@@ -48,6 +49,7 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
               <TrashRow
                 key={item.id}
                 item={item}
+                empty={!filled.has(item.id)}
                 path={itemPath(item, items)}
                 onRestore={onRestore}
                 onDelete={setPending}
