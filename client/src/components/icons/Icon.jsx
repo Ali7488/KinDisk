@@ -1,4 +1,4 @@
-import fileIcons from "./utils/fileIcons.js";
+import fileIcons from "./fileIcons.js";
 
 export default function Icon({ name = "file", ...props }) {
   const glyph = fileIcons[name];

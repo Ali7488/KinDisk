@@ -1,4 +1,4 @@
-import Brand from "./Brand.jsx";
+import Brand from "../../components/brand/Brand.jsx";
 
 export default function LoginPage({ onBrowseFiles }) {
   function preventUnconnectedSignIn(event) {

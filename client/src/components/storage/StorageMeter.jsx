@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Icon from "../Icon.jsx";
-import { capacity, formatBytes } from "../utils/format.js";
+import Icon from "../icons/Icon.jsx";
+import { capacity, formatBytes } from "../../utils/format.js";
 export default function StorageMeter({ used = null, total = null, breakdown = [], trash }) {
   const usage = capacity(used, total);
   const [expanded, setExpanded] = useState(false);

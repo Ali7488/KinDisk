@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import App from "./App.jsx";
-import StorageMeter from "./components/StorageMeter.jsx";
-import TransferPanel from "./components/TransferPanel.jsx";
-import Spinner from "./components/Spinner.jsx";
-import NotFound from "./NotFound.jsx";
+import StorageMeter from "../components/storage/StorageMeter.jsx";
+import TransferPanel from "../components/transfers/TransferPanel.jsx";
+import Spinner from "../components/feedback/Spinner.jsx";
+import NotFound from "../pages/NotFound/NotFound.jsx";
 const ITEMS = [
   { id: "a", name: "Projects", parent: null, kind: "Folder" },
   { id: "b", name: "Elsewhere", parent: null, kind: "Folder" },

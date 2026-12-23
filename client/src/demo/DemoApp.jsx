@@ -1,5 +1,5 @@
 import { useState } from "react";
-import App from "../App.jsx";
+import App from "../app/App.jsx";
 import { createDemoData } from "./data.js";
 import "./demo.css";
 

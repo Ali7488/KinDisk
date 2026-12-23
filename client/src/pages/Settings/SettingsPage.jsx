@@ -1,31 +1,14 @@
-import Help from "./components/Help.jsx";
-import { usePreferences } from "./Preferences.jsx";
+import AccountPanel from "./AccountPanel.jsx";
+import Setting from "./Setting.jsx";
+import { usePreferences } from "../../context/Preferences.jsx";
 
-function Setting({ title, label, value, onChange, options, help }) {
-  return (
-    <section className="setting">
-      <div className="section-heading">
-        <h2>{title}</h2>
-        <Help topic={title.toLowerCase()}>{help}</Help>
-      </div>
-      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </section>
-  );
-}
-
-export default function SettingsPage({ profile }) {
+export default function SettingsPage(account) {
   const { preferences, update } = usePreferences();
   return (
     <>
       <h1 className="page-heading">Settings</h1>
       <div className="settings-layout">
-        {profile}
+        <AccountPanel {...account} />
         <div className="settings-list">
           <Setting
             title="Appearance"
@@ -41,7 +24,6 @@ export default function SettingsPage({ profile }) {
           />
           <Setting
             title="Motion"
-            label="Motion"
             help="Controls animations. System follows your device's reduced motion setting."
             value={preferences.motion}
             onChange={(value) => update("motion", value)}
@@ -53,7 +35,6 @@ export default function SettingsPage({ profile }) {
           />
           <Setting
             title="Clock format"
-            label="Clock format"
             help="How times of day are written."
             value={preferences.clock}
             onChange={(value) => update("clock", value)}
