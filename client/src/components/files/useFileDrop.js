@@ -4,7 +4,6 @@ function isFileDrag(event) {
   return [...(event.dataTransfer?.types ?? [])].includes("Files");
 }
 
-// Drag-and-drop handlers for the file area. A drop never lets the browser open the file.
 export function useFileDrop(enabled, onFiles) {
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);

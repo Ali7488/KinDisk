@@ -1,5 +1,3 @@
-// How the viewer shows a file, chosen by extension. HTML and SVG are deliberately "text":
-// their source is shown and they are never rendered as markup.
 const kinds = {
   image: ["jpg", "jpeg", "png", "gif", "webp"],
   video: ["mp4", "mov", "webm", "mkv"],

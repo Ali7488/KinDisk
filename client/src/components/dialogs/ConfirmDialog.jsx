@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./ConfirmDialog.module.css";
 import frame from "./Dialog.module.css";
 
-// A question before something destructive. Cancel has the focus, so Enter is the safe answer.
-// With `delay`, the red button stays disabled for that many seconds and counts them down.
 export default function ConfirmDialog({
   title,
   message,
@@ -19,7 +17,6 @@ export default function ConfirmDialog({
     const opener = document.activeElement;
     dialog.current.showModal();
     cancel.current.focus();
-    // The opener may be gone after confirming, such as a deleted row.
     return () => {
       if (opener?.isConnected) opener.focus();
       else document.getElementById("page-content")?.focus();

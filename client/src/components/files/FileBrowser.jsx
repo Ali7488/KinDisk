@@ -55,7 +55,6 @@ export default function FileBrowser({
   const canCreate = Boolean(onCreateItem) && !missingFolder;
   const children = items.filter((item) => item.parent === (folderId ?? null));
   const visible = sortItems(search.trim() ? searchItems(searchPool, search) : children, sort);
-  // Looked up in the loaded items, so anything a reload removed stops counting.
   const pickable = searchPool.filter((item) => selected.has(item.id));
   const filled = filledFolders(searchPool);
   const ancestors = folder ? [...ancestorsOf(folder, items), folder] : [];
@@ -102,8 +101,6 @@ export default function FileBrowser({
         visible.filter((other) => other.kind !== "Folder").map((other) => other.id),
       );
   }
-  // Click selects, ctrl or cmd adds to the selection, Select mode toggles. A tap opens, since
-  // double tap is unreliable on touch screens.
   function press(event, item) {
     if (event.target.closest("input,.actions-column")) return;
     if (selecting || event.ctrlKey || event.metaKey) toggle(item.id);
@@ -114,7 +111,6 @@ export default function FileBrowser({
     if (selecting || isTouch() || event.target.closest("input,.actions-column")) return;
     open(item);
   }
-  // Keyboard activation of a name opens it. Mouse and touch are left to the row.
   function pressName(event, item) {
     if (selecting || event.detail > 0) return;
     event.stopPropagation();
@@ -137,9 +133,7 @@ export default function FileBrowser({
     { id: "create-folder", label: "Create folder", run: () => setCreating("Folder") },
     { id: "create-file", label: "Create file", run: () => setCreating("File") },
   ];
-  // Only your own items can be deleted; search results may include shared ones.
   const canTrash = (item) => Boolean(onTrash) && item.root !== "Shared";
-  // "report.pdf", or "3 items".
   const describe = (ids) =>
     ids.length === 1
       ? (searchPool.find((item) => item.id === ids[0])?.name ?? "this item")
@@ -177,7 +171,6 @@ export default function FileBrowser({
     returnFocus.current?.focus();
   }
   const drop = useFileDrop(canCreate, acknowledge);
-  // An empty list only means "nothing here" when the contents really loaded.
   const emptyMessage = unavailable
     ? "Files unavailable"
     : search.trim()
@@ -262,7 +255,6 @@ export default function FileBrowser({
       )}
       {drop.dragging && (
         <div className={styles.drop}>
-          {/* The dashed edge is drawn here so that the dashes can travel around it. */}
           <svg className="drop-ring" aria-hidden="true">
             <rect />
           </svg>

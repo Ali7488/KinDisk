@@ -1,4 +1,3 @@
-/* Buttons shared by every page. A component that adjusts one does so in its own module. */
 .primary-button,
 .secondary-button {
   display: inline-flex;

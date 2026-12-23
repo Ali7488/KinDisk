@@ -49,14 +49,9 @@ const sortValues = {
   createdAt: (item) => (item.createdAt ? Date.parse(item.createdAt) : null),
 };
 const compareText = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
-// One column at a time. Folders stay on top except when sorting by type, and a missing value
-// stays at the bottom in both directions. Ties are ordered by name.
-// Folder ids that have anything directly inside.
 export function filledFolders(items) {
   return new Set(items.map((item) => item.parent));
 }
-// What Home offers: files, newest first, with undated ones last in the order they were loaded.
-// Folders stand in when there are no files, so the list is only empty when there is nothing at all.
 export function recentItems(items, count = 10) {
   const time = (item) => new Date(item.createdAt ?? 0).getTime() || 0;
   const files = items.filter((item) => item.kind !== "Folder");
@@ -92,7 +87,6 @@ const categories = {
 export function storageCategory(item) {
   return categories[fileType(item)] ?? "Other";
 }
-// The folders above an item, outermost first. A cycle in the data ends the walk.
 export function ancestorsOf(item, items) {
   const byId = new Map(items.map((node) => [node.id, node]));
   const ancestors = [],

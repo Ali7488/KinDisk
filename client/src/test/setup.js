@@ -1,6 +1,5 @@
 import "@testing-library/jest-dom/vitest";
 
-// jsdom has no modal dialogs.
 if (globalThis.HTMLDialogElement) {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;

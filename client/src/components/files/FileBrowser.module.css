@@ -25,7 +25,6 @@
 :global(.file-browser) > .heading {
   animation: enter var(--duration) var(--ease);
 }
-/* Sits above the list and stays in view, so it is seen in a long folder too. */
 .notice {
   position: sticky;
   top: 44px;
@@ -72,7 +71,6 @@
   stroke: var(--color-primary);
   stroke-width: 2px;
   stroke-dasharray: 10 8;
-  /* Off under reduced motion, by the rule for the root's data-motion. */
   animation: march 1.4s linear infinite;
 }
 @keyframes march {
@@ -91,7 +89,6 @@
   min-height: calc(100dvh - 138px);
   padding: 32px 40px;
 }
-/* Room to scroll the last rows clear of the fixed selection tray and transfer panel. */
 :global(.file-content) :global(.file-browser) {
   padding-bottom: 80px;
 }

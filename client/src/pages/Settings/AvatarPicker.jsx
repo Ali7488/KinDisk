@@ -7,7 +7,6 @@ import styles from "./AvatarPicker.module.css";
 
 export default function AvatarPicker({ account }) {
   const [picture, setPicture] = usePicture();
-  // The last upload stays on offer after picking something else.
   const [upload, setUpload] = useState(() => (picture?.startsWith("data:image/") ? picture : null));
   const [error, setError] = useState("");
   const input = useRef(null);

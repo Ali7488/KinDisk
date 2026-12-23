@@ -33,7 +33,6 @@ test("flattens nested folders and files into browser items", () => {
     { id: "f1", name: "Projects", parent: null, kind: "Folder", createdAt: null, sizeBytes: null },
     { id: "f2", name: "2026", parent: "f1", kind: "Folder", createdAt: null, sizeBytes: null },
     { id: "x1", name: "plan.pdf", parent: "f1", kind: "File", createdAt: null, sizeBytes: 2048 },
-    // Beyond Number.MAX_SAFE_INTEGER, size is unknown rather than rounded.
     { id: "x2", name: "notes.md", parent: null, kind: "File", createdAt: null, sizeBytes: null },
   ]);
 });

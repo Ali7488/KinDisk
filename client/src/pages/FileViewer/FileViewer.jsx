@@ -6,7 +6,6 @@ import Preview from "./Preview.jsx";
 import { fileType } from "../../utils/files.js";
 import styles from "./FileViewer.module.css";
 
-// Full screen over the list it was opened from. `previous` and `next` are undefined at the ends.
 export default function FileViewer({ item, loading, previous, next, onShow, onClose }) {
   const dialog = useRef(null);
   useEffect(() => {
@@ -15,7 +14,6 @@ export default function FileViewer({ item, loading, previous, next, onShow, onCl
     node.showModal();
     node.focus();
     return () => {
-      // Everything outside a modal dialog is inert, so close it before handing focus back.
       node.close();
       if (opener?.isConnected) opener.focus();
     };
@@ -26,14 +24,12 @@ export default function FileViewer({ item, loading, previous, next, onShow, onCl
   useEffect(() => {
     function keys(event) {
       if (event.key === "Escape") onClose();
-      // A focused player keeps its arrow keys for seeking.
       else if (event.target.closest?.("video,audio")) return;
       else if (event.key === "ArrowLeft" && previous) onShow(previous.id);
       else if (event.key === "ArrowRight" && next) onShow(next.id);
       else return;
       event.preventDefault();
     }
-    // Capture, so the list underneath sees the key as already handled.
     window.addEventListener("keydown", keys, true);
     return () => window.removeEventListener("keydown", keys, true);
   }, [previous, next, onShow, onClose]);

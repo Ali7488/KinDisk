@@ -1,4 +1,3 @@
-// The hidden native pickers. Only the number of chosen files is ever looked at.
 export default function UploadInputs({ fileInput, folderInput, onFiles }) {
   function change(event) {
     onFiles(event.target.files);

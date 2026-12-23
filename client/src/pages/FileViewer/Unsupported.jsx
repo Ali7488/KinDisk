@@ -1,6 +1,5 @@
 import styles from "./FileViewer.module.css";
 
-// `url` is missing until there is somewhere to download from; the button then stays disabled.
 export default function Unsupported({ url, name, onBack }) {
   return (
     <div className={styles.unsupported}>

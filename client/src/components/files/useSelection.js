@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-// Selected ids and Select mode. Escape clears both unless a menu or dialog is using it.
 export function useSelection(blocked) {
   const [selected, setSelected] = useState(new Set()),
     [selecting, setSelecting] = useState(false);

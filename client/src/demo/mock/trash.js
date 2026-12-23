@@ -1,4 +1,3 @@
-// Invented deleted files. `deletedDays` is how long ago each was moved to Trash.
 import { KB, MB } from "./units.js";
 
 export const TRASH = [

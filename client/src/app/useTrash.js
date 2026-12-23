@@ -4,7 +4,6 @@ import { resolveTrash, sizeOf, withDescendants } from "../utils/trash.js";
 
 const NO_CHANGES = { marks: new Map(), purged: new Set(), moved: new Set() };
 
-// Moves the session's deletions out of their file type and into a Trash group.
 function withTrash(storage, supplied, resolved) {
   if (!storage) return storage;
   const live = new Set(resolved.live.map((item) => item.id));
@@ -25,7 +24,6 @@ export function useTrash({ supplied, local, suppliedTrash, storage }) {
   const [changes, setChanges] = useState(NO_CHANGES);
   const [openedAt] = useState(Date.now);
   const all = [...supplied, ...local, ...suppliedTrash];
-  // Items deleted during this visit are dated after it began, so none can expire early.
   const resolved = resolveTrash(all, changes, openedAt);
   const items = resolved.live;
   function moveToTrash(ids) {
@@ -37,7 +35,6 @@ export function useTrash({ supplied, local, suppliedTrash, storage }) {
   }
   function restore(id) {
     const entry = resolved.entries.find((item) => item.id === id);
-    // If its folder is still in Trash or gone, it comes back to the top of My Files.
     const homeless = entry.parent && !items.some((item) => item.id === entry.parent);
     setChanges((current) => ({
       ...current,

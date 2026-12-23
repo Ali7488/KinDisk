@@ -37,7 +37,6 @@ export default function FileTable({ label, sort, onSort, children, bodyKey }) {
           </th>
         </tr>
       </thead>
-      {/* A new folder gets a new body, which replays the fade. */}
       <tbody key={bodyKey}>{children}</tbody>
     </table>
   );

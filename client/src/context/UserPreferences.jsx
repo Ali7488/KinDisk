@@ -8,7 +8,6 @@ import {
 } from "react";
 const defaults = { theme: "system", motion: "system", clock: "24", timestamps: "relative" };
 const UserPreferencesContext = createContext({ preferences: defaults, update: () => {} });
-// Follows one media query, so "System" settings change as the operating system does.
 function useMediaQuery(query) {
   const subscribe = useCallback(
     (listener) => {
@@ -47,7 +46,6 @@ export function UserPreferencesProvider({ children }) {
     </UserPreferencesContext.Provider>
   );
 }
-// Shared by the file rows and settings; no storage or network side effects.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useUserPreferences() {
   return useContext(UserPreferencesContext);

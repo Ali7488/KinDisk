@@ -52,7 +52,6 @@ function Application({
   });
   const { items, storage } = trash;
 
-  // A file is viewed over the page it was opened from. A direct link has its folder instead.
   const viewing = viewedFileId(location.split("?")[0]);
   const pool = [...items, ...sharedItems];
   const viewed =
@@ -78,7 +77,6 @@ function Application({
     const params = new URLSearchParams();
     if (folder) params.set("folder", folder);
     if (search) params.set("q", search);
-    // A result can live in the other tree, so a folder decides which page opens it.
     let page = filesPage ? path : "/";
     if (folder) page = sharedItems.some((item) => item.id === folder) ? "/shared" : "/";
     navigate(`${page}${params.size ? `?${params}` : ""}`, { replace });
@@ -90,7 +88,6 @@ function Application({
   function openFile(id, order) {
     navigate(filePath(id), { state: { from: location, order } });
   }
-  // The order on screen when it was opened, or else the folder as loaded.
   const order = viewed
     ? (window.history.state?.order ??
       pool.filter((i) => i.parent === viewed.parent).map((i) => i.id))
@@ -99,7 +96,6 @@ function Application({
     .map((id) => pool.find((item) => item.id === id && item.kind !== "Folder"))
     .filter(Boolean);
   const position = siblings.findIndex((item) => item.id === viewed?.id);
-  // Moving between files replaces the entry, so Back still closes the viewer.
   const showFile = useCallback(
     (id) => navigate(filePath(id), { replace: true, state: window.history.state }),
     [navigate],
@@ -108,7 +104,6 @@ function Application({
     if (window.history.state?.from) window.history.back();
     else navigate(shown, { replace: true });
   }, [navigate, shown]);
-  // Navigation only: no session is started or ended until authentication exists.
   const switchAccount = () => navigate("/login");
   const signOut = () => navigate("/");
   const browserProps = {
@@ -121,7 +116,6 @@ function Application({
 
   if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
   const knownPage = allPages.some((page) => page[0] === path);
-  // Every app page needs a signed-in user. Unknown paths are left to NotFound.
   if (knownPage && authState === "signed-out") return <RedirectToLogin navigate={navigate} />;
   if (knownPage && authState !== "signed-in")
     return (

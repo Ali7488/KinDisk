@@ -1,4 +1,3 @@
-/* The table shared by the file lists and Trash. */
 .files-table {
   width: 100%;
   border-collapse: separate;
@@ -27,8 +26,6 @@
   user-select: none;
   transition: background var(--duration-fast);
 }
-/* Rows round through their end cells, which carry the hover and selection colour. Only
-   highlighted rows round, so the dividers between the others stay straight. */
 .files-table tbody tr:is(:hover, :focus-visible, .is-selected) td {
   border-bottom-color: transparent;
 }
@@ -62,7 +59,6 @@
 [aria-sort] .sort-button {
   color: var(--color-text);
 }
-/* The arrow keeps its space so the header does not shift when a column is chosen. */
 .sort-arrow {
   visibility: hidden;
 }

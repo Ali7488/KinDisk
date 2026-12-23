@@ -1,4 +1,3 @@
-// Our own drawings: an empty folder stands open, one with something in it is closed over paper.
 export default function FolderGlyph({ empty, ...props }) {
   return (
     <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-empty={empty} {...props}>

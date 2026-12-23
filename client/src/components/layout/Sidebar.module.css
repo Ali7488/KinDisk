@@ -25,7 +25,6 @@
   overflow: hidden auto;
   padding: 8px 14px 24px;
 }
-/* Beside the wordmark when open; a tab hanging off the edge next to KD when closed. */
 .toggle {
   position: absolute;
   top: 39px;
@@ -110,14 +109,12 @@
     margin-top: 6px;
   }
 }
-/* Keep navigation and storage on screen while a long folder scrolls. */
 @media (min-width: 641px) {
   .rail {
     position: sticky;
     top: 0;
     height: 100dvh;
   }
-  /* The demo's banner takes the top of the window. */
   :global(.demo-banner + .workspace) .rail {
     top: 36px;
     height: calc(100dvh - 36px);

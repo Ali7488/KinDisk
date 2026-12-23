@@ -15,7 +15,6 @@ export default function LoginPage({ onBrowseFiles }) {
       <main id="login" className={styles.main} tabIndex={-1}>
         <div className={styles.panel}>
           <h1>Sign in</h1>
-          {/* Keep inputs and submission disabled until authentication is integrated. */}
           <form onSubmit={preventUnconnectedSignIn} autoComplete="off">
             <label htmlFor="username">Username</label>
             <input id="username" type="text" autoComplete="off" disabled />

@@ -96,7 +96,6 @@ a {
     padding: 90px 0 110px;
   }
 }
-/* Set from the Motion setting, which follows the operating system unless changed. */
 :root[data-motion="reduce"] *,
 :root[data-motion="reduce"] *::before,
 :root[data-motion="reduce"] *::after,

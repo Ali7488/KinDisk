@@ -22,7 +22,6 @@ export default function HomePage({ items, loading, error, onOpenFile, onOpenFold
       {loading ? (
         <Spinner loading />
       ) : recent.length === 0 ? (
-        // After a failed load nothing is known, so nothing is claimed.
         !error && (
           <div className={styles.none}>
             <h3>No Recent Files</h3>

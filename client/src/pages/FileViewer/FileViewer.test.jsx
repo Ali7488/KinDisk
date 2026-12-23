@@ -64,7 +64,6 @@ test("arrow keys follow the visible order, skip folders and stop at the ends", a
   expect(viewer().querySelector("video")).toHaveAttribute("src", "/samples/clip.mp4");
   fireEvent.click(screen.getByRole("button", { name: "Next file" }));
   expect(window.location.pathname).toBe("/file/d");
-  // Moving replaces the entry, so one Back returns to the list, still sorted.
   window.history.back();
   await waitFor(() => expect(viewer()).not.toBeInTheDocument());
   expect(screen.getByRole("columnheader", { name: "Name" })).toHaveAttribute(

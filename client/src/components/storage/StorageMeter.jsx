@@ -13,7 +13,6 @@ export default function StorageMeter({ used = null, total = null, breakdown = []
     ["Total", usage.total],
     ...(trash == null ? [] : [["Trash", trash]]),
   ];
-  // Segments share the track with free space, and shrink to fit when over capacity.
   const scale = Math.max(usage.used, usage.total);
   return (
     <section className={`${styles.meter} ${open ? styles.expanded : ""}`} aria-label="Storage">

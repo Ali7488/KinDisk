@@ -6,12 +6,10 @@ function readLocation() {
   return window.location.pathname + window.location.search;
 }
 
-// URL and history handling: the current path, navigation, titles, focus and scroll position.
 export function useBrowserLocation(searchInput) {
   const [location, setLocation] = useState(readLocation);
   const navigated = useRef(false);
   const path = location.split("?")[0];
-  // The viewer sits over a page, which keeps its own focus and scroll position.
   const viewing = viewedFileId(path) !== null;
   const wasViewing = useRef(viewing);
   const navigate = useCallback((target, { replace = false, state } = {}) => {
@@ -36,8 +34,6 @@ export function useBrowserLocation(searchInput) {
     const page = allPages.find(([href]) => href === path);
     const title = page?.[3] ?? page?.[1] ?? (path === "/login" ? "Sign in" : "Page not found");
     document.title = `${title} · KinDisk`;
-    // Typing in the top bar can change the page, and the typing must carry on. Closing the
-    // viewer returns focus to the file it was opened from.
     if (navigated.current && !closedViewer && document.activeElement !== searchInput.current)
       document.getElementById(path === "/login" ? "login" : "page-content")?.focus();
   }, [path, viewing, searchInput]);

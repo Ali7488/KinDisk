@@ -6,7 +6,6 @@ import { TRASH_DAYS } from "../../utils/trash.js";
 import styles from "./TrashPage.module.css";
 
 export default function TrashPage({ entries, items, onRestore, onPurge }) {
-  // What is waiting on an answer: one entry, or "all". Neither can be undone.
   const [pending, setPending] = useState(null);
   const all = pending === "all";
   const filled = filledFolders(items);

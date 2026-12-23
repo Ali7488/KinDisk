@@ -1,10 +1,8 @@
-// The invented file trees shown under "My Files" and "Shared". Edit these to change the demo.
 import { GB, KB, MB } from "./units.js";
 
 const file = (name, size, ageDays) => ({ name, size, ageDays });
 const folder = (name, ...children) => ({ name, children });
 
-// A numbered run of files, such as a camera roll, with sizes that vary but never change.
 function series(count, name, size, ageDays) {
   return Array.from({ length: count }, (_, index) =>
     file(

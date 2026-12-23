@@ -1,4 +1,3 @@
-/* Neutral white and gray surfaces. Green is only for actions, selection and state. */
 :root {
   color-scheme: light;
   --color-background: #f4f4f5;
@@ -23,7 +22,6 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 140ms;
   --duration: 280ms;
-  /* The sidebar travels further than anything else, so it moves slower and eases both ends. */
   --duration-rail: 520ms;
   --ease-rail: cubic-bezier(0.45, 0.05, 0.2, 1);
 }

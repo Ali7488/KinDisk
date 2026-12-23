@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-// Fetches a URL once and reads it with `read`. The caller remounts for a different file.
 export function useFetched(url, read) {
   const [result, setResult] = useState({ data: null, failed: false });
   useEffect(() => {

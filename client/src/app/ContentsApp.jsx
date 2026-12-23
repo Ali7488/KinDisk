@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import App from "./App.jsx";
 import { fetchContents } from "../utils/contents.js";
 
-// Loads the signed-in user's contents and hands them to the presentational App.
 export default function ContentsApp({ authState }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -14,7 +14,6 @@ export const AVATARS = [
   { name: "Planet", src: planet },
 ];
 
-// Raster pictures only: an uploaded SVG can carry script.
 export const UPLOAD_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 export const UPLOAD_LIMIT = 5 * 1024 * 1024;
 export function uploadError(file) {

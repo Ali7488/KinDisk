@@ -1,4 +1,3 @@
-// The frozen upload and download shown in the Transfers panel.
 import { GB, MB } from "./units.js";
 
 export const TRANSFERS = [

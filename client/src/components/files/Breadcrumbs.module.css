@@ -19,7 +19,6 @@
   min-width: 0;
   max-width: 100%;
 }
-/* Parent folders read as links; the folder you are in is bold. */
 .breadcrumbs button {
   border: 0;
   padding: 0;

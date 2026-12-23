@@ -1,5 +1,3 @@
-// Assembles the demo for `yarn demo`. Never imported by the normal app or its production build.
-// The invented values are in ./mock: files.js, storage.js, transfers.js and trash.js.
 import { toItems } from "../utils/contents.js";
 import { previewKind } from "../utils/preview.js";
 import { DAY } from "../utils/trash.js";
@@ -14,8 +12,6 @@ import text from "./samples/sample.txt?url";
 import audio from "./samples/sample.wav?url";
 import video from "./samples/sample.webm?url";
 
-// The demo uses the shape of GET /api/user/contents so it goes through the same toItems mapping.
-// Turns the short literals above into the API's nested { folders, files } rows.
 function toTree(nodes, prefix, now, parent = null) {
   const tree = { folders: [], files: [] };
   nodes.forEach((node, index) => {
@@ -48,7 +44,6 @@ function byCategory(items) {
   return Object.entries(totals).map(([type, bytes]) => ({ type, bytes }));
 }
 
-// One original sample stands in for every file of a kind the viewer can show.
 const samples = { image, video, audio, pdf, text };
 const withSample = (item) =>
   item.kind === "Folder" ? item : { ...item, url: samples[previewKind(item.name)] ?? text };

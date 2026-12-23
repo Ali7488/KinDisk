@@ -2,7 +2,6 @@ import { useState } from "react";
 import { formatBytes } from "../../utils/format.js";
 import styles from "./TransferPanel.module.css";
 export default function TransferPanel({ jobs = [] }) {
-  // On phones the open list would cover most of the files, so it starts closed there.
   const [expanded, setExpanded] = useState(
     () => !window.matchMedia?.("(max-width: 640px)").matches,
   );

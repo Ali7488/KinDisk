@@ -9,7 +9,6 @@ export default function ContextMenu({ position, actions, onClose, label }) {
     el.style.left = `${Math.max(8, Math.min(position.x, innerWidth - rect.width - 8))}px`;
     const top = Math.min(position.y, innerHeight - rect.height - 8);
     el.style.top = `${Math.max(8, top)}px`;
-    // A mouse user has not chosen anything yet, so only keyboard opening lands on an item.
     if (position.pointer) el.focus();
     else el.querySelector("button")?.focus();
   }, [position]);
@@ -25,7 +24,6 @@ export default function ContextMenu({ position, actions, onClose, label }) {
       index = buttons.indexOf(document.activeElement);
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
-      // From the menu itself (opened by mouse), Up starts at the last item.
       const from = index < 0 && event.key === "ArrowUp" ? 0 : index;
       buttons[
         event.key === "Home"

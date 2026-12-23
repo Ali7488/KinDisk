@@ -68,7 +68,6 @@
   margin: 0;
   opacity: 0;
 }
-/* One green bar when closed; it grows and splits into file types when expanded. */
 .meter .track {
   display: flex;
   transition: height var(--duration) var(--ease);
@@ -188,7 +187,6 @@
     margin-top: 8px;
   }
 }
-/* One colour per file type, used by the bar and its legend. */
 .segment-videos {
   --segment: #257de0;
 }

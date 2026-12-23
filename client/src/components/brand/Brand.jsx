@@ -1,11 +1,8 @@
 import styles from "./Brand.module.css";
 
-// The box in two strokes. Both start at the top centre, head opposite ways and meet bottom right.
 const LEFT_STROKE = "M32 2H11A9 9 0 0 0 2 11V35A9 9 0 0 0 11 44H47";
 const RIGHT_STROKE = "M32 2H53A9 9 0 0 1 62 11V35A9 9 0 0 1 53 44H47";
 
-// The compact "drive lights" mark: KD in a box with two lights. See .mark in Brand.module.css for how
-// the lights draw the box; their paths there continue from the strokes above.
 function Mark() {
   return (
     <svg className={styles.mark} viewBox="0 0 64 46" aria-hidden="true">
@@ -20,7 +17,6 @@ function Mark() {
     </svg>
   );
 }
-// When the name is open each dot rests over the "ı" after its capital; folding away, it rises.
 function Capital({ children }) {
   return (
     <span className={styles.capital}>
