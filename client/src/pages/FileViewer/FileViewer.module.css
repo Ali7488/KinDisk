@@ -13,10 +13,6 @@
   background: var(--color-background);
   color: var(--color-text);
 }
-.viewer:focus,
-.viewer:focus-visible {
-  outline: none;
-}
 .bar {
   display: flex;
   align-items: center;
