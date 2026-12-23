@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import styles from "./NotFound.module.css";
 export default function NotFound({ authState = "pending", navigate, link, delay = 2000 }) {
   const target = authState === "signed-in" ? "/" : authState === "signed-out" ? "/login" : null;
   useEffect(() => {
@@ -9,7 +10,7 @@ export default function NotFound({ authState = "pending", navigate, link, delay 
   return (
     <>
       <h1>Page not found</h1>
-      <div className="not-found-actions">
+      <div className={styles.actions}>
         {target ? (
           <a className="secondary-button" href={target} onClick={(event) => link(event, target)}>
             Go to {target === "/" ? "your files" : "sign in"}

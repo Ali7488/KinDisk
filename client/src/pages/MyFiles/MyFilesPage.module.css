@@ -1,0 +1,15 @@
+:global(.file-content) > .loadError {
+  margin: 0;
+  padding: 20px 40px 0;
+  font-size: 13px;
+}
+@media (max-width: 1000px) {
+  :global(.file-content) > .loadError {
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 640px) {
+  :global(.file-content) > .loadError {
+    padding-inline: 18px;
+  }
+}

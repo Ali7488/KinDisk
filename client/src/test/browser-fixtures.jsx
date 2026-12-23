@@ -1,12 +1,13 @@
 // Explicit component-test entry. Imported only by the private acceptance harness,
 // never by main.jsx or the production route tree.
 import { createRoot } from "react-dom/client";
-import App from "../app/App.jsx";
-import StorageMeter from "../components/storage/StorageMeter.jsx";
-import "../styles/global.css";
 import "../styles/tokens.css";
 import "../styles/fonts.css";
-import "../app/App.css";
+import "../styles/global.css";
+import "../styles/buttons.css";
+import "../styles/table.css";
+import App from "../app/App.jsx";
+import StorageMeter from "../components/storage/StorageMeter.jsx";
 const params = new URLSearchParams(window.location.search),
   kind = params.get("case");
 const items = [
