@@ -1,0 +1,67 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import styles from "./ContextMenu.module.css";
+export default function ContextMenu({ position, actions, onClose, label }) {
+  const menu = useRef(null);
+  useLayoutEffect(() => {
+    const el = menu.current,
+      rect = el.getBoundingClientRect();
+    el.style.left = `${Math.max(8, Math.min(position.x, innerWidth - rect.width - 8))}px`;
+    const top = Math.min(position.y, innerHeight - rect.height - 8);
+    el.style.top = `${Math.max(8, top)}px`;
+    if (position.pointer) el.focus();
+    else el.querySelector("button")?.focus();
+  }, [position]);
+  useEffect(() => {
+    function outside(event) {
+      if (!menu.current?.contains(event.target)) onClose(false);
+    }
+    window.addEventListener("pointerdown", outside);
+    return () => window.removeEventListener("pointerdown", outside);
+  }, [onClose]);
+  function keys(event) {
+    const buttons = [...menu.current.querySelectorAll("button")],
+      index = buttons.indexOf(document.activeElement);
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const from = index < 0 && event.key === "ArrowUp" ? 0 : index;
+      buttons[
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? buttons.length - 1
+            : (from + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length
+      ]?.focus();
+    } else if (event.key === "Escape" || event.key === "Tab") {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose(true);
+    }
+  }
+  return createPortal(
+    <div
+      ref={menu}
+      className={styles.menu}
+      role="menu"
+      tabIndex={-1}
+      aria-label={label}
+      onKeyDown={keys}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {actions.map((action) => (
+        <button
+          role="menuitem"
+          key={action.id}
+          className={action.danger ? "is-danger" : undefined}
+          onClick={() => {
+            onClose(true);
+            action.run();
+          }}
+        >
+          {action.label}
+        </button>
+      ))}
+    </div>,
+    document.body,
+  );
+}

@@ -1,0 +1,112 @@
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 60px;
+  margin-bottom: 6px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: 18px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast),
+    padding var(--duration-rail) var(--ease-rail),
+    gap var(--duration-rail) var(--ease-rail);
+}
+.item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 4px;
+  height: 30px;
+  border-radius: 0 8px 8px 0;
+  background: var(--color-primary);
+  transform: scaleY(0);
+  transition: transform var(--duration) var(--ease);
+}
+.item svg {
+  width: 26px;
+  height: 26px;
+  transition: transform var(--duration-fast) var(--ease);
+}
+.item:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+.item:hover svg {
+  transform: scale(1.12);
+}
+.item[aria-current] {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  font-weight: 600;
+}
+.item[aria-current]::before {
+  transform: none;
+}
+.item[aria-current] svg {
+  color: var(--color-primary);
+}
+.label {
+  overflow: hidden;
+  max-width: 180px;
+  transition:
+    opacity var(--duration-rail) var(--ease-rail),
+    max-width var(--duration-rail) var(--ease-rail);
+}
+:global(.is-collapsed) .item {
+  padding: 0 25px;
+}
+:global(.is-collapsed) .item {
+  gap: 0;
+}
+:global(.is-collapsed) .label {
+  max-width: 0;
+  opacity: 0;
+}
+@media (max-width: 640px) {
+  .item,
+  :global(.is-collapsed) .item {
+    width: auto;
+    height: 46px;
+    margin: 0;
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .item::before {
+    display: none;
+  }
+  :global(.is-collapsed) .label {
+    max-width: none;
+    opacity: 1;
+  }
+  .item svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (min-width: 641px) {
+  :global(.is-collapsed) .item {
+    padding: 0 23px;
+  }
+}
+.item.danger:hover {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+}
+.item.danger:hover svg {
+  color: var(--color-danger);
+}
+.item.danger::before {
+  background: var(--color-danger);
+}
+.item.danger[aria-current] svg {
+  color: var(--color-danger);
+}

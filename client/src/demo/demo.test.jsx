@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 test("demo items have unique ids, real parents and valid dates", () => {
-  const { items, sharedItems, storage } = createDemoData();
+  const { items, sharedItems, storage, trash } = createDemoData();
   const all = [...items, ...sharedItems];
   expect(items.length).toBeGreaterThan(200);
   expect(new Set(all.map((item) => item.id)).size).toBe(all.length);
@@ -25,11 +25,14 @@ test("demo items have unique ids, real parents and valid dates", () => {
   const files = all.filter((item) => item.kind === "File");
   expect(files.every((item) => new Date(item.createdAt) <= new Date())).toBe(true);
   expect(storage.used).toBeLessThan(storage.total);
+  expect(storage.total).toBe(15e9);
+  const trashed = trash.reduce((sum, item) => sum + item.sizeBytes, 0);
+  expect(storage.breakdown.reduce((sum, part) => sum + part.bytes, 0) + trashed).toBe(storage.used);
 });
 
 test("the demo is labelled on every page and never calls the API", () => {
   render(<DemoApp />);
-  for (const page of ["Shared", "Settings", "Admin Settings", "My files"]) {
+  for (const page of ["Shared", "Account", "Group Settings", "My Files"]) {
     fireEvent.click(screen.getByRole("link", { name: page }));
     expect(screen.getByRole("note")).toHaveTextContent("Demo data.");
   }

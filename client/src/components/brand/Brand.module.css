@@ -1,0 +1,155 @@
+.brand {
+  position: relative;
+  display: inline-block;
+  font-size: 40px;
+  font-weight: 650;
+  letter-spacing: -1.6px;
+  line-height: 1.2;
+}
+.word {
+  display: flex;
+  transition: opacity var(--duration) var(--ease);
+  white-space: nowrap;
+}
+.capital {
+  position: relative;
+}
+.tail {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns var(--duration-rail) var(--ease-rail),
+    opacity var(--duration-rail) var(--ease-rail);
+}
+.tail > span {
+  min-width: 0;
+  overflow: hidden;
+}
+.dot {
+  position: absolute;
+  z-index: 1;
+  top: 0.17em;
+  left: calc(100% + 0.12em);
+  width: 0.14em;
+  height: 0.14em;
+  border-radius: 50%;
+  background: var(--color-primary);
+  translate: -50% 0;
+  transition:
+    top var(--duration-rail) cubic-bezier(0.34, 1.5, 0.64, 1),
+    left var(--duration-rail) var(--ease-rail),
+    scale var(--duration-rail) var(--ease-rail);
+}
+.compact .tail {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+.compact .word {
+  opacity: 0;
+}
+.compact .dot {
+  top: -0.1em;
+  left: 50%;
+}
+.mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 52px;
+  overflow: visible;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast);
+}
+.compact .mark {
+  opacity: 1;
+  transition: opacity var(--duration) var(--ease) 120ms;
+}
+.box,
+.letters {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.box {
+  stroke-dasharray: 1 2;
+}
+.light {
+  fill: var(--color-primary);
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+}
+.lightLeft {
+  offset-path: path("M32 2H11A9 9 0 0 0 2 11V35A9 9 0 0 0 11 44H47L43 36");
+}
+.lightRight {
+  offset-path: path("M32 2H53A9 9 0 0 1 62 11V35A9 9 0 0 1 53 44H47L52 36");
+}
+.compact .box {
+  animation: draw-box 0.75s linear 100ms both;
+}
+.compact .lightLeft {
+  animation: light-left 0.75s linear 100ms both;
+}
+.compact .lightRight {
+  animation: light-right 0.75s linear 100ms both;
+}
+@keyframes draw-box {
+  0% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
+  }
+  80%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes light-left {
+  0% {
+    offset-distance: 0%;
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
+  }
+  80% {
+    offset-distance: 92.4%;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+@keyframes light-right {
+  0% {
+    offset-distance: 0%;
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
+  }
+  80% {
+    offset-distance: 89.4%;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .brand {
+    font-size: 30px;
+  }
+  :global(.is-collapsed) .tail {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+  :global(.is-collapsed) .dot {
+    top: 0.17em;
+    left: calc(100% + 0.12em);
+  }
+  :global(.is-collapsed) .word {
+    opacity: 1;
+  }
+  :global(.is-collapsed) .mark {
+    display: none;
+  }
+}
