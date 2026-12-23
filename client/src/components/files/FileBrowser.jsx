@@ -246,7 +246,7 @@ export default function FileBrowser({
         />
       )}
       {creating && <CreateItemDialog kind={creating} onCreate={create} onClose={closeDialog} />}
-      {pickable.length > 0 && (
+      {(pickable.length > 1 || (selecting && pickable.length > 0)) && (
         <SelectionTray
           count={pickable.length}
           onTrash={

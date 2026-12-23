@@ -135,6 +135,7 @@ test("drop acknowledges selection without reading file bytes or calling fetch", 
 });
 test("selection tray supports clear and Escape independently of transfers", () => {
   render(<App authState="signed-in" items={ITEMS} />);
+  fireEvent.click(screen.getByRole("button", { name: "Select" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Select Projects" }));
   expect(screen.getByLabelText("Selection")).toHaveTextContent("1 selected");
   fireEvent.keyDown(window, { key: "Escape" });
@@ -215,6 +216,7 @@ test("the Shared page has its own loading state and search paths", () => {
 });
 test("the selection count drops items that a refresh removed", () => {
   const { rerender } = render(<App authState="signed-in" items={ITEMS} />);
+  fireEvent.click(screen.getByRole("button", { name: "Select" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Select Projects" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Select Elsewhere" }));
   rerender(<App authState="signed-in" items={ITEMS.filter((item) => item.id !== "a")} />);
