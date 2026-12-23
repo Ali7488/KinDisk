@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatBytes } from "../lib/format.js";
+import { formatBytes } from "../utils/format.js";
 export default function TransferPanel({ jobs = [] }) {
   // On phones the open list would cover most of the files, so it starts closed there.
   const [expanded, setExpanded] = useState(

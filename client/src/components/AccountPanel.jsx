@@ -1,6 +1,6 @@
 import Icon from "../Icon.jsx";
-import { formatBytes } from "../lib/format.js";
-import { initials } from "../lib/account.js";
+import { formatBytes } from "../utils/format.js";
+import { initials } from "../utils/account.js";
 
 export default function AccountPanel({ account, items, storage, onSwitchAccount, onSignOut }) {
   const files = items.filter((item) => item.kind !== "Folder").length;

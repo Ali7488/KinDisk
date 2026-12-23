@@ -1,8 +1,8 @@
 import { useState } from "react";
 import FileGlyph from "./FileGlyph.jsx";
-import { fileType, itemPath } from "./lib/files.js";
-import { formatBytes } from "./lib/format.js";
-import { TRASH_DAYS } from "./lib/trash.js";
+import { fileType, itemPath } from "./utils/files.js";
+import { formatBytes } from "./utils/format.js";
+import { TRASH_DAYS } from "./utils/trash.js";
 
 export default function TrashPage({ entries, items, onRestore, onPurge }) {
   // Deleting forever cannot be undone, so it takes a second press.

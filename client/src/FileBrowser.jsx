@@ -11,9 +11,9 @@ import {
   rowActions,
   searchItems,
   sortItems,
-} from "./lib/files.js";
+} from "./utils/files.js";
 import FileGlyph from "./FileGlyph.jsx";
-import { formatBytes, formatTimestamp } from "./lib/format.js";
+import { formatBytes, formatTimestamp } from "./utils/format.js";
 const EMPTY = [];
 const COLUMNS = [
   ["name", "Name"],

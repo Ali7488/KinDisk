@@ -1,8 +1,8 @@
 // Assembles the demo for `yarn demo`. Never imported by the normal app or its production build.
 // The invented values are in ./mock: files.js, storage.js, transfers.js and trash.js.
-import { toItems } from "../lib/contents.js";
-import { DAY } from "../lib/trash.js";
-import { storageCategory } from "../lib/files.js";
+import { toItems } from "../utils/contents.js";
+import { DAY } from "../utils/trash.js";
+import { storageCategory } from "../utils/files.js";
 import { MY_FILES, SHARED } from "./mock/files.js";
 import { BREAKDOWN_ORDER, STORAGE_TOTAL } from "./mock/storage.js";
 import { TRANSFERS } from "./mock/transfers.js";

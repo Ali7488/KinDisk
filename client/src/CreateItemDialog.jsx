@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
-import { validateName } from "./lib/files.js";
+import { validateName } from "./utils/files.js";
 export default function CreateItemDialog({ kind, onCreate, onClose }) {
   const dialog = useRef(null),
     input = useRef(null);
