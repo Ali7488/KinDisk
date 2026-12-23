@@ -1,9 +1,12 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import ContentsApp from "./app/ContentsApp.jsx";
+// Shared styles come first, so that a CSS module can override them.
 import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./styles/global.css";
+import "./styles/buttons.css";
+import "./styles/table.css";
+import ContentsApp from "./app/ContentsApp.jsx";
 
 // Only `yarn demo` (Vite's "demo" mode) loads the demo. Other builds drop this import entirely.
 const Root =

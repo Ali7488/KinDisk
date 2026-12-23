@@ -374,67 +374,6 @@
   letter-spacing: -0.8px;
   overflow-wrap: anywhere;
 }
-.primary-button,
-.secondary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-shrink: 0;
-  min-height: 42px;
-  padding: 9px 18px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-raised);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    transform var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast),
-    background var(--duration-fast),
-    border-color var(--duration-fast);
-}
-.primary-button {
-  min-height: 48px;
-  padding: 11px 26px;
-  border-color: transparent;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  box-shadow: var(--shadow-primary);
-  font-size: 15px;
-}
-.primary-button:hover {
-  background: var(--color-primary-hover);
-}
-.secondary-button:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
-.primary-button:not(:disabled):hover,
-.secondary-button:not(:disabled):hover {
-  transform: translateY(-1px);
-}
-.primary-button:not(:disabled):active,
-.secondary-button:not(:disabled):active {
-  transform: translateY(1px) scale(0.98);
-}
-.secondary-button:disabled {
-  opacity: 0.55;
-}
-.primary-button svg,
-.secondary-button svg {
-  width: 18px;
-  height: 18px;
-}
-.primary-button svg {
-  transition: transform var(--duration) var(--ease);
-}
-.primary-button:not(:disabled):hover svg {
-  transform: rotate(90deg);
-}
 .file-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -487,87 +426,9 @@
   color: var(--color-text-muted);
   opacity: 1;
 }
-.files-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-  text-align: left;
-}
-.files-table th {
-  padding: 12px 12px;
-  border-block: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-weight: 600;
-  font-size: 15px;
-}
-.files-table td {
-  height: 60px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 14px;
-  vertical-align: middle;
-}
-.files-table tbody tr {
-  transition: background var(--duration-fast);
-}
 /* Rows round through their end cells, which carry the hover and selection colour. Only
    highlighted rows round, so the dividers between the others stay straight. */
-.files-table tbody tr {
-  border-radius: 18px;
-}
-.files-table tbody tr:is(:hover, :focus-visible, .is-selected) td {
-  border-bottom-color: transparent;
-}
-.files-table tbody tr:is(:hover, :focus-visible, .is-selected) td:first-child {
-  border-radius: 18px 0 0 18px;
-}
-.files-table tbody tr:is(:hover, :focus-visible, .is-selected) td:last-child {
-  border-radius: 0 18px 18px 0;
-}
-.files-table tbody tr:hover td {
-  background: var(--color-background);
-}
-.files-table tbody tr.is-selected td {
-  background: var(--color-primary-soft);
-}
-.files-table td:first-child {
-  color: var(--color-text);
-}
-.sort-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.sort-button:hover,
-[aria-sort] .sort-button {
-  color: var(--color-text);
-}
 /* The arrow keeps its space so the header does not shift when a column is chosen. */
-.sort-arrow {
-  visibility: hidden;
-}
-[aria-sort] .sort-arrow {
-  visibility: visible;
-}
-.type-column {
-  width: 130px;
-}
-.modified-column {
-  width: 145px;
-}
-.size-column {
-  width: 100px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
 .folder-link,
 .file-name {
   display: flex;
@@ -596,19 +457,6 @@ button.file-name {
   color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.empty-state {
-  padding: 105px 16px 120px;
-  text-align: center;
-}
-.empty-state h2 {
-  font-size: 16px;
-  font-weight: 550;
-}
-.empty-state p {
-  margin-top: 7px;
-  color: var(--color-text-muted);
-  font-size: 13px;
 }
 .skip-link {
   position: fixed;
@@ -645,17 +493,6 @@ button.file-name {
   font-size: 19px;
   font-weight: 550;
 }
-.icon-button {
-  display: grid;
-  place-items: center;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-}
-.icon-button:hover {
-  background: var(--color-surface-muted);
-}
 .folder-dialog label {
   display: block;
   margin-bottom: 7px;
@@ -669,21 +506,11 @@ button.file-name {
   color: var(--color-text);
   background: var(--color-surface);
 }
-.field-error {
-  margin-top: 8px;
-  color: var(--color-danger);
-  font-size: 12px;
-}
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 28px;
-}
-@media (max-width: 1100px) {
-  .type-column {
-    display: none;
-  }
 }
 @media (max-width: 1000px) {
   .workspace {
@@ -694,9 +521,6 @@ button.file-name {
   }
   .file-area {
     margin-inline: 14px;
-  }
-  .modified-column {
-    width: 120px;
   }
 }
 @media (max-width: 640px) {
@@ -729,15 +553,6 @@ button.file-name {
   }
   .search-field input {
     font-size: 16px;
-  }
-  .modified-column {
-    display: none;
-  }
-  .size-column {
-    width: 66px;
-  }
-  .empty-state {
-    padding: 90px 0 110px;
   }
   .folder-link {
     min-height: 30px;
@@ -822,11 +637,6 @@ button.file-name {
 
 .login-panel input:disabled {
   background: var(--color-background);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-.primary-button:disabled {
-  background: var(--color-surface-muted);
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
@@ -1020,9 +830,6 @@ button.file-name {
   outline: 2px solid var(--color-border-strong);
   outline-offset: -2px;
 }
-.actions-column {
-  width: 46px;
-}
 .name-cell {
   display: flex;
   gap: 0;
@@ -1052,10 +859,6 @@ button.file-name {
 }
 .name-cell > svg {
   margin-right: 12px;
-}
-.files-table tbody tr {
-  cursor: pointer;
-  user-select: none;
 }
 .select-toggle[aria-pressed="true"] {
   border-color: var(--color-primary);
@@ -1313,9 +1116,6 @@ button.file-name {
 .page-content > * {
   animation: enter var(--duration) var(--ease);
 }
-.files-table tbody {
-  animation: fade var(--duration) var(--ease);
-}
 .folder-dialog {
   box-shadow: var(--shadow-floating);
 }
@@ -1501,16 +1301,6 @@ button.file-name {
   }
 }
 /* Set from the Motion setting, which follows the operating system unless changed. */
-:root[data-motion="reduce"] *,
-:root[data-motion="reduce"] *::before,
-:root[data-motion="reduce"] *::after,
-:root[data-motion="reduce"] ::backdrop {
-  animation-duration: 0.01ms !important;
-  animation-delay: 0s !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  transition-delay: 0s !important;
-}
 :root[data-motion="reduce"] .spinner {
   animation: none;
   border-right-color: var(--color-primary);
@@ -1584,9 +1374,6 @@ button.file-name {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.page-heading {
-  margin-bottom: 28px;
 }
 .help {
   display: inline-flex;
@@ -1845,9 +1632,6 @@ button.file-name {
 :root[data-theme="dark"] .segment-trash {
   --segment: #c4c4cb;
 }
-.secondary-button.is-danger {
-  color: var(--color-danger);
-}
 .trash-note {
   margin: 8px 0 20px;
   color: var(--color-text-muted);
@@ -1893,18 +1677,6 @@ button.file-name {
 .workspace:has(.selection-tray) .transfer-panel {
   bottom: 76px;
 }
-.danger-button {
-  min-height: 42px;
-  padding: 9px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-danger);
-  color: var(--color-on-danger);
-  font-weight: 600;
-}
-.danger-button:disabled {
-  opacity: 0.5;
-}
 .folder-dialog h2 + p {
   margin: 10px 0 0;
   overflow-wrap: anywhere;
@@ -1944,3 +1716,4 @@ button.file-name {
 .nav-item.trash-link[aria-current] svg {
   color: var(--color-danger);
 }
+
