@@ -118,5 +118,5 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 
 ## Home and folder icons — 2026-12-22
 
-- `/home` shows the ten newest files as cards. `/` is still My Files. Production shows none until `GET /api/user/contents` returns `created_at`.
+- `/home` shows the ten newest files as cards. `/` is still My Files. Undated files (all of them until `GET /api/user/contents` returns `created_at`) follow dated ones; folders stand in when there are no files.
 - Folders are drawn open when empty and closed over paper when they hold anything (`components/icons/FolderGlyph.jsx`, our own art).

@@ -170,7 +170,14 @@ function Application({
               onTrash={trash.moveToTrash}
             />
           ) : path === "/home" ? (
-            <HomePage items={items} loading={loading} error={error} onOpenFile={openFile} />
+            <HomePage
+              items={items}
+              loading={loading}
+              error={error}
+              onOpenFile={openFile}
+              onOpenFolder={(folder) => changeFileLocation({ folder })}
+              onAddFiles={() => navigate("/")}
+            />
           ) : path === "/shared" ? (
             <SharedPage {...browserProps} items={sharedItems} />
           ) : path === "/settings" ? (

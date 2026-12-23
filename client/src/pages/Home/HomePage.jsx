@@ -1,14 +1,15 @@
 import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import Spinner from "../../components/feedback/Spinner.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
-import { fileType, itemPath, recentFiles } from "../../utils/files.js";
+import { fileType, filledFolders, itemPath, recentItems } from "../../utils/files.js";
 import { formatTimestamp } from "../../utils/format.js";
 import styles from "./HomePage.module.css";
 
-export default function HomePage({ items, loading, error, onOpenFile }) {
+export default function HomePage({ items, loading, error, onOpenFile, onOpenFolder, onAddFiles }) {
   const { preferences } = useUserPreferences();
-  const recent = recentFiles(items);
-  const order = recent.map((item) => item.id);
+  const recent = recentItems(items);
+  const filled = filledFolders(items);
+  const order = recent.filter((item) => item.kind !== "Folder").map((item) => item.id);
   return (
     <>
       <h1 className="page-heading">Home</h1>
@@ -21,7 +22,15 @@ export default function HomePage({ items, loading, error, onOpenFile }) {
       {loading ? (
         <Spinner loading />
       ) : recent.length === 0 ? (
-        <p className={styles.none}>No recent files.</p>
+        // After a failed load nothing is known, so nothing is claimed.
+        !error && (
+          <div className={styles.none}>
+            <h3>No Recent Files</h3>
+            <button type="button" className="primary-button" onClick={onAddFiles}>
+              Add your first files
+            </button>
+          </div>
+        )
       ) : (
         <ul className={styles.grid} aria-label="Recent files">
           {recent.map((item) => (
@@ -30,17 +39,21 @@ export default function HomePage({ items, loading, error, onOpenFile }) {
                 type="button"
                 className={styles.card}
                 title={item.name}
-                onClick={() => onOpenFile(item.id, order)}
+                onClick={() =>
+                  item.kind === "Folder" ? onOpenFolder(item.id) : onOpenFile(item.id, order)
+                }
               >
-                <FileGlyph type={fileType(item)} />
+                <FileGlyph type={fileType(item)} empty={!filled.has(item.id)} />
                 <span className={styles.name}>{item.name}</span>
                 <small>{itemPath(item, items, "My Files")}</small>
-                <small>
-                  {formatTimestamp(item.createdAt, {
-                    style: preferences.timestamps,
-                    clock: preferences.clock,
-                  })}
-                </small>
+                {item.createdAt && (
+                  <small>
+                    {formatTimestamp(item.createdAt, {
+                      style: preferences.timestamps,
+                      clock: preferences.clock,
+                    })}
+                  </small>
+                )}
               </button>
             </li>
           ))}

@@ -35,11 +35,29 @@ test("a card opens the viewer, and the arrows follow the cards", () => {
   expect(window.location.pathname).toBe("/file/f11");
 });
 
-test("folders and undated files are not listed", () => {
-  const undated = { ...file(1), createdAt: null };
-  const folder = { ...file(2), kind: "Folder" };
-  render(<App authState="signed-in" items={[undated, folder]} />);
-  expect(screen.getByText("No recent files.")).toBeInTheDocument();
+test("undated files are still listed, after dated ones", () => {
+  render(<App authState="signed-in" items={[{ ...file(1), createdAt: null }, file(2)]} />);
+  expect(cards().map((card) => card.title)).toEqual(["file-2.png", "file-1.png"]);
+});
+
+test("with no files, folders are offered and open in My Files", () => {
+  const folder = { id: "a", name: "Only folder", parent: null, kind: "Folder" };
+  render(<App authState="signed-in" items={[folder]} />);
+  fireEvent.click(cards()[0]);
+  expect(window.location.pathname + window.location.search).toBe("/?folder=a");
+});
+
+test("with nothing at all, Home invites adding the first files", () => {
+  render(<App authState="signed-in" items={[]} />);
+  expect(screen.getByRole("heading", { name: "No Recent Files" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Add your first files" }));
+  expect(window.location.pathname).toBe("/");
+});
+
+test("a failed load does not claim there are no files", () => {
+  render(<App authState="signed-in" items={[]} error="The server could not be reached." />);
+  expect(screen.getByRole("alert")).toHaveTextContent("could not be reached");
+  expect(screen.queryByRole("button", { name: "Add your first files" })).not.toBeInTheDocument();
 });
 
 test("a folder with something in it is drawn closed, an empty one open", () => {

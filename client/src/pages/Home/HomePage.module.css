@@ -1,9 +1,17 @@
 .title {
-  margin: 0 0 16px;
-  font-size: 18px;
+  margin: 0 0 18px;
+  font-size: 24px;
 }
 .none {
-  color: var(--color-text-muted);
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 90px 16px 110px;
+  text-align: center;
+}
+.none h3 {
+  margin: 0;
+  font-size: 30px;
 }
 .grid {
   display: grid;

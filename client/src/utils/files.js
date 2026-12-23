@@ -55,13 +55,12 @@ const compareText = new Intl.Collator(undefined, { numeric: true, sensitivity: "
 export function filledFolders(items) {
   return new Set(items.map((item) => item.parent));
 }
-// The newest files by creation date. Files without a date cannot be placed, so they are left out.
-export function recentFiles(items, count = 10) {
-  const time = (item) => new Date(item.createdAt ?? NaN).getTime();
-  return items
-    .filter((item) => item.kind !== "Folder" && Number.isFinite(time(item)))
-    .sort((a, b) => time(b) - time(a))
-    .slice(0, count);
+// What Home offers: files, newest first, with undated ones last in the order they were loaded.
+// Folders stand in when there are no files, so the list is only empty when there is nothing at all.
+export function recentItems(items, count = 10) {
+  const time = (item) => new Date(item.createdAt ?? 0).getTime() || 0;
+  const files = items.filter((item) => item.kind !== "Folder");
+  return [...(files.length ? files : items)].sort((a, b) => time(b) - time(a)).slice(0, count);
 }
 export function sortItems(items, sort) {
   if (!sort) return items;
