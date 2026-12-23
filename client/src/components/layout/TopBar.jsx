@@ -1,6 +1,7 @@
 import Icon from "../icons/Icon.jsx";
 import AccountMenu from "../menus/AccountMenu.jsx";
 import Avatar from "../avatar/Avatar.jsx";
+import styles from "./TopBar.module.css";
 
 const ADMIN_ROLES = ["admin", "administrator", "owner"];
 
@@ -23,8 +24,8 @@ export default function TopBar({
     { id: "sign-out", label: "Sign out", danger: true, run: onSignOut },
   ];
   return (
-    <header className="topbar">
-      <label className="search-field">
+    <header className={styles.topbar}>
+      <label className={styles.search}>
         <Icon name="search" />
         <span className="sr-only">Search all files</span>
         <input
@@ -48,7 +49,7 @@ export default function TopBar({
           <Icon name="close" />
         </button>
       )}
-      <AccountMenu label="User menu" className="avatar-button" actions={userActions}>
+      <AccountMenu label="User menu" className={styles.avatarButton} actions={userActions}>
         <Avatar account={account} />
       </AccountMenu>
     </header>
