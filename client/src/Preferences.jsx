@@ -1,21 +1,41 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
-const defaults = { theme: "system", clock: "24", timestamps: "relative" };
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+const defaults = { theme: "system", motion: "system", clock: "24", timestamps: "relative" };
 const PreferencesContext = createContext({ preferences: defaults, update: () => {} });
-function subscribe(listener) {
-  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-  media?.addEventListener("change", listener);
-  return () => media?.removeEventListener("change", listener);
-}
-function darkSnapshot() {
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+// Follows one media query, so "System" settings change as the operating system does.
+function useMediaQuery(query) {
+  const subscribe = useCallback(
+    (listener) => {
+      const media = window.matchMedia?.(query);
+      media?.addEventListener("change", listener);
+      return () => media?.removeEventListener("change", listener);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia?.(query).matches ?? false,
+    () => false,
+  );
 }
 export function PreferencesProvider({ children }) {
   const [preferences, setPreferences] = useState(defaults);
-  const darkSystem = useSyncExternalStore(subscribe, darkSnapshot, () => false);
+  const darkSystem = useMediaQuery("(prefers-color-scheme: dark)");
+  const reducedSystem = useMediaQuery("(prefers-reduced-motion: reduce)");
   useEffect(() => {
     document.documentElement.dataset.theme =
       preferences.theme === "system" ? (darkSystem ? "dark" : "light") : preferences.theme;
   }, [preferences.theme, darkSystem]);
+  useEffect(() => {
+    document.documentElement.dataset.motion =
+      preferences.motion === "system" ? (reducedSystem ? "reduce" : "full") : preferences.motion;
+  }, [preferences.motion, reducedSystem]);
   return (
     <PreferencesContext.Provider
       value={{

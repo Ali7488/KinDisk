@@ -1,0 +1,45 @@
+import Icon from "../Icon.jsx";
+import { formatBytes } from "../lib/format.js";
+
+export default function AccountPanel({ account, items = [], storage, onSwitchAccount, onSignOut }) {
+  const files = items.filter((item) => item.kind !== "Folder").length;
+  const stats = [
+    ["Files", files],
+    ["Folders", items.length - files],
+    ["Storage", storage ? `${formatBytes(storage.used)} of ${formatBytes(storage.total)}` : "—"],
+  ];
+  return (
+    <section className="account" aria-labelledby="account-title">
+      <h2 id="account-title" className="sr-only">
+        Account
+      </h2>
+      <div className="account-identity">
+        <span className="avatar" aria-hidden="true">
+          {account.username.slice(0, 2).toUpperCase()}
+        </span>
+        <div>
+          <p className="account-name">{account.username}</p>
+          <p className="account-role">{account.role}</p>
+        </div>
+      </div>
+      <div className="account-actions">
+        <button type="button" className="secondary-button" onClick={onSwitchAccount}>
+          <Icon name="shared" />
+          Switch account
+        </button>
+        <button type="button" className="secondary-button" onClick={onSignOut}>
+          <Icon name="signout" />
+          Sign out
+        </button>
+      </div>
+      <dl>
+        {stats.map(([term, value]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
