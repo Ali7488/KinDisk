@@ -12,7 +12,7 @@ export default function DemoApp() {
         <strong>Demo data.</strong> Every file, size and transfer here is invented. Nothing is
         saved.
       </p>
-      <App {...data} />
+      <App {...data} authState="signed-in" />
     </>
   );
 }

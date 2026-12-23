@@ -75,14 +75,24 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 
 ## Contents API wiring — 2026-12-10
 
-- `src/main.jsx` now mounts `src/ContentsApp.jsx`, which loads `GET /api/user/contents` and passes `items`, `loading`, `error` and `onRefresh` into App. App itself still makes no requests, so its tests and supplied-state seams are unchanged.
+- `src/main.jsx` now mounts `src/ContentsApp.jsx`, which loads `GET /api/user/contents` and passes `items`, `loading` and `error` into App. App itself still makes no requests, so its tests and supplied-state seams are unchanged.
 - `src/lib/contents.js` is the only file that knows the server's nested `{folders, files}` shape. It flattens it into the display model above (`kind` is `Folder` or `File`; BIGINT `storage_used` becomes `sizeBytes` only when it is a safe integer). Replace it when the Axios + TanStack Query layer lands.
-- App shows a load error as an alert on `/` and a Refresh button in the top bar on `/`, matching what main's contents view did.
+- App shows a load error as an alert on `/` ; reloading the page retries. The Refresh button was removed on 2026-12-22.
 - The API does not select `files.created_at`, so the Uploaded column shows "—". The adapter already reads `created_at` if the query adds it. Backend unchanged.
 
 ## Integrity pass and demo mode — 2026-12-22
 
-- `yarn demo` (Vite's `demo` mode) mounts `src/demo/DemoApp.jsx` with the invented files in `src/demo/data.js`. A banner labels every page as demo data and no API request is made. `yarn dev` and `yarn build` never include it; to remove it, delete `src/demo/`, the `demo` scripts and the mode check in `src/main.jsx`.
+- `yarn demo` (Vite's `demo` mode) mounts `src/demo/DemoApp.jsx` with the invented values in `src/demo/mock/` (`files.js`, `storage.js`, `transfers.js`), assembled by `src/demo/data.js`. A banner labels every page as demo data and no API request is made. `yarn dev` and `yarn build` never include it; to remove it, delete `src/demo/`, the `demo` scripts and the mode check in `src/main.jsx`.
 - `GET /api/user/contents` is still the only network request. An unreachable server and a reply that is not JSON now give readable errors.
 - A failed load shows "Files unavailable" instead of "Nothing here yet" and a 0 count. An unknown folder is only reported after loading, and nothing can be created inside it. Shared no longer shows the loading state of My files, and its search paths start at Shared.
 - The local-action notice moved above the list and stays in view. The sidebar stays in view on wide screens. Transfers start collapsed on phones, and the last rows can scroll clear of the panel.
+- Restyle: neutral light and dark surfaces with green kept for actions, selection and state; animated sidebar and KD logo; row click selects, double click opens, with a Select mode; expandable storage breakdown (demo data only, the API supplies none); Account menu that only navigates (Switch account to `/login`, Sign out to `/`) until authentication exists.
+- Settings has a Motion choice (System, Reduced, Full) applied as `data-motion` on the root element; like other preferences it resets on reload. The collapsed sidebar mark is drawn by its two lights.
+- Explanatory subtext was removed; what is still useful sits in `components/Help.jsx` tooltips. Settings leads with `components/AccountPanel.jsx`. It is a full-width banner above the preferences and shows a placeholder `demo` user until authentication exists (an `account` prop overrides it). The motion setting is headed Motion.
+- UI copy describes the product, not the prototype's limits: tooltips exist only on settings. The top bar holds the file search (My files and Shared) and no Sign in button.
+- Route guard: `/`, `/shared`, `/settings` and `/admin-settings` show a loading state while `authState` is `pending` and redirect to `/login` when it is `signed-out`. The demo and the `yarn dev` server pass `signed-in` (`src/main.jsx`), since no login exists yet. **Do not merge until real login works:** nothing in the production build reports an auth state, so it stays on the loading state.
+- The top bar holds a compact pill search and an avatar menu at the right: Switch user, Settings, Admin Settings (role admin, administrator or owner only) and a red Sign out. This hides the menu entry only; `/admin-settings` and the sidebar link are not role-checked.
+- File and folder icons are now Phosphor glyphs (MIT, `src/lib/fileIcons.js`), replacing the original file-type drawings. Highlighted rows are rounded without the left accent bar, and breadcrumb parents are underlined links with the current folder bold.
+- Under the title a text-only Select sits on the left, and the item count then Add on the right. Column headers sort one column at a time, ascending then descending (`sortItems` in `src/lib/files.js`); folders stay on top except when sorting by type. The sort resets on changing page or reloading.
+- Corner radii were enlarged across the app (tokens 12px and 16px), and the Trash link turns red on hover.
+- Trash (`/trash`, linked above Account) holds deleted items for 30 days with Restore and a two-press Delete forever. My files rows offer Move to Trash (menu, selection tray, Delete key); Shared does not. The storage meter shows a Trash figure and breakdown segment. All of it is browser-only session state (`src/lib/trash.js`): there is no delete API, so reload undoes it and nothing expires server-side.

@@ -80,9 +80,8 @@ export default function CreateItemDialog({ kind, onCreate, onClose }) {
             {error}
           </p>
         )}
-        <p className="local-note">This item stays in memory and is not saved.</p>
         <div className="dialog-actions">
-          <button type="button" className="plain-button" disabled={pending} onClick={close}>
+          <button type="button" className="secondary-button" disabled={pending} onClick={close}>
             Cancel
           </button>
           <button className="primary-button" disabled={pending}>

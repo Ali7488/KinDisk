@@ -1,63 +1,80 @@
-import { useState } from "react";
+import Help from "./components/Help.jsx";
 import { usePreferences } from "./Preferences.jsx";
-import { formatTimestamp } from "./lib/format.js";
-export default function SettingsPage() {
+
+function Setting({ title, label, value, onChange, options, help }) {
+  return (
+    <section className="setting">
+      <div className="section-heading">
+        <h2>{title}</h2>
+        <Help topic={title.toLowerCase()}>{help}</Help>
+      </div>
+      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map(([option, text]) => (
+          <option key={option} value={option}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </section>
+  );
+}
+
+export default function SettingsPage({ profile }) {
   const { preferences, update } = usePreferences();
-  const [reference] = useState(() => Date.now() - 95 * 60000);
   return (
     <>
-      <h1>Settings</h1>
-      <p className="page-description">Appearance and account preferences</p>
-      <form className="settings-form" onSubmit={(event) => event.preventDefault()}>
-        <fieldset>
-          <legend>Appearance</legend>
-          <label htmlFor="theme">Theme</label>
-          <select
-            id="theme"
+      <h1 className="page-heading">Settings</h1>
+      <div className="settings-layout">
+        {profile}
+        <div className="settings-list">
+          <Setting
+            title="Appearance"
+            label="Theme"
+            help="System follows your device's light or dark setting."
             value={preferences.theme}
-            onChange={(event) => update("theme", event.target.value)}
-          >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </fieldset>
-        <fieldset>
-          <legend>Date and time</legend>
-          <label htmlFor="clock">Clock format</label>
-          <select
-            id="clock"
+            onChange={(value) => update("theme", value)}
+            options={[
+              ["system", "System"],
+              ["light", "Light"],
+              ["dark", "Dark"],
+            ]}
+          />
+          <Setting
+            title="Motion"
+            label="Motion"
+            help="Controls animations. System follows your device's reduced motion setting."
+            value={preferences.motion}
+            onChange={(value) => update("motion", value)}
+            options={[
+              ["system", "System"],
+              ["reduce", "Reduced"],
+              ["full", "Full"],
+            ]}
+          />
+          <Setting
+            title="Clock format"
+            label="Clock format"
+            help="How times of day are written."
             value={preferences.clock}
-            onChange={(event) => update("clock", event.target.value)}
-          >
-            <option value="24">24-hour</option>
-            <option value="12">12-hour</option>
-          </select>
-          <label htmlFor="timestamp-style">Timestamp display</label>
-          <select
-            id="timestamp-style"
+            onChange={(value) => update("clock", value)}
+            options={[
+              ["24", "24-hour"],
+              ["12", "12-hour"],
+            ]}
+          />
+          <Setting
+            title="Timestamps"
+            label="Timestamp display"
+            help="Relative shows how long ago a file was added. Exact shows the date and time."
             value={preferences.timestamps}
-            onChange={(event) => update("timestamps", event.target.value)}
-          >
-            <option value="relative">Relative</option>
-            <option value="exact">Exact</option>
-          </select>
-          <p className="timestamp-example">
-            Display example:{" "}
-            <output>
-              {formatTimestamp(reference, {
-                style: preferences.timestamps,
-                clock: preferences.clock,
-              })}
-            </output>
-          </p>
-        </fieldset>
-        <fieldset>
-          <legend>Account</legend>
-          <p>Account details are unavailable.</p>
-        </fieldset>
-        <p className="settings-footnote">Preferences apply until this page is reloaded.</p>
-      </form>
+            onChange={(value) => update("timestamps", value)}
+            options={[
+              ["relative", "Relative"],
+              ["exact", "Exact"],
+            ]}
+          />
+        </div>
+      </div>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import ContentsApp from "./ContentsApp.jsx";
 
 beforeEach(() => {
@@ -30,23 +30,20 @@ test("shows contents from the API at the root folder", async () => {
       }),
     })),
   );
-  render(<ContentsApp />);
+  render(<ContentsApp authState="signed-in" />);
   expect(await screen.findByText("Projects")).toBeInTheDocument();
   expect(screen.getByText("notes.md")).toBeInTheDocument();
   expect(screen.getByText("2 KB")).toBeInTheDocument();
 });
 
-test("shows the error and loads again on Refresh", async () => {
+test("shows the error when the load fails", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => ({ ok: false, status: 503 })),
   );
-  render(<ContentsApp />);
+  render(<ContentsApp authState="signed-in" />);
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Could not load your files: Request failed (HTTP 503).",
   );
-  const calls = fetch.mock.calls.length;
-  fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
-  await screen.findByRole("alert");
-  expect(fetch.mock.calls.length).toBeGreaterThan(calls);
+  expect(screen.queryByRole("button", { name: "Refresh" })).not.toBeInTheDocument();
 });

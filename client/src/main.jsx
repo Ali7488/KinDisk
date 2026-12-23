@@ -9,8 +9,12 @@ import "./styles/global.css";
 const Root =
   import.meta.env.MODE === "demo" ? (await import("./demo/DemoApp.jsx")).default : ContentsApp;
 
+// No login exists yet, so the local dev server counts as signed in. A production build stays
+// "pending" until real authentication reports a state.
+const authState = import.meta.env.DEV ? "signed-in" : undefined;
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Root />
+    <Root authState={authState} />
   </React.StrictMode>,
 );

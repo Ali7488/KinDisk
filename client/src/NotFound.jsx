@@ -9,27 +9,26 @@ export default function NotFound({ authState = "pending", navigate, link, delay 
   return (
     <>
       <h1>Page not found</h1>
-      <p className="page-description">This address is unavailable.</p>
-      {target ? (
-        <p>
-          Taking you to {target === "/" ? "your files" : "sign in"} shortly.{" "}
-          <a href={target} onClick={(event) => link(event, target)}>
-            Continue now
+      <div className="not-found-actions">
+        {target ? (
+          <a className="secondary-button" href={target} onClick={(event) => link(event, target)}>
+            Go to {target === "/" ? "your files" : "sign in"}
           </a>
-        </p>
-      ) : (
-        <p>
-          Sign-in status is unavailable.{" "}
-          <a href="/" onClick={(event) => link(event, "/")}>
-            Go to files
-          </a>{" "}
-          or{" "}
-          <a href="/login" onClick={(event) => link(event, "/login")}>
-            sign in
-          </a>
-          .
-        </p>
-      )}
+        ) : (
+          <>
+            <a className="secondary-button" href="/" onClick={(event) => link(event, "/")}>
+              Go to files
+            </a>
+            <a
+              className="secondary-button"
+              href="/login"
+              onClick={(event) => link(event, "/login")}
+            >
+              Sign in
+            </a>
+          </>
+        )}
+      </div>
     </>
   );
 }

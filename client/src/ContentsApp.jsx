@@ -3,11 +3,10 @@ import App from "./App.jsx";
 import { fetchContents } from "./lib/contents.js";
 
 // Loads the signed-in user's contents and hands them to the presentational App.
-export default function ContentsApp() {
+export default function ContentsApp({ authState }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [refreshCount, setRefreshCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,14 +28,7 @@ export default function ContentsApp() {
 
     void loadContents();
     return () => controller.abort();
-  }, [refreshCount]);
+  }, []);
 
-  return (
-    <App
-      items={items}
-      loading={loading}
-      error={error}
-      onRefresh={() => setRefreshCount((count) => count + 1)}
-    />
-  );
+  return <App authState={authState} items={items} loading={loading} error={error} />;
 }

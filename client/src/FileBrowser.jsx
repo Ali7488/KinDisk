@@ -4,16 +4,24 @@ import CreateItemDialog from "./CreateItemDialog.jsx";
 import ContextMenu from "./components/ContextMenu.jsx";
 import Spinner from "./components/Spinner.jsx";
 import { usePreferences } from "./Preferences.jsx";
-import { fileType, itemPath, rowActions, searchItems } from "./lib/files.js";
+import { fileType, itemPath, rowActions, searchItems, sortItems } from "./lib/files.js";
 import { formatBytes, formatTimestamp } from "./lib/format.js";
 const EMPTY = [];
+const COLUMNS = [
+  ["name", "Name"],
+  ["type", "Type", "type-column"],
+  ["size", "Size", "size-column"],
+  ["createdAt", "Uploaded", "modified-column"],
+];
 export default function FileBrowser({
   items = EMPTY,
   title = "My files",
   folderId = null,
   search = "",
+  searchPool = items,
   onLocationChange,
   onCreateItem,
+  onTrash,
   loading = false,
   unavailable = false,
 }) {
@@ -23,9 +31,10 @@ export default function FileBrowser({
     [notice, setNotice] = useState(""),
     [dragging, setDragging] = useState(false),
     [selected, setSelected] = useState(new Set()),
+    [selecting, setSelecting] = useState(false),
+    [sort, setSort] = useState(null),
     [now, setNow] = useState(Date.now);
   const area = useRef(null),
-    searchInput = useRef(null),
     fileInput = useRef(null),
     folderInput = useRef(null),
     returnFocus = useRef(null),
@@ -35,9 +44,10 @@ export default function FileBrowser({
   const missingFolder = Boolean(folderId) && !folder;
   const canCreate = Boolean(onCreateItem) && !missingFolder;
   const children = items.filter((item) => item.parent === (folderId ?? null));
-  const visible = search.trim() ? searchItems(items, search) : children;
+  const visible = sortItems(search.trim() ? searchItems(searchPool, search) : children, sort);
   // A refresh can remove a selected item, so count only the ones that still exist.
-  const selectedCount = items.filter((item) => selected.has(item.id)).length;
+  const known = new Set([...items, ...searchPool].map((item) => item.id));
+  const selectedCount = [...selected].filter((id) => known.has(id)).length;
   const byId = new Map(items.map((item) => [item.id, item]));
   const ancestors = [],
     seen = new Set();
@@ -63,6 +73,7 @@ export default function FileBrowser({
     function escape(event) {
       if (event.key === "Escape" && !event.defaultPrevented && !menu && !creating) {
         setSelected(new Set());
+        setSelecting(false);
       }
     }
     window.addEventListener("keydown", escape);
@@ -82,10 +93,12 @@ export default function FileBrowser({
       y: keyboard ? rect.top + 24 : event.clientY,
       actions,
       label,
+      pointer: event.detail > 0 || event.button === 2,
     });
   }
   function go(folder) {
     setNotice("");
+    if (!selecting) setSelected(new Set());
     onLocationChange?.({ folder, search: "" });
   }
   function toggle(id) {
@@ -95,6 +108,24 @@ export default function FileBrowser({
       else next.add(id);
       return next;
     });
+  }
+  // Click selects, ctrl or cmd adds to the selection, Select mode toggles.
+  function select(event, id) {
+    if (event.target.closest("input,.actions-column")) return;
+    if (selecting || event.ctrlKey || event.metaKey) toggle(id);
+    else setSelected(new Set([id]));
+  }
+  function open(event, item) {
+    if (selecting || event.target.closest("input,.actions-column")) return;
+    if (item.kind === "Folder") go(item.id);
+    else setNotice("Opening files is not available yet.");
+  }
+  // Keyboard activation opens. So does a tap on touch screens, where double tap is unreliable.
+  function pressName(event, id) {
+    const touch = window.matchMedia?.("(hover: none)").matches;
+    if (selecting || (event.detail > 0 && !touch)) return;
+    event.stopPropagation();
+    go(id);
   }
   function acknowledge(files) {
     const count = files?.length ?? 0;
@@ -113,11 +144,25 @@ export default function FileBrowser({
     { id: "create-folder", label: "Create folder", run: () => setCreating("Folder") },
     { id: "create-file", label: "Create file", run: () => setCreating("File") },
   ];
+  // Only your own items can be deleted; search results may include shared ones.
+  const canTrash = (item) => Boolean(onTrash) && item.root !== "Shared";
+  const pickable = searchPool.filter((item) => selected.has(item.id));
+  function moveToTrash(ids) {
+    const names = searchPool.filter((item) => ids.includes(item.id)).map((item) => item.name);
+    onTrash(ids);
+    setSelected(new Set());
+    setSelecting(false);
+    setNotice(
+      `Moved ${names.length === 1 ? names[0] : `${names.length} items`} to Trash. Not saved.`,
+    );
+    document.getElementById("page-content")?.focus();
+  }
   function actionsFor(item) {
     return rowActions(item, {
       openFolder: go,
       showLocation: go,
       toggleSelection: toggle,
+      moveToTrash: canTrash(item) ? moveToTrash : undefined,
       selected: selected.has(item.id),
       searching: Boolean(search.trim()),
     });
@@ -140,21 +185,16 @@ export default function FileBrowser({
   }
   // An empty list only means "nothing here" when the contents really loaded.
   const emptyMessage = unavailable
-    ? ["Files unavailable", "Your files could not be loaded, so none are shown."]
+    ? "Files unavailable"
     : search.trim()
-      ? ["No matching items", "Try a different name."]
+      ? "No matching items"
       : missingFolder
-        ? ["Folder unavailable", "It may have been moved or removed."]
-        : [
-            "Nothing here yet",
-            title === "Shared"
-              ? "Shared items will appear here."
-              : "Files and folders will appear here.",
-          ];
+        ? "Folder unavailable"
+        : "Nothing here yet";
   return (
     <section
       ref={area}
-      className={`file-browser ${dragging ? "is-dragging" : ""}`}
+      className={`file-browser ${dragging ? "is-dragging" : ""} ${selecting ? "is-selecting" : ""}`}
       tabIndex={0}
       aria-label={`${title} file area`}
       onContextMenu={background}
@@ -189,29 +229,31 @@ export default function FileBrowser({
         if (canCreate) acknowledge(event.dataTransfer.files);
       }}
     >
-      <nav className="breadcrumbs" aria-label="Folder path">
-        <ol>
-          <li>
-            {folderId ? (
-              <button onClick={() => go(null)}>{title}</button>
-            ) : (
-              <span aria-current="location">{title}</span>
-            )}
-          </li>
-          {ancestors.map((ancestor, index) => (
-            <li key={ancestor.id}>
-              <span aria-hidden="true">/</span>
-              {index === ancestors.length - 1 ? (
-                <span className="breadcrumb-name" aria-current="location">
-                  {ancestor.name}
-                </span>
+      {folderId && (
+        <nav className="breadcrumbs" aria-label="Folder path">
+          <ol>
+            <li>
+              {folderId ? (
+                <button onClick={() => go(null)}>{title}</button>
               ) : (
-                <button onClick={() => go(ancestor.id)}>{ancestor.name}</button>
+                <span aria-current="location">{title}</span>
               )}
             </li>
-          ))}
-        </ol>
-      </nav>
+            {ancestors.map((ancestor, index) => (
+              <li key={ancestor.id}>
+                <span aria-hidden="true">/</span>
+                {index === ancestors.length - 1 ? (
+                  <span className="breadcrumb-name" aria-current="location">
+                    {ancestor.name}
+                  </span>
+                ) : (
+                  <button onClick={() => go(ancestor.id)}>{ancestor.name}</button>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       <div className="file-heading">
         <div className="file-title">
           <h1 tabIndex={-1}>
@@ -219,12 +261,27 @@ export default function FileBrowser({
               ? "Search results"
               : (folder?.name ?? (missingFolder && !loading ? "Folder unavailable" : title))}
           </h1>
-          <p>
-            {loading || unavailable || missingFolder
-              ? ""
-              : `${visible.length} ${visible.length === 1 ? "item" : "items"}`}
-          </p>
         </div>
+      </div>
+      <div className="file-toolbar">
+        {visible.length > 0 && (
+          <button
+            type="button"
+            className="secondary-button select-toggle"
+            aria-pressed={selecting}
+            onClick={() => {
+              if (selecting) setSelected(new Set());
+              setSelecting(!selecting);
+            }}
+          >
+            {selecting ? "Done" : "Select"}
+          </button>
+        )}
+        <span className="view-label">
+          {loading || unavailable || missingFolder
+            ? ""
+            : `${visible.length} ${visible.length === 1 ? "item" : "items"}`}
+        </span>
         {canCreate && (
           <button
             className="primary-button"
@@ -236,36 +293,6 @@ export default function FileBrowser({
           </button>
         )}
       </div>
-      <div className="file-toolbar">
-        <span className="view-label">{search.trim() ? "All loaded files" : "All items"}</span>
-        <div className="search-controls">
-          <label className="search-field">
-            <Icon name="search" />
-            <span className="sr-only">Search all files</span>
-            <input
-              ref={searchInput}
-              type="search"
-              placeholder="Search all files"
-              value={search}
-              onChange={(event) =>
-                onLocationChange?.({ folder: folderId, search: event.target.value }, true)
-              }
-            />
-          </label>
-          {search && (
-            <button
-              className="icon-button"
-              aria-label="Clear search"
-              onClick={() => {
-                onLocationChange?.({ folder: folderId, search: "" }, true);
-                searchInput.current?.focus();
-              }}
-            >
-              <Icon name="close" />
-            </button>
-          )}
-        </div>
-      </div>
       <p className="intake-notice" role="status">
         {notice}
       </p>
@@ -275,19 +302,34 @@ export default function FileBrowser({
           <table className="files-table" aria-label={`Contents of ${title}`}>
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col" className="size-column">
-                  Size
-                </th>
-                <th scope="col" className="modified-column">
-                  Uploaded
-                </th>
+                {COLUMNS.map(([key, label, className]) => {
+                  const direction = sort?.key === key ? sort.direction : undefined;
+                  return (
+                    <th key={key} scope="col" className={className} aria-sort={direction}>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={() =>
+                          setSort({
+                            key,
+                            direction: direction === "ascending" ? "descending" : "ascending",
+                          })
+                        }
+                      >
+                        {label}
+                        <span className="sort-arrow" aria-hidden="true">
+                          {direction === "descending" ? "↓" : "↑"}
+                        </span>
+                      </button>
+                    </th>
+                  );
+                })}
                 <th scope="col" className="actions-column">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody key={folderId ?? "root"}>
               {visible.map((item) => {
                 const type = fileType(item),
                   actions = actionsFor(item);
@@ -296,10 +338,20 @@ export default function FileBrowser({
                     key={item.id}
                     className={selected.has(item.id) ? "is-selected" : ""}
                     tabIndex={0}
+                    onClick={(event) => select(event, item.id)}
+                    onDoubleClick={(event) => open(event, item)}
                     onContextMenu={(event) => openMenu(event, actions, `Actions for ${item.name}`)}
                     onKeyDown={(event) => {
                       if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
                         openMenu(event, actions, `Actions for ${item.name}`, true);
+                      else if (event.key === "Delete" && canTrash(item))
+                        moveToTrash(selected.has(item.id) ? [...selected] : [item.id]);
+                      else if (event.target === event.currentTarget && event.key === "Enter")
+                        open(event, item);
+                      else if (event.target === event.currentTarget && event.key === " ") {
+                        event.preventDefault();
+                        toggle(item.id);
+                      }
                     }}
                   >
                     <td>
@@ -319,7 +371,7 @@ export default function FileBrowser({
                             <button
                               className="folder-link"
                               title={item.name}
-                              onClick={() => go(item.id)}
+                              onClick={(event) => pressName(event, item.id)}
                             >
                               {item.name}
                             </button>
@@ -330,11 +382,16 @@ export default function FileBrowser({
                           )}
                           <span className="sr-only">{type}</span>
                           {search.trim() && (
-                            <small className="item-path">{itemPath(item, items, title)}</small>
+                            <small className="item-path">
+                              {itemPath(item, searchPool, item.root ?? title)}
+                            </small>
                           )}
                           {item.local && <small className="local-note">Not saved</small>}
                         </div>
                       </div>
+                    </td>
+                    <td className="type-column" aria-hidden="true">
+                      {type}
                     </td>
                     <td className="size-column">
                       {item.kind === "Folder" ? "—" : formatBytes(item.sizeBytes)}
@@ -377,17 +434,12 @@ export default function FileBrowser({
           </table>
           {visible.length === 0 && (
             <div className="empty-state">
-              <h2>{emptyMessage[0]}</h2>
-              <p>{emptyMessage[1]}</p>
+              <h2>{emptyMessage}</h2>
             </div>
           )}
         </>
       )}
-      {dragging && (
-        <div className="drop-affordance">
-          Drop files to select<span>No upload will start.</span>
-        </div>
-      )}
+      {dragging && <div className="drop-affordance">Drop files to select</div>}
       <input
         ref={fileInput}
         className="sr-only"
@@ -425,7 +477,21 @@ export default function FileBrowser({
       {selectedCount > 0 && (
         <div className="selection-tray" role="region" aria-label="Selection">
           <span>{selectedCount} selected</span>
-          <button className="plain-button" onClick={() => setSelected(new Set())}>
+          {pickable.length > 0 && pickable.every(canTrash) && (
+            <button
+              className="secondary-button is-danger"
+              onClick={() => moveToTrash(pickable.map((item) => item.id))}
+            >
+              Move to Trash
+            </button>
+          )}
+          <button
+            className="secondary-button"
+            onClick={() => {
+              setSelected(new Set());
+              setSelecting(false);
+            }}
+          >
             Clear selection
           </button>
         </div>
