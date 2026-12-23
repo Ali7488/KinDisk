@@ -235,7 +235,15 @@ export default function FileBrowser({
           )}
         </>
       )}
-      {drop.dragging && <div className="drop-affordance">Drop files to select</div>}
+      {drop.dragging && (
+        <div className="drop-affordance">
+          {/* The dashed edge is drawn here so that the dashes can travel around it. */}
+          <svg className="drop-ring" aria-hidden="true">
+            <rect />
+          </svg>
+          Drop files to select
+        </div>
+      )}
       <UploadInputs fileInput={fileInput} folderInput={folderInput} onFiles={acknowledge} />
       {menu && (
         <ContextMenu
