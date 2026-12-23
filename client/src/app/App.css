@@ -1,106 +1,5 @@
-.brand {
-  position: relative;
-  display: inline-block;
-  font-size: 40px;
-  font-weight: 650;
-  letter-spacing: -1.6px;
-  line-height: 1.2;
-}
-.brand-word {
-  display: flex;
-  transition: opacity var(--duration) var(--ease);
-  white-space: nowrap;
-}
-.brand-capital {
-  position: relative;
-}
-.brand-tail {
-  display: grid;
-  grid-template-columns: 1fr;
-  transition:
-    grid-template-columns var(--duration-rail) var(--ease-rail),
-    opacity var(--duration-rail) var(--ease-rail);
-}
-.brand-tail > span {
-  min-width: 0;
-  overflow: hidden;
-}
-.brand-dot {
-  position: absolute;
-  z-index: 1;
-  top: 0.17em;
-  left: calc(100% + 0.12em);
-  width: 0.14em;
-  height: 0.14em;
-  border-radius: 50%;
-  background: var(--color-primary);
-  translate: -50% 0;
-  /* The overshoot on the way up makes the dot hop rather than slide. */
-  transition:
-    top var(--duration-rail) cubic-bezier(0.34, 1.5, 0.64, 1),
-    left var(--duration-rail) var(--ease-rail),
-    scale var(--duration-rail) var(--ease-rail);
-}
-.brand-compact .brand-tail {
-  grid-template-columns: 0fr;
-  opacity: 0;
-}
-.brand-compact .brand-word {
-  opacity: 0;
-}
-.brand-compact .brand-dot {
-  top: -0.1em;
-  left: 50%;
-}
-.brand-mark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 72px;
-  height: 52px;
-  overflow: visible;
-  translate: -50% -50%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-fast);
-}
-.brand-compact .brand-mark {
-  opacity: 1;
-  transition: opacity var(--duration) var(--ease) 120ms;
-}
-.mark-box,
-.mark-letters {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.mark-box {
-  stroke-dasharray: 1 2;
-}
-.mark-light {
-  fill: var(--color-primary);
-  offset-rotate: 0deg;
-  offset-distance: 100%;
-}
 /* Each light draws its side of the box to the bottom right corner, where they meet, then steps inside to its resting place. */
-.mark-light-left {
-  offset-path: path("M32 2H11A9 9 0 0 0 2 11V35A9 9 0 0 0 11 44H47L43 36");
-}
-.mark-light-right {
-  offset-path: path("M32 2H53A9 9 0 0 1 62 11V35A9 9 0 0 1 53 44H47L52 36");
-}
 /* The line and the lights share timing up to 80%, so each light stays at the tip of its line. */
-.brand-compact .mark-box {
-  animation: draw-box 0.75s linear 100ms both;
-}
-.brand-compact .mark-light-left {
-  animation: light-left 0.75s linear 100ms both;
-}
-.brand-compact .mark-light-right {
-  animation: light-right 0.75s linear 100ms both;
-}
 @keyframes draw-box {
   0% {
     stroke-dashoffset: 1;
@@ -282,9 +181,6 @@ button.file-name {
   margin-top: 28px;
 }
 @media (max-width: 640px) {
-  .brand {
-    font-size: 24px;
-  }
   .file-title h1 {
     font-size: 26px;
   }
@@ -303,9 +199,6 @@ button.file-name {
   gap: 24px;
   min-height: 88px;
   padding: 24px 36px;
-}
-.login-header .brand {
-  padding: 0;
 }
 .login-main {
   display: grid;
@@ -461,20 +354,6 @@ button.file-name {
   }
   .storage-meter dl div {
     gap: 5px;
-  }
-  .is-collapsed .brand-tail {
-    grid-template-columns: 1fr;
-    opacity: 1;
-  }
-  .is-collapsed .brand-dot {
-    top: 0.17em;
-    left: calc(100% + 0.12em);
-  }
-  .is-collapsed .brand-word {
-    opacity: 1;
-  }
-  .is-collapsed .brand-mark {
-    display: none;
   }
 }
 .file-browser {
@@ -1216,11 +1095,6 @@ button.file-name {
 }
 .context-menu button.is-danger {
   color: var(--color-danger);
-}
-@media (max-width: 640px) {
-  .brand {
-    font-size: 30px;
-  }
 }
 .segment-trash {
   --segment: #5f5f68;
