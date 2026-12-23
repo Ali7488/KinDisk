@@ -42,6 +42,45 @@ export function fileType(item) {
     ? "Folder"
     : (extensions[item.name?.split(".").at(-1)?.toLowerCase()] ?? "File");
 }
+const sortValues = {
+  name: (item) => item.name,
+  type: fileType,
+  size: (item) => (item.kind === "Folder" ? null : item.sizeBytes),
+  createdAt: (item) => (item.createdAt ? Date.parse(item.createdAt) : null),
+};
+const compareText = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
+// One column at a time. Folders stay on top except when sorting by type, and a missing value
+// stays at the bottom in both directions. Ties are ordered by name.
+export function sortItems(items, sort) {
+  if (!sort) return items;
+  const value = sortValues[sort.key];
+  const sign = sort.direction === "descending" ? -1 : 1;
+  const missing = (v) => v == null || Number.isNaN(v);
+  return [...items].sort((a, b) => {
+    const folders = sort.key === "type" ? 0 : (b.kind === "Folder") - (a.kind === "Folder");
+    const x = value(a),
+      y = value(b);
+    return (
+      folders ||
+      missing(x) - missing(y) ||
+      (missing(x) ? 0 : sign * (typeof x === "string" ? compareText(x, y) : x - y)) ||
+      compareText(a.name, b.name)
+    );
+  });
+}
+const categories = {
+  Video: "Videos",
+  Image: "Photos",
+  Archive: "Archives",
+  PDF: "Documents",
+  Document: "Documents",
+  Text: "Documents",
+  Spreadsheet: "Documents",
+  Audio: "Audio",
+};
+export function storageCategory(item) {
+  return categories[fileType(item)] ?? "Other";
+}
 export function itemPath(item, items, root = "My files") {
   const byId = new Map(items.map((node) => [node.id, node]));
   const names = [],
@@ -75,7 +114,7 @@ export function validateName(value, kind) {
 }
 export function rowActions(
   item,
-  { openFolder, showLocation, toggleSelection, selected, searching },
+  { openFolder, showLocation, toggleSelection, moveToTrash, selected, searching },
 ) {
   return [
     ...(item.kind === "Folder"
@@ -85,5 +124,8 @@ export function rowActions(
       ? [{ id: "location", label: "Show location", run: () => showLocation(item.parent) }]
       : []),
     { id: "select", label: selected ? "Deselect" : "Select", run: () => toggleSelection(item.id) },
+    ...(moveToTrash
+      ? [{ id: "trash", label: "Move to Trash", danger: true, run: () => moveToTrash([item.id]) }]
+      : []),
   ];
 }
