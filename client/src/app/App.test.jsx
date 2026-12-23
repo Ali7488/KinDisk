@@ -48,13 +48,19 @@ test("default file browser is empty, storage unknown, and fixture controls absen
 });
 test.each([
   ["/shared", "Shared"],
-  ["/settings", "Settings"],
-  ["/admin-settings", "Admin Settings"],
+  ["/settings", "Account Settings"],
+  ["/group-settings", "Group Settings"],
 ])("route %s is directly reachable", (path, title) => {
   window.history.replaceState(null, "", path);
   render(<App authState="signed-in" />);
   expect(screen.getByRole("heading", { name: title, level: 1 })).toBeInTheDocument();
+  expect(document.title).toBe(`${title} · KinDisk`);
   expect(fetch).not.toHaveBeenCalled();
+});
+test("the old admin settings address is not found", () => {
+  window.history.replaceState(null, "", "/admin-settings");
+  render(<App authState="signed-in" />);
+  expect(document.title).toBe("Page not found · KinDisk");
 });
 test("sign-in stays unavailable and cannot imply authentication", () => {
   window.history.replaceState(null, "", "/login");
@@ -222,7 +228,7 @@ test("the sidebar toggle sits beside the brand and collapses and expands", () =>
   expect(toggle.closest(".rail-head")).toContainElement(screen.getByLabelText("KinDisk"));
   fireEvent.click(toggle);
   expect(container.querySelector(".workspace")).toHaveClass("is-collapsed");
-  expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute("title", "Account");
   fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
   expect(container.querySelector(".workspace")).not.toHaveClass("is-collapsed");
 });
@@ -284,20 +290,27 @@ test("storage expands into a breakdown by file type only when one is supplied", 
   fireEvent.click(screen.getByRole("button", { name: "Hide breakdown" }));
   expect(screen.queryByRole("list", { name: "Storage by file type" })).not.toBeInTheDocument();
 });
-test("the Account menu offers switching accounts or signing out to the homepage", () => {
+test("the Account item is a plain link to the account settings page", () => {
+  render(<App authState="signed-in" />);
+  const nav = screen.getByRole("complementary", { name: "Workspace" });
+  expect(within(nav).queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
+  const account = within(nav).getByRole("link", { name: "Account" });
+  expect(account).not.toHaveAttribute("aria-current");
+  fireEvent.click(account);
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(window.location.pathname).toBe("/settings");
+  expect(account).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("heading", { name: "Account Settings", level: 1 })).toBeInTheDocument();
+});
+test("the avatar menu offers switching users or signing out to the homepage", () => {
   window.history.replaceState(null, "", "/settings");
   render(<App authState="signed-in" />);
-  const account = screen.getByRole("button", { name: "Account" });
-  fireEvent.click(account);
-  expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual([
-    "Switch account",
-    "Sign out",
-  ]);
+  fireEvent.click(screen.getByRole("button", { name: "User menu" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
   expect(window.location.pathname).toBe("/");
   expect(screen.getByRole("heading", { name: "My Files" })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Account" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "Switch account" }));
+  fireEvent.click(screen.getByRole("button", { name: "User menu" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Switch user" }));
   expect(window.location.pathname).toBe("/login");
 });
 test.each([
@@ -352,14 +365,14 @@ test("until authentication exists the profile shows a demo user", () => {
 });
 test("a menu opened by mouse highlights nothing, and by keyboard focuses its first item", () => {
   render(<App authState="signed-in" items={ITEMS} />);
-  const account = screen.getByRole("button", { name: "Account" });
-  fireEvent.click(account, { detail: 1 });
+  const avatar = screen.getByRole("button", { name: "User menu" });
+  fireEvent.click(avatar, { detail: 1 });
   expect(screen.getByRole("menu")).toHaveFocus();
   fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowUp" });
   expect(screen.getByRole("menuitem", { name: "Sign out" })).toHaveFocus();
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-  fireEvent.click(account);
-  expect(screen.getByRole("menuitem", { name: "Switch account" })).toHaveFocus();
+  fireEvent.click(avatar);
+  expect(screen.getByRole("menuitem", { name: "Switch user" })).toHaveFocus();
 });
 test("the top bar searches My Files and Shared from any page and replaces Sign in", () => {
   window.history.replaceState(null, "", "/settings");
@@ -382,7 +395,7 @@ test("the top bar searches My Files and Shared from any page and replaces Sign i
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Trip");
 });
 
-test.each(["/", "/shared", "/settings", "/admin-settings"])(
+test.each(["/", "/shared", "/settings", "/group-settings"])(
   "%s waits while auth is pending, then sends a signed-out visitor to sign in",
   (path) => {
     window.history.replaceState(null, "", path);
@@ -400,8 +413,8 @@ test.each(["/", "/shared", "/settings", "/admin-settings"])(
 );
 
 test.each([
-  ["Administrator", ["Switch user", "Settings", "Admin Settings", "Sign out"]],
-  ["Owner", ["Switch user", "Settings", "Admin Settings", "Sign out"]],
+  ["Administrator", ["Switch user", "Settings", "Group Settings", "Sign out"]],
+  ["Owner", ["Switch user", "Settings", "Group Settings", "Sign out"]],
   ["Member", ["Switch user", "Settings", "Sign out"]],
 ])("the avatar menu for %s offers only what the role allows", (role, expected) => {
   render(<App authState="signed-in" account={{ username: "sam", role }} />);
@@ -482,7 +495,7 @@ test("deleting moves an item and its contents to Trash, where it can be restored
   expect(legend).toHaveTextContent("Trash2 KB");
   expect(legend).not.toHaveTextContent("Documents");
   const link = within(sidebar()).getByRole("link", { name: "Trash" });
-  const account = within(sidebar()).getByRole("button", { name: "Account" });
+  const account = within(sidebar()).getByRole("link", { name: "Account" });
   expect(link.compareDocumentPosition(account)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   fireEvent.click(link);
   expect(screen.getByRole("heading", { name: "Trash", level: 1 })).toBeInTheDocument();

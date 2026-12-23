@@ -6,7 +6,7 @@ export default function SettingsPage(account) {
   const { preferences, update } = useUserPreferences();
   return (
     <>
-      <h1 className="page-heading">Settings</h1>
+      <h1 className="page-heading">Account Settings</h1>
       <div className="settings-layout">
         <AccountPanel {...account} />
         <div className="settings-list">

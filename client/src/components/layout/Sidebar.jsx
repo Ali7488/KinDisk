@@ -1,20 +1,10 @@
 import Brand from "../brand/Brand.jsx";
 import Icon from "../icons/Icon.jsx";
-import AccountMenu from "../menus/AccountMenu.jsx";
 import StorageMeter from "../storage/StorageMeter.jsx";
 import NavLink from "./NavLink.jsx";
-import { pages, trashPage } from "../../app/pages.js";
+import { accountPage, pages, trashPage } from "../../app/pages.js";
 
-export default function Sidebar({
-  path,
-  link,
-  collapsed,
-  onToggle,
-  storage,
-  trashBytes,
-  onSwitchAccount,
-  onSignOut,
-}) {
+export default function Sidebar({ path, link, collapsed, onToggle, storage, trashBytes }) {
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const shared = { path, link, collapsed };
   return (
@@ -40,15 +30,7 @@ export default function Sidebar({
         </nav>
         <div className="rail-foot">
           <NavLink page={trashPage} className="trash-link" {...shared} />
-          <AccountMenu
-            actions={[
-              { id: "switch", label: "Switch account", run: onSwitchAccount },
-              { id: "sign-out", label: "Sign out", run: onSignOut },
-            ]}
-          >
-            <Icon name="user" />
-            <span className="nav-label">Account</span>
-          </AccountMenu>
+          <NavLink page={accountPage} {...shared} />
         </div>
         <StorageMeter
           used={storage?.used ?? null}

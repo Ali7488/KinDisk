@@ -18,7 +18,7 @@ export default function TopBar({
     { id: "switch", label: "Switch user", run: onSwitchUser },
     { id: "settings", label: "Settings", run: () => navigate("/settings") },
     ...(isAdmin
-      ? [{ id: "admin", label: "Admin Settings", run: () => navigate("/admin-settings") }]
+      ? [{ id: "admin", label: "Group Settings", run: () => navigate("/group-settings") }]
       : []),
     { id: "sign-out", label: "Sign out", danger: true, run: onSignOut },
   ];
@@ -48,7 +48,7 @@ export default function TopBar({
           <Icon name="close" />
         </button>
       )}
-      <AccountMenu label="User menu" className="avatar-button" actions={userActions} below>
+      <AccountMenu label="User menu" className="avatar-button" actions={userActions}>
         {initials(account)}
       </AccountMenu>
     </header>

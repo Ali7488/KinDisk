@@ -1,9 +1,10 @@
 export const pages = [
   ["/", "My Files", "drive"],
   ["/shared", "Shared", "shared"],
-  ["/settings", "Settings", "settings"],
-  ["/admin-settings", "Admin Settings", "admin"],
+  ["/group-settings", "Group Settings", "admin"],
 ];
 // Trash is a page of its own but sits apart from the main navigation, above Account.
 export const trashPage = ["/trash", "Trash", "trash"];
-export const allPages = [...pages, trashPage];
+// The fourth entry is the page title, where it differs from the navigation label.
+export const accountPage = ["/settings", "Account", "user", "Account Settings"];
+export const allPages = [...pages, trashPage, accountPage];

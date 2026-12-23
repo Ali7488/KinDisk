@@ -107,3 +107,7 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 ## Auth and user context — 2026-12-22
 
 - `src/context/AuthProvider.jsx` is a stub that the route guard reads through `useAuth`; `App` feeds it the `authState` prop and real auth belongs there. `src/context/UserContext.jsx` holds the current user (the `demo` user unless `account` is passed). `Preferences.jsx` is now `UserPreferences.jsx`. Behaviour is unchanged, so **do not merge until real login works** still applies.
+
+## Settings navigation — 2026-12-22
+
+- The sidebar Settings item is gone and Account is now a plain link to `/settings`, titled "Account Settings". "Admin Settings" is now "Group Settings" at `/group-settings` (`src/pages/GroupSettings/`); `/admin-settings` is not found. Role names are unchanged. Older sections of this file use the former names.

@@ -33,7 +33,9 @@ export function useBrowserLocation(searchInput) {
     const closedViewer = wasViewing.current && !viewing;
     wasViewing.current = viewing;
     if (viewing) return;
-    document.title = `${allPages.find((page) => page[0] === path)?.[1] ?? (path === "/login" ? "Sign in" : "Page not found")} · KinDisk`;
+    const page = allPages.find(([href]) => href === path);
+    const title = page?.[3] ?? page?.[1] ?? (path === "/login" ? "Sign in" : "Page not found");
+    document.title = `${title} · KinDisk`;
     // Typing in the top bar can change the page, and the typing must carry on. Closing the
     // viewer returns focus to the file it was opened from.
     if (navigated.current && !closedViewer && document.activeElement !== searchInput.current)

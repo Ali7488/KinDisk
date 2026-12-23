@@ -7,8 +7,8 @@ import Sidebar from "../components/layout/Sidebar.jsx";
 import TopBar from "../components/layout/TopBar.jsx";
 import Spinner from "../components/feedback/Spinner.jsx";
 import TransferPanel from "../components/transfers/TransferPanel.jsx";
-import AdminSettingsPage from "../pages/AdminSettings/AdminSettingsPage.jsx";
 import FileViewer from "../pages/FileViewer/FileViewer.jsx";
+import GroupSettingsPage from "../pages/GroupSettings/GroupSettingsPage.jsx";
 import LoginPage from "../pages/Login/LoginPage.jsx";
 import MyFilesPage from "../pages/MyFiles/MyFilesPage.jsx";
 import NotFound from "../pages/NotFound/NotFound.jsx";
@@ -143,8 +143,6 @@ function Application({
         onToggle={() => setCollapsed((value) => !value)}
         storage={storage}
         trashBytes={trash.trashBytes}
-        onSwitchAccount={switchAccount}
-        onSignOut={signOut}
       />
       <div className="workspace-body">
         <TopBar
@@ -187,8 +185,8 @@ function Application({
               onRestore={trash.restore}
               onPurge={trash.purge}
             />
-          ) : path === "/admin-settings" ? (
-            <AdminSettingsPage />
+          ) : path === "/group-settings" ? (
+            <GroupSettingsPage />
           ) : (
             <NotFound authState={authState} navigate={navigate} link={link} />
           )}
