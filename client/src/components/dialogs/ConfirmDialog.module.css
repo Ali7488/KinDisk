@@ -1,0 +1,25 @@
+.body h2 + p {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.countdown {
+  height: 6px;
+  margin-top: 16px;
+  border-radius: 3px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+.countdown span {
+  display: block;
+  height: 100%;
+  background: var(--color-danger);
+  animation: countdown linear both;
+}
+@keyframes countdown {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../icons/Icon.jsx";
 import { validateName } from "../../utils/files.js";
+import frame from "../dialogs/Dialog.module.css";
+import styles from "./CreateItemDialog.module.css";
 export default function CreateItemDialog({ kind, onCreate, onClose }) {
   const dialog = useRef(null),
     input = useRef(null);
@@ -39,7 +41,7 @@ export default function CreateItemDialog({ kind, onCreate, onClose }) {
   return (
     <dialog
       ref={dialog}
-      className="folder-dialog"
+      className={`${frame.dialog} ${styles.form}`}
       aria-labelledby="create-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -47,7 +49,7 @@ export default function CreateItemDialog({ kind, onCreate, onClose }) {
       }}
     >
       <form onSubmit={submit}>
-        <div className="dialog-heading">
+        <div className={styles.heading}>
           <h2 id="create-title">Create {noun}</h2>
           <button
             type="button"
@@ -80,7 +82,7 @@ export default function CreateItemDialog({ kind, onCreate, onClose }) {
             {error}
           </p>
         )}
-        <div className="dialog-actions">
+        <div className={frame.actions}>
           <button type="button" className="secondary-button" disabled={pending} onClick={close}>
             Cancel
           </button>

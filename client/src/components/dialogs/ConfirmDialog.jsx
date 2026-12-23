@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import styles from "./ConfirmDialog.module.css";
+import frame from "./Dialog.module.css";
 
 // A question before something destructive. Cancel has the focus, so Enter is the safe answer.
 // With `delay`, the red button stays disabled for that many seconds and counts them down.
@@ -31,7 +33,7 @@ export default function ConfirmDialog({
   return (
     <dialog
       ref={dialog}
-      className="folder-dialog"
+      className={`${frame.dialog} ${styles.body}`}
       aria-labelledby="confirm-title"
       aria-describedby="confirm-message"
       onCancel={(event) => {
@@ -42,11 +44,11 @@ export default function ConfirmDialog({
       <h2 id="confirm-title">{title}</h2>
       <p id="confirm-message">{message}</p>
       {delay > 0 && (
-        <div className="countdown" aria-hidden="true">
+        <div className={styles.countdown} aria-hidden="true">
           <span style={{ animationDuration: `${delay}s` }} />
         </div>
       )}
-      <div className="dialog-actions">
+      <div className={frame.actions}>
         <button ref={cancel} type="button" className="secondary-button" onClick={onClose}>
           Cancel
         </button>

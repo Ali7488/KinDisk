@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import styles from "./ContextMenu.module.css";
 export default function ContextMenu({ position, actions, onClose, label }) {
   const menu = useRef(null);
   useLayoutEffect(() => {
@@ -42,7 +43,7 @@ export default function ContextMenu({ position, actions, onClose, label }) {
   return createPortal(
     <div
       ref={menu}
-      className="context-menu"
+      className={styles.menu}
       role="menu"
       tabIndex={-1}
       aria-label={label}
