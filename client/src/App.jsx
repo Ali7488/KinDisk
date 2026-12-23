@@ -8,6 +8,7 @@ import SettingsPage from "./SettingsPage.jsx";
 import NotFound from "./NotFound.jsx";
 import TrashPage from "./TrashPage.jsx";
 import { storageCategory } from "./lib/files.js";
+import { initials } from "./lib/account.js";
 import { resolveTrash, sizeOf, withDescendants } from "./lib/trash.js";
 import { PreferencesProvider } from "./Preferences.jsx";
 import AccountPanel from "./components/AccountPanel.jsx";
@@ -31,8 +32,7 @@ const NO_CHANGES = { marks: new Map(), purged: new Set(), moved: new Set() };
 // Moves the session's deletions out of their file type and into a Trash group.
 function withTrash(storage, supplied, resolved) {
   if (!storage) return storage;
-  const ids = (list) => new Set(list.map((item) => item.id));
-  const live = ids(resolved.live);
+  const live = new Set(resolved.live.map((item) => item.id));
   const breakdown = storage.breakdown?.map(({ type, bytes }) => {
     const ofType = (list) => sizeOf(list.filter((item) => storageCategory(item) === type));
     const left = ofType(supplied.items.filter((item) => !live.has(item.id)));
@@ -166,13 +166,16 @@ function Application({
   }
   const knownPage = allPages.some((page) => page[0] === path);
   const isAdmin = ADMIN_ROLES.includes(account.role?.toLowerCase());
+  // Navigation only: no session is started or ended until authentication exists.
+  const switchAccount = () => navigate("/login");
+  const signOut = () => navigate("/");
   const userActions = [
-    { id: "switch", label: "Switch user", run: () => navigate("/login") },
+    { id: "switch", label: "Switch user", run: switchAccount },
     { id: "settings", label: "Settings", run: () => navigate("/settings") },
     ...(isAdmin
       ? [{ id: "admin", label: "Admin Settings", run: () => navigate("/admin-settings") }]
       : []),
-    { id: "sign-out", label: "Sign out", danger: true, run: () => navigate("/") },
+    { id: "sign-out", label: "Sign out", danger: true, run: signOut },
   ];
   if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
   // Every app page needs a signed-in user. Unknown paths are left to NotFound.
@@ -235,8 +238,8 @@ function Application({
             </a>
             <AccountMenu
               actions={[
-                { id: "switch", label: "Switch account", run: () => navigate("/login") },
-                { id: "sign-out", label: "Sign out", run: () => navigate("/") },
+                { id: "switch", label: "Switch account", run: switchAccount },
+                { id: "sign-out", label: "Sign out", run: signOut },
               ]}
             >
               <Icon name="user" />
@@ -278,7 +281,7 @@ function Application({
             </button>
           )}
           <AccountMenu label="User menu" className="avatar-button" actions={userActions} below>
-            {account.username.slice(0, 2).toUpperCase()}
+            {initials(account)}
           </AccountMenu>
         </header>
         <main
@@ -312,8 +315,8 @@ function Application({
                   account={account}
                   items={items}
                   storage={shownStorage}
-                  onSwitchAccount={() => navigate("/login")}
-                  onSignOut={() => navigate("/")}
+                  onSwitchAccount={switchAccount}
+                  onSignOut={signOut}
                 />
               }
             />

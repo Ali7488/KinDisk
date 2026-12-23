@@ -81,17 +81,21 @@ const categories = {
 export function storageCategory(item) {
   return categories[fileType(item)] ?? "Other";
 }
-export function itemPath(item, items, root = "My files") {
+// The folders above an item, outermost first. A cycle in the data ends the walk.
+export function ancestorsOf(item, items) {
   const byId = new Map(items.map((node) => [node.id, node]));
-  const names = [],
+  const ancestors = [],
     visited = new Set([item.id]);
   let parent = byId.get(item.parent);
   while (parent && !visited.has(parent.id)) {
-    names.unshift(parent.name);
+    ancestors.unshift(parent);
     visited.add(parent.id);
     parent = byId.get(parent.parent);
   }
-  return [root, ...names].join(" / ");
+  return ancestors;
+}
+export function itemPath(item, items, root = "My files") {
+  return [root, ...ancestorsOf(item, items).map((node) => node.name)].join(" / ");
 }
 export function searchItems(items, query) {
   const term = query.trim().toLocaleLowerCase();

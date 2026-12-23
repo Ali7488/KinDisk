@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Icon from "./Icon.jsx";
+import FileGlyph from "./FileGlyph.jsx";
 import { fileType, itemPath } from "./lib/files.js";
 import { formatBytes } from "./lib/format.js";
 import { TRASH_DAYS } from "./lib/trash.js";
@@ -39,10 +39,7 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
                 <tr key={item.id}>
                   <td>
                     <div className="name-cell">
-                      <Icon
-                        className={`file-glyph type-${type.toLowerCase()}`}
-                        name={type.toLowerCase()}
-                      />
+                      <FileGlyph type={type} />
                       <div className="name-detail">
                         <span className="file-name" title={item.name}>
                           {item.name}

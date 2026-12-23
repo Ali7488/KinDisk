@@ -1,13 +1,12 @@
 // Assembles the demo for `yarn demo`. Never imported by the normal app or its production build.
 // The invented values are in ./mock: files.js, storage.js, transfers.js and trash.js.
 import { toItems } from "../lib/contents.js";
+import { DAY } from "../lib/trash.js";
 import { storageCategory } from "../lib/files.js";
 import { MY_FILES, SHARED } from "./mock/files.js";
 import { BREAKDOWN_ORDER, STORAGE_TOTAL } from "./mock/storage.js";
 import { TRANSFERS } from "./mock/transfers.js";
 import { TRASH } from "./mock/trash.js";
-
-const DAY = 24 * 3600 * 1000;
 
 // The demo uses the shape of GET /api/user/contents so it goes through the same toItems mapping.
 // Turns the short literals above into the API's nested { folders, files } rows.

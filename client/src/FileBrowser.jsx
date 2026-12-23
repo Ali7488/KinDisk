@@ -4,7 +4,15 @@ import CreateItemDialog from "./CreateItemDialog.jsx";
 import ContextMenu from "./components/ContextMenu.jsx";
 import Spinner from "./components/Spinner.jsx";
 import { usePreferences } from "./Preferences.jsx";
-import { fileType, itemPath, rowActions, searchItems, sortItems } from "./lib/files.js";
+import {
+  ancestorsOf,
+  fileType,
+  itemPath,
+  rowActions,
+  searchItems,
+  sortItems,
+} from "./lib/files.js";
+import FileGlyph from "./FileGlyph.jsx";
 import { formatBytes, formatTimestamp } from "./lib/format.js";
 const EMPTY = [];
 const COLUMNS = [
@@ -45,18 +53,9 @@ export default function FileBrowser({
   const canCreate = Boolean(onCreateItem) && !missingFolder;
   const children = items.filter((item) => item.parent === (folderId ?? null));
   const visible = sortItems(search.trim() ? searchItems(searchPool, search) : children, sort);
-  // A refresh can remove a selected item, so count only the ones that still exist.
-  const known = new Set([...items, ...searchPool].map((item) => item.id));
-  const selectedCount = [...selected].filter((id) => known.has(id)).length;
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const ancestors = [],
-    seen = new Set();
-  let cursor = folder;
-  while (cursor && !seen.has(cursor.id)) {
-    ancestors.unshift(cursor);
-    seen.add(cursor.id);
-    cursor = byId.get(cursor.parent);
-  }
+  // Looked up in the loaded items, so anything a reload removed stops counting.
+  const pickable = searchPool.filter((item) => selected.has(item.id));
+  const ancestors = folder ? [...ancestorsOf(folder, items), folder] : [];
   useEffect(() => {
     if (items.length && preferences.timestamps === "relative") {
       const timer = setInterval(() => setNow(Date.now()), 60000);
@@ -69,16 +68,17 @@ export default function FileBrowser({
       previousFolder.current = folderId;
     }
   }, [folderId]);
+  const clearSelection = useCallback(() => {
+    setSelected(new Set());
+    setSelecting(false);
+  }, []);
   useEffect(() => {
     function escape(event) {
-      if (event.key === "Escape" && !event.defaultPrevented && !menu && !creating) {
-        setSelected(new Set());
-        setSelecting(false);
-      }
+      if (event.key === "Escape" && !event.defaultPrevented && !menu && !creating) clearSelection();
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [menu, creating]);
+  }, [menu, creating, clearSelection]);
   const closeMenu = useCallback((restore = true) => {
     setMenu(null);
     if (restore) returnFocus.current?.focus();
@@ -146,12 +146,10 @@ export default function FileBrowser({
   ];
   // Only your own items can be deleted; search results may include shared ones.
   const canTrash = (item) => Boolean(onTrash) && item.root !== "Shared";
-  const pickable = searchPool.filter((item) => selected.has(item.id));
   function moveToTrash(ids) {
     const names = searchPool.filter((item) => ids.includes(item.id)).map((item) => item.name);
     onTrash(ids);
-    setSelected(new Set());
-    setSelecting(false);
+    clearSelection();
     setNotice(
       `Moved ${names.length === 1 ? names[0] : `${names.length} items`} to Trash. Not saved.`,
     );
@@ -266,8 +264,8 @@ export default function FileBrowser({
             className="secondary-button select-toggle"
             aria-pressed={selecting}
             onClick={() => {
-              if (selecting) setSelected(new Set());
-              setSelecting(!selecting);
+              if (selecting) clearSelection();
+              else setSelecting(true);
             }}
           >
             {selecting ? "Done" : "Select"}
@@ -358,10 +356,7 @@ export default function FileBrowser({
                           onChange={() => toggle(item.id)}
                           aria-label={`Select ${item.name}`}
                         />
-                        <Icon
-                          className={`file-glyph type-${type.toLowerCase()}`}
-                          name={type.toLowerCase()}
-                        />
+                        <FileGlyph type={type} />
                         <div className="name-detail">
                           {item.kind === "Folder" ? (
                             <button
@@ -470,10 +465,10 @@ export default function FileBrowser({
         />
       )}
       {creating && <CreateItemDialog kind={creating} onCreate={create} onClose={closeDialog} />}
-      {selectedCount > 0 && (
+      {pickable.length > 0 && (
         <div className="selection-tray" role="region" aria-label="Selection">
-          <span>{selectedCount} selected</span>
-          {pickable.length > 0 && pickable.every(canTrash) && (
+          <span>{pickable.length} selected</span>
+          {pickable.every(canTrash) && (
             <button
               className="secondary-button is-danger"
               onClick={() => moveToTrash(pickable.map((item) => item.id))}
@@ -481,13 +476,7 @@ export default function FileBrowser({
               Move to Trash
             </button>
           )}
-          <button
-            className="secondary-button"
-            onClick={() => {
-              setSelected(new Set());
-              setSelecting(false);
-            }}
-          >
+          <button className="secondary-button" onClick={clearSelection}>
             Clear selection
           </button>
         </div>

@@ -1,6 +1,6 @@
 // Trash is a view over the loaded items; nothing here reaches a server.
 export const TRASH_DAYS = 30;
-const DAY = 24 * 3600 * 1000;
+export const DAY = 24 * 3600 * 1000;
 
 // Ids of the roots and everything under them, not descending past anything in `stop`.
 export function withDescendants(items, roots, stop = new Set()) {
@@ -51,10 +51,10 @@ export function resolveTrash(all, { marks, purged, moved }, now) {
     inTrash: kept.filter((item) => trashed.has(item.id)),
     entries: deleted
       .filter((item) => !expired.has(item.id))
-      .map((item) => ({
-        ...item,
-        bytes: sizeOf(kept.filter((k) => withDescendants(kept, [item.id], own).has(k.id))),
-      })),
+      .map((item) => {
+        const inside = withDescendants(kept, [item.id], own);
+        return { ...item, bytes: sizeOf(kept.filter((other) => inside.has(other.id))) };
+      }),
     gone: all.filter((item) => purged.has(item.id) || expired.has(item.id)),
     own,
   };
