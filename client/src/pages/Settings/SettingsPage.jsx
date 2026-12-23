@@ -1,4 +1,5 @@
 import AccountPanel from "./AccountPanel.jsx";
+import AvatarPicker from "./AvatarPicker.jsx";
 import Setting from "./Setting.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
 
@@ -9,6 +10,7 @@ export default function SettingsPage(account) {
       <h1 className="page-heading">Account Settings</h1>
       <div className="settings-layout">
         <AccountPanel {...account} />
+        <AvatarPicker account={account.account} />
         <div className="settings-list">
           <Setting
             title="Appearance"

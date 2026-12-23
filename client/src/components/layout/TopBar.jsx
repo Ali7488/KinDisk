@@ -1,6 +1,6 @@
 import Icon from "../icons/Icon.jsx";
 import AccountMenu from "../menus/AccountMenu.jsx";
-import { initials } from "../../utils/account.js";
+import Avatar from "../avatar/Avatar.jsx";
 
 const ADMIN_ROLES = ["admin", "administrator", "owner"];
 
@@ -49,7 +49,7 @@ export default function TopBar({
         </button>
       )}
       <AccountMenu label="User menu" className="avatar-button" actions={userActions}>
-        {initials(account)}
+        <Avatar account={account} />
       </AccountMenu>
     </header>
   );

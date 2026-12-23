@@ -1,6 +1,6 @@
 import Icon from "../../components/icons/Icon.jsx";
 import { formatBytes } from "../../utils/format.js";
-import { initials } from "../../utils/account.js";
+import Avatar from "../../components/avatar/Avatar.jsx";
 
 export default function AccountPanel({ account, items, storage, onSwitchAccount, onSignOut }) {
   const files = items.filter((item) => item.kind !== "Folder").length;
@@ -16,7 +16,7 @@ export default function AccountPanel({ account, items, storage, onSwitchAccount,
       </h2>
       <div className="account-identity">
         <span className="avatar" aria-hidden="true">
-          {initials(account)}
+          <Avatar account={account} />
         </span>
         <div>
           <p className="account-name">{account.username}</p>

@@ -111,3 +111,7 @@ Agree actual backend DTOs and error contracts before mapping user/shared metadat
 ## Settings navigation — 2026-12-22
 
 - The sidebar Settings item is gone and Account is now a plain link to `/settings`, titled "Account Settings". "Admin Settings" is now "Group Settings" at `/group-settings` (`src/pages/GroupSettings/`); `/admin-settings` is not found. Role names are unchanged. Older sections of this file use the former names.
+
+## Profile picture — 2026-12-22
+
+- Six original avatars (`src/assets/avatars/`), initials, or an uploaded PNG, JPEG, WebP or GIF up to 5 MB, chosen on Account Settings. Held in `UserContext` for the visit only; saving and uploading need a backend route.
