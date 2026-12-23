@@ -12,15 +12,13 @@ export default function ContentsApp({ authState }) {
     const controller = new AbortController();
 
     async function loadContents() {
-      setLoading(true);
-      setError("");
       try {
         const loaded = await fetchContents(controller.signal);
         if (!controller.signal.aborted) setItems(loaded);
       } catch (caughtError) {
         if (controller.signal.aborted) return;
         setItems([]);
-        setError(caughtError instanceof Error ? caughtError.message : "Unable to load contents.");
+        setError(caughtError.message);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }

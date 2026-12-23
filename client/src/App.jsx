@@ -283,7 +283,7 @@ function Application({
         </header>
         <main
           id="page-content"
-          className={`file-area ${["/", "/shared"].includes(path) ? "file-content" : "page-content"}`}
+          className={`file-area ${filesPage ? "file-content" : "page-content"}`}
           tabIndex={-1}
         >
           {path === "/" && error && (
@@ -291,7 +291,7 @@ function Application({
               Could not load your files: {error}
             </p>
           )}
-          {path === "/" || path === "/shared" ? (
+          {filesPage ? (
             <FileBrowser
               key={path}
               items={path === "/" ? items : sharedItems}
@@ -320,12 +320,10 @@ function Application({
           ) : path === "/trash" ? (
             <TrashPage entries={resolved.entries} items={all} onRestore={restore} onPurge={purge} />
           ) : path === "/admin-settings" ? (
-            <>
-              <h1 className="page-heading">Admin Settings</h1>
-            </>
-          ) : !knownPage ? (
+            <h1 className="page-heading">Admin Settings</h1>
+          ) : (
             <NotFound authState={authState} navigate={navigate} link={link} />
-          ) : null}
+          )}
         </main>
       </div>
       <TransferPanel jobs={transfers} />

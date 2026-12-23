@@ -6,8 +6,10 @@ export default function ContextMenu({ position, actions, onClose, label }) {
     const el = menu.current,
       rect = el.getBoundingClientRect();
     el.style.left = `${Math.max(8, Math.min(position.x, innerWidth - rect.width - 8))}px`;
-    el.style.top = `${Math.max(8, Math.min(position.y, innerHeight - rect.height - 8))}px`;
-    if (position.above) el.style.top = `${Math.max(8, position.y - rect.height)}px`;
+    const top = position.above
+      ? position.y - rect.height
+      : Math.min(position.y, innerHeight - rect.height - 8);
+    el.style.top = `${Math.max(8, top)}px`;
     // A mouse user has not chosen anything yet, so only keyboard opening lands on an item.
     if (position.pointer) el.focus();
     else el.querySelector("button")?.focus();

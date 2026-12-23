@@ -233,11 +233,7 @@ export default function FileBrowser({
         <nav className="breadcrumbs" aria-label="Folder path">
           <ol>
             <li>
-              {folderId ? (
-                <button onClick={() => go(null)}>{title}</button>
-              ) : (
-                <span aria-current="location">{title}</span>
-              )}
+              <button onClick={() => go(null)}>{title}</button>
             </li>
             {ancestors.map((ancestor, index) => (
               <li key={ancestor.id}>
