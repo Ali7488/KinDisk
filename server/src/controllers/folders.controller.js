@@ -16,12 +16,12 @@ export const handleFolderCreation = async (req, res) => {
 };
 
 export const handleFolderRename = async (req, res) => {
-  const { folder_name, folder_id } = req.body;
+  const { folder_name } = req.body;
+  const folder_id = req.params.folderid;
 
   const renamedFolder = await renameFolder(folder_name, folder_id, req.user.user_id);
-
   if (!renamedFolder) {
-    throw new HttpError(500, "Folder rename failed");
+    throw new HttpError(404, "Folder not found");
   }
 
   res.status(200).json(renamedFolder);

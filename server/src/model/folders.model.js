@@ -15,16 +15,15 @@ export const createFolder = async (folderName, userId, parentFolder) => {
   return result.rows[0];
 };
 
-export const renameFolder = async (folderName, folderId, _userId) => {
-  // No ownership validation as of now until multi-user is supported
+export const renameFolder = async (folderName, folderId, userId) => {
   const query = `
     UPDATE public.folders
     SET folder_name = $1
-    WHERE folder_id = $2
+    WHERE folder_id = $2 AND owned_by = $3
     RETURNING *;
   `;
 
-  const result = await getPool().query(query, [folderName, folderId]);
+  const result = await getPool().query(query, [folderName, folderId, userId]);
 
   return result.rows[0];
 };
