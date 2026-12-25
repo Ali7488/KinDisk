@@ -7,7 +7,7 @@ export const createFolder = async (folderName, userId, parentFolder) => {
       parent_folder_id,
       folder_name
     ) VALUES ($1, $2, $3)
-     RETURNING *;
+     RETURNING folder_id, folder_name, parent_folder_id;
   `;
 
   const result = await getPool().query(query, [userId, parentFolder, folderName]);
@@ -20,7 +20,7 @@ export const renameFolder = async (folderName, folderId, userId) => {
     UPDATE public.folders
     SET folder_name = $1
     WHERE folder_id = $2 AND owned_by = $3
-    RETURNING *;
+    RETURNING folder_id, folder_name, parent_folder_id;
   `;
 
   const result = await getPool().query(query, [folderName, folderId, userId]);

@@ -10,16 +10,16 @@ export const handleFolderCreation = async (req, res) => {
   if (!folder) {
     throw new HttpError(500, "Folder creation failed");
   }
-  logger.debug(folder);
+  logger.debug("Folder created", { folder_id: folder.folder_id });
 
   res.status(201).json(folder);
 };
 
 export const handleFolderRename = async (req, res) => {
   const { folder_name } = req.body;
-  const folder_id = req.params.folderid;
+  const { folderId } = req.params;
 
-  const renamedFolder = await renameFolder(folder_name, folder_id, req.user.user_id);
+  const renamedFolder = await renameFolder(folder_name, folderId, req.user.user_id);
   if (!renamedFolder) {
     throw new HttpError(404, "Folder not found");
   }

@@ -3,4 +3,4 @@ import { handleFolderCreation, handleFolderRename } from "../controllers/folders
 
 export const folderRouter = Router();
 folderRouter.post("/", handleFolderCreation);
-folderRouter.patch("/:folderid", handleFolderRename);
+folderRouter.patch("/:folderId", handleFolderRename);
