@@ -1,8 +1,6 @@
 import { STATUS_CODES } from "node:http";
 import { logger } from "../utils/logger.js";
 
-const isProduction = process.env.NODE_ENV === "production";
-
 function resolveStatus(error) {
   const status = Number(error?.status ?? error?.statusCode);
   return Number.isInteger(status) && status >= 400 && status <= 599 ? status : 500;
@@ -15,8 +13,9 @@ export function errorHandler(error, req, res, _next) {
   const fallback = STATUS_CODES[status] ?? "Error";
   const supplied = typeof error?.message === "string" && error.message.trim() ? error.message : "";
 
-  // Client errors show their message. Server errors only do outside production (or with expose: true).
-  const canShow = error?.expose === true || status < 500 || !isProduction;
+  // Client errors show their message. Server errors only do in development (or with expose: true).
+  const isDevelopment = process.env.NODE_ENV?.trim() === "development";
+  const canShow = error?.expose === true || status < 500 || isDevelopment;
   const message = canShow && supplied ? supplied : fallback;
 
   const context = {

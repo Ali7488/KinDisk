@@ -8,7 +8,7 @@ export class HttpError extends Error {
     super(message || STATUS_CODES[status] || "Error", { cause: options.cause });
     this.name = "HttpError";
     this.status = status;
-    // 5xx messages are hidden from clients in production unless expose: true.
+    // 5xx messages are hidden from clients outside development unless expose: true.
     this.expose = options.expose ?? status < 500;
   }
 }
