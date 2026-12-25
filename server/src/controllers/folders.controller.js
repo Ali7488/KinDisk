@@ -10,7 +10,7 @@ export const handleFolderCreation = async (req, res) => {
   if (!folder) {
     throw new HttpError(500, "Folder creation failed");
   }
-  logger.info(folder);
+  logger.debug(folder);
 
   res.status(201).json(folder);
 };
