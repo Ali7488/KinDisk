@@ -1,4 +1,4 @@
-import { pool } from "../config/db.js";
+import { getPool } from "../config/db.js";
 
 export const createFolder = async (folderName, userId, parentFolder) => {
   const query = `
@@ -10,7 +10,7 @@ export const createFolder = async (folderName, userId, parentFolder) => {
      RETURNING *;
   `;
 
-  const result = await pool.query(query, [userId, parentFolder, folderName]);
+  const result = await getPool().query(query, [userId, parentFolder, folderName]);
 
   return result.rows[0];
 };

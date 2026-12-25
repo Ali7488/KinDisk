@@ -1,9 +1,9 @@
-import { pool } from "../config/db.js";
+import { getPool } from "../config/db.js";
 
 //! This is a temporary solution until proper multi user is added
 export const getDevUserId = async () => {
   const sql = `SELECT user_id FROM public.users WHERE username = 'Mohannad'`;
-  const result = await pool.query(sql);
+  const result = await getPool().query(sql);
   const userId = result.rows[0]?.user_id;
 
   if (!userId) {
