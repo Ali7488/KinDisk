@@ -1,4 +1,4 @@
-import { createFolder } from "../model/create_folder.model.js";
+import { createFolder } from "../model/folders.model.js";
 import { HttpError } from "../utils/httpError.js";
 import { logger } from "../utils/logger.js";
 
