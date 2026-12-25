@@ -14,7 +14,7 @@ export default function HomePage({ items, loading, error, onOpenFile, onOpenFold
     <>
       <h1 className="page-heading">Home</h1>
       {error && (
-        <p className="error" role="alert">
+        <p className="field-error" role="alert">
           {error}
         </p>
       )}
