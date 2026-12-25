@@ -8,7 +8,7 @@
     "server"
   ],
   "scripts": {
-    "dev": "node scripts/template-check.js --remind && concurrently -k -n CLIENT,SERVER -c blue,green \"yarn workspace client dev\" \"yarn workspace server dev\"",
+    "dev": "concurrently -k -n CLIENT,SERVER -c blue,green \"yarn workspace client dev\" \"yarn workspace server dev\"",
     "dev:client": "yarn workspace client dev",
     "demo": "yarn workspace client demo",
     "dev:server": "yarn workspace server dev",
@@ -21,7 +21,6 @@
     "test:client": "yarn workspace client test:run",
     "test:server": "yarn workspace server test",
     "test": "yarn test:client && yarn test:server",
-    "template:check": "node scripts/template-check.js",
     "check": "yarn lint && yarn format:check && yarn test && yarn build",
     "db:new": "yarn workspace server dbmate new",
     "db:migrate": "yarn workspace server dbmate migrate",
@@ -34,7 +33,6 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "concurrently": "^9.2.1",
-    "dbmate": "^2.38.2",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-react-hooks": "^7.1.1",
