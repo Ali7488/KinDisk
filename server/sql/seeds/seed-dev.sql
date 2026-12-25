@@ -49,12 +49,19 @@ VALUES (
 -- 3. ROOT FOLDERS (12)
 -- ============================================================
 
+-- Mohannad's University folder has a fixed UUID for Postman tests.
 INSERT INTO public.folders (
+    folder_id,
     owned_by,
     parent_folder_id,
     folder_name
 )
 SELECT
+    CASE
+        WHEN v.username = 'Mohannad' AND v.folder_name = 'University'
+            THEN '22222222-2222-4222-8222-222222222222'::UUID
+        ELSE gen_random_uuid()
+    END,
     u.user_id,
     NULL,
     v.folder_name
@@ -444,7 +451,9 @@ BEGIN
 
         END IF;
 
+        -- welcome.txt has a fixed UUID for Postman tests.
         INSERT INTO public.files (
+            file_id,
             folder_id,
             owner_id,
             created_by,
@@ -454,6 +463,11 @@ BEGIN
             mime_type
         )
         VALUES (
+            CASE
+                WHEN file_entry.storage_key = 'dev/mohannad/welcome'
+                    THEN '33333333-3333-4333-8333-333333333333'::UUID
+                ELSE gen_random_uuid()
+            END,
             target_folder_uuid,
             user_uuid,
             user_uuid,
