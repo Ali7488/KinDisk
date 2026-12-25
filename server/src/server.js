@@ -1,4 +1,5 @@
 import { app } from "./app.js";
+import { closePool } from "./config/db.js";
 import { readConfig } from "./config/env.js";
 import { logger } from "./utils/logger.js";
 
@@ -45,12 +46,21 @@ try {
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.once(signal, () => {
       logger.info("Shutdown requested", { signal });
-      server.close((error) => {
+      server.close(async (error) => {
         if (error) {
           logger.error("Shutdown failed", { message: error.message });
           process.exitCode = 1;
         } else {
           logger.info("HTTP server closed cleanly");
+        }
+
+        // After the server, so requests still running can finish their queries.
+        try {
+          await closePool();
+          logger.info("PostgreSQL pool closed cleanly");
+        } catch (poolError) {
+          logger.error("PostgreSQL pool shutdown failed", { message: poolError.message });
+          process.exitCode = 1;
         }
       });
     });

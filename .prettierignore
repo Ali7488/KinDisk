@@ -8,3 +8,4 @@ yarn.lock
 .vscode/
 .zed/
 .idea/
+client/public/notices/
