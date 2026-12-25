@@ -20,7 +20,7 @@ export const handleFolderRename = async (req, res) => {
 
   const renamedFolder = await renameFolder(folder_name, folder_id, req.user.user_id);
 
-  if (!renameFolder) {
+  if (!renamedFolder) {
     throw new HttpError(500, "Folder rename failed");
   }
 
