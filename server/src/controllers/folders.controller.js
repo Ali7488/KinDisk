@@ -1,4 +1,4 @@
-import { createFolder } from "../model/folders.model.js";
+import { createFolder, renameFolder } from "../model/folders.model.js";
 import { HttpError } from "../utils/httpError.js";
 import { logger } from "../utils/logger.js";
 
@@ -17,4 +17,12 @@ export const handleFolderCreation = async (req, res) => {
 
 export const handleFolderRename = async (req, res) => {
   const { folder_name, folder_id } = req.body;
+
+  const renamedFolder = renameFolder(folder_name, folder_id, req.user.user_id);
+
+  if (!renameFolder) {
+    throw new HttpError(500, "Folder rename failed");
+  }
+
+  res.status(200).json(renamedFolder);
 };
