@@ -1,3 +1,16 @@
-const handleFolderCreation = async (req, res) => {
-  const body = req.body;
+import { createFolder } from "../model/create_folder.model.js";
+import { HttpError } from "../utils/httpError.js";
+import { logger } from "../utils/logger.js";
+
+export const handleFolderCreation = async (req, res) => {
+  const { folder_name, parent_folder_id } = req.body;
+
+  const folder = await createFolder(folder_name, req.user.user_id, parent_folder_id);
+
+  if (!folder) {
+    throw new HttpError(500, "Folder creation failed");
+  }
+  logger.info(folder);
+
+  res.status(201).json(folder);
 };
