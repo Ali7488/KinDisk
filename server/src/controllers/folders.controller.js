@@ -14,3 +14,7 @@ export const handleFolderCreation = async (req, res) => {
 
   res.status(201).json(folder);
 };
+
+export const handleFolderRename = async (req, res) => {
+  const { folder_name, folder_id } = req.body;
+};
