@@ -1,8 +1,8 @@
 import { getUserFiles, getUserFolders } from "../model/get_content.model.js";
 
 // This retrieves the users file-system in hierarchical order
-export const getUserContent = async (id) => {
-  const [folders, files] = await Promise.all([getUserFolders(id), getUserFiles(id)]);
+export const getUserContent = async (userId) => {
+  const [folders, files] = await Promise.all([getUserFolders(userId), getUserFiles(userId)]);
   return createHierarchy(folders, files);
 };
 
