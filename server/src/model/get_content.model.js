@@ -3,7 +3,7 @@ import { getPool } from "../config/db.js";
 export const getUserFolders = async (userId) => {
   const sql = `SELECT folder.folder_id, folder.folder_name,folder.parent_folder_id
               FROM public.folders AS folder
-              WHERE folder.owned_by = $1
+              WHERE folder.owned_by = $1 AND trashed_at = null
               ORDER BY folder.folder_name ASC;`;
   const folders = await getPool().query(sql, [userId]);
   return folders.rows;
@@ -14,7 +14,7 @@ export const getUserFiles = async (userId) => {
                files.folder_id  AS files_parent,
                files.size_bytes AS storage_used, files.owner_id, files.created_at
                FROM public.files AS files
-               WHERE files.owner_id = $1
+               WHERE files.owner_id = $1 AND trashed_at = null
                ORDER BY files_parent, file_name;`;
 
   const files = await getPool().query(sql, [userId]);
