@@ -20,7 +20,7 @@ export const handleFileMove = async (req, res) => {
   const result = await moveFile(folder_id, fileId, req.user.user_id);
 
   if (!result) {
-    throw new HttpError(500, "Failed to move file");
+    throw new HttpError(404, "File not found");
   }
 
   res.status(200).json(result);
