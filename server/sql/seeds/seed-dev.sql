@@ -21,8 +21,8 @@ INSERT INTO public.users (
 )
 VALUES
     ('11111111-1111-4111-8111-111111111111', 'Mohannad', '!LOCAL_DEV_LOGIN_DISABLED!', NULL),
-    (DEFAULT, 'Marah',  '!LOCAL_DEV_LOGIN_DISABLED!', 110000000000),
-    (DEFAULT, 'Ammar',  '!LOCAL_DEV_LOGIN_DISABLED!', NULL);
+    (DEFAULT, 'Alice',  '!LOCAL_DEV_LOGIN_DISABLED!', 110000000000),
+    (DEFAULT, 'Bob',  '!LOCAL_DEV_LOGIN_DISABLED!', NULL);
 
 
 -- ============================================================
@@ -72,15 +72,15 @@ FROM (
         ('Mohannad', 'Personal'),
         ('Mohannad', 'Archive'),
 
-        ('Marah', 'University'),
-        ('Marah', 'Work'),
-        ('Marah', 'Personal'),
-        ('Marah', 'Shared'),
+        ('Alice', 'University'),
+        ('Alice', 'Work'),
+        ('Alice', 'Personal'),
+        ('Alice', 'Shared'),
 
-        ('Ammar', 'Games'),
-        ('Ammar', 'Work'),
-        ('Ammar', 'Personal'),
-        ('Ammar', 'Archive')
+        ('Bob', 'Games'),
+        ('Bob', 'Work'),
+        ('Bob', 'Personal'),
+        ('Bob', 'Archive')
 ) AS v(username, folder_name)
 JOIN public.users AS u
     ON u.username = v.username;
@@ -113,23 +113,23 @@ FROM (
         ('Mohannad', 'Personal', 'Photos'),
         ('Mohannad', 'Archive', 'Old Projects'),
 
-        -- Marah
-        ('Marah', 'University', 'Pharmaceutics'),
-        ('Marah', 'University', 'Biochemistry'),
-        ('Marah', 'Work', 'Reports'),
-        ('Marah', 'Work', 'Templates'),
-        ('Marah', 'Personal', 'Photos'),
-        ('Marah', 'Personal', 'Notes'),
-        ('Marah', 'Shared', 'Family'),
+        -- Alice
+        ('Alice', 'University', 'Pharmaceutics'),
+        ('Alice', 'University', 'Biochemistry'),
+        ('Alice', 'Work', 'Reports'),
+        ('Alice', 'Work', 'Templates'),
+        ('Alice', 'Personal', 'Photos'),
+        ('Alice', 'Personal', 'Notes'),
+        ('Alice', 'Shared', 'Family'),
 
-        -- Ammar
-        ('Ammar', 'Games', 'Saves'),
-        ('Ammar', 'Games', 'Screenshots'),
-        ('Ammar', 'Work', 'Projects'),
-        ('Ammar', 'Work', 'Invoices'),
-        ('Ammar', 'Personal', 'Downloads'),
-        ('Ammar', 'Personal', 'Photos'),
-        ('Ammar', 'Archive', 'Backups')
+        -- Bob
+        ('Bob', 'Games', 'Saves'),
+        ('Bob', 'Games', 'Screenshots'),
+        ('Bob', 'Work', 'Projects'),
+        ('Bob', 'Work', 'Invoices'),
+        ('Bob', 'Personal', 'Downloads'),
+        ('Bob', 'Personal', 'Photos'),
+        ('Bob', 'Archive', 'Backups')
 ) AS v(username, parent_name, folder_name)
 JOIN public.users AS u
     ON u.username = v.username
@@ -162,18 +162,18 @@ FROM (
         ('Mohannad', 'Projects', 'KinDisk', 'Frontend'),
         ('Mohannad', 'Personal', 'Photos', 'Trips'),
 
-        -- Marah
-        ('Marah', 'University', 'Pharmaceutics', 'Lectures'),
-        ('Marah', 'University', 'Pharmaceutics', 'Past Exams'),
-        ('Marah', 'Work', 'Reports', '2026'),
-        ('Marah', 'Shared', 'Family', 'Photos'),
+        -- Alice
+        ('Alice', 'University', 'Pharmaceutics', 'Lectures'),
+        ('Alice', 'University', 'Pharmaceutics', 'Past Exams'),
+        ('Alice', 'Work', 'Reports', '2026'),
+        ('Alice', 'Shared', 'Family', 'Photos'),
 
-        -- Ammar
-        ('Ammar', 'Games', 'Saves', 'RPG'),
-        ('Ammar', 'Games', 'Screenshots', '2026'),
-        ('Ammar', 'Work', 'Projects', 'Current'),
-        ('Ammar', 'Archive', 'Backups', '2025'),
-        ('Ammar', 'Personal', 'Downloads', 'Installers')
+        -- Bob
+        ('Bob', 'Games', 'Saves', 'RPG'),
+        ('Bob', 'Games', 'Screenshots', '2026'),
+        ('Bob', 'Work', 'Projects', 'Current'),
+        ('Bob', 'Archive', 'Backups', '2025'),
+        ('Bob', 'Personal', 'Downloads', 'Installers')
 ) AS v(username, root_name, parent_name, folder_name)
 JOIN public.users AS u
     ON u.username = v.username
@@ -311,96 +311,96 @@ BEGIN
                     'dev/mohannad/resume'
                 ),
 
-                -- MARAH: Root file
+                -- ALICE: Root file
                 (
-                    'Marah',
+                    'Alice',
                     NULL,
                     'todo.md',
                     900,
                     'text/markdown',
-                    'dev/marah/todo'
+                    'dev/alice/todo'
                 ),
 
-                -- MARAH: University
+                -- ALICE: University
                 (
-                    'Marah',
+                    'Alice',
                     'University/Pharmaceutics/Lectures',
                     'lecture-01.pdf',
                     1800000,
                     'application/pdf',
-                    'dev/marah/lecture01'
+                    'dev/alice/lecture01'
                 ),
                 (
-                    'Marah',
+                    'Alice',
                     'University/Pharmaceutics/Lectures',
                     'lecture-02.pdf',
                     2200000,
                     'application/pdf',
-                    'dev/marah/lecture02'
+                    'dev/alice/lecture02'
                 ),
                 (
-                    'Marah',
+                    'Alice',
                     'University/Pharmaceutics/Past Exams',
                     'midterm.pdf',
                     630000,
                     'application/pdf',
-                    'dev/marah/midterm'
+                    'dev/alice/midterm'
                 ),
 
-                -- MARAH: Work and Shared
+                -- ALICE: Work and Shared
                 (
-                    'Marah',
+                    'Alice',
                     'Work/Reports/2026',
                     'report.xlsx',
                     180000,
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                    'dev/marah/report'
+                    'dev/alice/report'
                 ),
                 (
-                    'Marah',
+                    'Alice',
                     'Shared/Family/Photos',
                     'family.png',
                     3800000,
                     'image/png',
-                    'dev/marah/family'
+                    'dev/alice/family'
                 ),
 
-                -- AMMAR: Root file
+                -- BOB: Root file
                 (
-                    'Ammar',
+                    'Bob',
                     NULL,
                     'readme.txt',
                     700,
                     'text/plain',
-                    'dev/ammar/readme'
+                    'dev/bob/readme'
                 ),
 
-                -- AMMAR: Games
+                -- BOB: Games
                 (
-                    'Ammar',
+                    'Bob',
                     'Games/Saves/RPG',
                     'save-01.dat',
                     12000000,
                     NULL,
-                    'dev/ammar/save01'
+                    'dev/bob/save01'
                 ),
                 (
-                    'Ammar',
+                    'Bob',
                     'Games/Screenshots/2026',
                     'victory.png',
                     2400000,
                     'image/png',
-                    'dev/ammar/victory'
+                    'dev/bob/victory'
                 ),
 
-                -- AMMAR: Archive
+                -- BOB: Archive
                 (
-                    'Ammar',
+                    'Bob',
                     'Archive/Backups/2025',
                     'backup.tar.gz',
                     45000000,
                     'application/gzip',
-                    'dev/ammar/backup'
+                    'dev/bob/backup'
                 )
 
         ) AS v(
