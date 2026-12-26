@@ -22,7 +22,7 @@ export const moveFile = async (folderId, fileId, userId) => {
 
   `;
 
-  const result = await getPool().quert(query, [folderId, fileId, userId]);
+  const result = await getPool().query(query, [folderId, fileId, userId]);
 
   return result.rows[0];
 };
