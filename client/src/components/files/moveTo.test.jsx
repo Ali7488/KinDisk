@@ -62,7 +62,7 @@ test("choosing a folder moves the file there", async () => {
   expect(server.changes).toEqual([["PATCH /files/x1/folder", { folder_id: "d2" }]]);
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.queryByText("notes.md")).not.toBeInTheDocument();
-  expect(document.getElementById("page-content")).toHaveFocus();
+  await waitFor(() => expect(document.getElementById("page-content")).toHaveFocus());
 });
 
 test("My Files sends null, and the current folder cannot be chosen", async () => {
@@ -96,7 +96,7 @@ test("Cancel sends nothing and returns to the row", async () => {
   fireEvent.click(folder("My Files / Work"));
   fireEvent.click(button("Cancel"));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(row("notes.md")).toHaveFocus();
+  await waitFor(() => expect(row("notes.md")).toHaveFocus());
   expect(server.changes).toEqual([]);
 });
 
