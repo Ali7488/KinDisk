@@ -1,0 +1,50 @@
+.body h2 {
+  font-size: 19px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.folders {
+  max-height: min(320px, 45vh);
+  margin: 18px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.folders label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  padding-left: calc(10px + min(var(--depth), 6) * 20px);
+  border-radius: var(--radius-sm);
+}
+.folders label:has(input:enabled) {
+  cursor: pointer;
+}
+.folders label:has(input:enabled):hover {
+  background: var(--color-surface-muted);
+}
+.folders label:has(input:checked) {
+  background: var(--color-primary-soft);
+}
+.folders label:has(input:disabled) {
+  color: var(--color-text-muted);
+}
+.folders input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.current {
+  margin-left: auto;
+  font-size: 12px;
+}
+.empty {
+  margin: 14px 0 0;
+}

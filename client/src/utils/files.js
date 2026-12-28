@@ -84,6 +84,14 @@ export function ancestorsOf(item, items) {
 export function itemPath(item, items, root = "My Files") {
   return [root, ...ancestorsOf(item, items).map((node) => node.name)].join(" / ");
 }
+// Every folder from the top down, each one followed by the folders inside it.
+export function folderTree(items, root, parent = null, depth = 1) {
+  const folders = items.filter((item) => item.kind === "Folder" && item.parent === parent);
+  return sortItems(folders, { key: "name", direction: "ascending" }).flatMap(({ id, name }) => {
+    const path = `${root} / ${name}`;
+    return [{ id, name, path, depth }, ...folderTree(items, path, id, depth + 1)];
+  });
+}
 export function findFile(items, id) {
   return items.find((item) => item.kind !== "Folder" && String(item.id) === id);
 }
@@ -122,7 +130,7 @@ export function validateName(value, kind) {
 }
 export function rowActions(
   item,
-  { openFolder, showLocation, rename, toggleSelection, moveToTrash, selected, searching },
+  { openFolder, showLocation, rename, moveTo, toggleSelection, moveToTrash, selected, searching },
 ) {
   return [
     ...(item.kind === "Folder"
@@ -132,6 +140,7 @@ export function rowActions(
       ? [{ id: "location", label: "Show location", run: () => showLocation(item.parent) }]
       : []),
     ...(rename ? [{ id: "rename", label: "Rename", run: () => rename(item) }] : []),
+    ...(moveTo ? [{ id: "move", label: "Move to…", run: () => moveTo(item) }] : []),
     { id: "select", label: selected ? "Deselect" : "Select", run: () => toggleSelection(item.id) },
     ...(moveToTrash
       ? [{ id: "trash", label: "Move to Trash", danger: true, run: () => moveToTrash([item.id]) }]

@@ -4,6 +4,7 @@ import CreateItemDialog from "./CreateItemDialog.jsx";
 import FileRow from "./FileRow.jsx";
 import FileTable from "./FileTable.jsx";
 import FileToolbar from "./FileToolbar.jsx";
+import MoveDialog from "./MoveDialog.jsx";
 import SelectionTray from "./SelectionTray.jsx";
 import UploadInputs from "./UploadInputs.jsx";
 import { useFileDrop } from "./useFileDrop.js";
@@ -51,6 +52,7 @@ export default function FileBrowser({
   const [creating, setCreating] = useState(null),
     [deleting, setDeleting] = useState(null),
     [renaming, setRenaming] = useState(null),
+    [moving, setMoving] = useState(null),
     [notice, setNotice] = useState(""),
     [sort, setSort] = useState(null);
   const area = useRef(null),
@@ -59,7 +61,7 @@ export default function FileBrowser({
     previousFolder = useRef(folderId);
   const { menu, open: openMenu, close: closeMenu, restoreFocus } = useContextMenu();
   const now = useNow(items.length > 0 && preferences.timestamps === "relative");
-  const selection = useSelection(Boolean(menu || creating || deleting));
+  const selection = useSelection(Boolean(menu || creating || deleting || moving));
   const { selected, selecting, toggle, clear } = selection;
   const folder = items.find((item) => item.id === folderId && item.kind === "Folder");
   const missingFolder = Boolean(folderId) && !folder;
@@ -141,19 +143,22 @@ export default function FileBrowser({
   }
   async function moveFile(file, folderId) {
     const destination = searchPool.find((item) => item.id === folderId)?.name ?? title;
+    await onMoveFile(file, folderId);
+    setNotice(`Moved ${file.name} to ${destination}.`);
+  }
+  async function dropFile(file, folderId) {
     try {
-      await onMoveFile(file, folderId);
-      setNotice(`Moved ${file.name} to ${destination}.`);
+      await moveFile(file, folderId);
     } catch (error) {
       setNotice(error.message);
     }
   }
-  const move = useFileMove(moveFile);
-  // The server can only move files, so folders are places to drop but cannot be dragged.
+  const move = useFileMove(dropFile);
+  // The server can only move files, so folders are places to move to but cannot be moved.
+  const canMove = (item) => Boolean(onMoveFile) && !isShared(item) && item.kind !== "Folder";
   function dragProps(item) {
-    if (!onMoveFile || isShared(item)) return undefined;
-    if (item.kind === "Folder") return move.target(item.id);
-    return renaming === item.id ? undefined : move.source(item);
+    if (canMove(item)) return renaming === item.id ? undefined : move.source(item);
+    return onMoveFile && !isShared(item) ? move.target(item.id) : undefined;
   }
   const startRename = (item) => setRenaming(item.id);
   const endRename = (item) => setRenaming((current) => (current === item.id ? null : current));
@@ -165,6 +170,7 @@ export default function FileBrowser({
       openFolder: go,
       showLocation: go,
       rename: canRename(item) ? startRename : undefined,
+      moveTo: canMove(item) ? setMoving : undefined,
       toggleSelection: toggle,
       moveToTrash: canTrash(item) ? setDeleting : undefined,
       selected: selected.has(item.id),
@@ -301,6 +307,15 @@ export default function FileBrowser({
           confirmLabel="Yes, move to Trash"
           onConfirm={() => moveToTrash(deleting)}
           onClose={() => setDeleting(null)}
+        />
+      )}
+      {moving && (
+        <MoveDialog
+          file={moving}
+          items={items}
+          title={title}
+          onMove={moveFile}
+          onClose={() => setMoving(null)}
         />
       )}
       {creating && <CreateItemDialog kind={creating} onCreate={create} onClose={closeDialog} />}
