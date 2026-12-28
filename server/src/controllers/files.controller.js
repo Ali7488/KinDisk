@@ -30,7 +30,7 @@ export const handleFileMove = async (req, res) => {
 export const handleFileTrash = async (req, res) => {
   const { fileId } = req.params;
 
-  const result = moveFileToTrash(fileId, req.user.user_id);
+  const result = await moveFileToTrash(fileId, req.user.user_id);
   if (!result) {
     throw new HttpError(404, "File not found");
   }
