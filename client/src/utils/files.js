@@ -97,6 +97,9 @@ export function searchItems(items, query) {
   const term = query.trim().toLocaleLowerCase();
   return term ? items.filter((item) => item.name.toLocaleLowerCase().includes(term)) : [];
 }
+export function describeItems(items) {
+  return items.length === 1 ? items[0].name : `${items.length} items`;
+}
 export function validateName(value, kind) {
   const name = value.trim();
   if (
