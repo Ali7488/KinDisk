@@ -1,4 +1,5 @@
 import { moveFile, renameFile } from "../model/files.model.js";
+import { moveFileToTrash } from "../model/trash.model.js";
 import { HttpError } from "../utils/httpError.js";
 
 export const handleFileRename = async (req, res) => {
@@ -19,6 +20,17 @@ export const handleFileMove = async (req, res) => {
 
   const result = await moveFile(folder_id, fileId, req.user.user_id);
 
+  if (!result) {
+    throw new HttpError(404, "File not found");
+  }
+
+  res.status(200).json(result);
+};
+
+export const handleFileTrash = async (req, res) => {
+  const { fileId } = req.body;
+
+  const result = moveFileToTrash(fileId, req.user.user_id);
   if (!result) {
     throw new HttpError(404, "File not found");
   }
