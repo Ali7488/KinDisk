@@ -100,6 +100,11 @@ export function searchItems(items, query) {
 export function describeItems(items) {
   return items.length === 1 ? items[0].name : `${items.length} items`;
 }
+// How much of a name comes before its extension.
+export function baseNameLength(item) {
+  const dot = item.kind === "Folder" ? -1 : item.name.lastIndexOf(".");
+  return dot > 0 ? dot : item.name.length;
+}
 export function validateName(value, kind) {
   const name = value.trim();
   if (
@@ -117,7 +122,7 @@ export function validateName(value, kind) {
 }
 export function rowActions(
   item,
-  { openFolder, showLocation, toggleSelection, moveToTrash, selected, searching },
+  { openFolder, showLocation, rename, toggleSelection, moveToTrash, selected, searching },
 ) {
   return [
     ...(item.kind === "Folder"
@@ -126,6 +131,7 @@ export function rowActions(
     ...(searching
       ? [{ id: "location", label: "Show location", run: () => showLocation(item.parent) }]
       : []),
+    ...(rename ? [{ id: "rename", label: "Rename", run: () => rename(item) }] : []),
     { id: "select", label: selected ? "Deselect" : "Select", run: () => toggleSelection(item.id) },
     ...(moveToTrash
       ? [{ id: "trash", label: "Move to Trash", danger: true, run: () => moveToTrash([item.id]) }]

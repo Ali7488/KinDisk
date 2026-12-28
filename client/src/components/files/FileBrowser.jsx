@@ -40,6 +40,7 @@ export default function FileBrowser({
   onOpenFile,
   onCreateFolder,
   onCreateFile,
+  onRename,
   onTrash,
   loading = false,
   unavailable = false,
@@ -47,6 +48,7 @@ export default function FileBrowser({
   const { preferences } = useUserPreferences();
   const [creating, setCreating] = useState(null),
     [deleting, setDeleting] = useState(null),
+    [renaming, setRenaming] = useState(null),
     [notice, setNotice] = useState(""),
     [sort, setSort] = useState(null);
   const area = useRef(null),
@@ -73,6 +75,7 @@ export default function FileBrowser({
   }, [folderId]);
   function go(folder) {
     setNotice("");
+    setRenaming(null);
     if (!selecting) selection.reset();
     onLocationChange?.({ folder, search: "" });
   }
@@ -121,6 +124,7 @@ export default function FileBrowser({
       run: () => setCreating("File"),
     },
   ];
+  const canRename = (item) => Boolean(onRename) && !isShared(item);
   const canTrash = (item) => Boolean(onTrash) && !isShared(item);
   const itemsWith = (ids) => searchPool.filter((item) => ids.includes(item.id));
   async function moveToTrash(ids) {
@@ -133,6 +137,8 @@ export default function FileBrowser({
       setNotice(error.message);
     }
   }
+  const startRename = (item) => setRenaming(item.id);
+  const endRename = (item) => setRenaming((current) => (current === item.id ? null : current));
   function openRowMenu(event, item, keyboard = false) {
     openMenu(event, actionsFor(item), `Actions for ${item.name}`, keyboard);
   }
@@ -140,6 +146,7 @@ export default function FileBrowser({
     return rowActions(item, {
       openFolder: go,
       showLocation: go,
+      rename: canRename(item) ? startRename : undefined,
       toggleSelection: toggle,
       moveToTrash: canTrash(item) ? setDeleting : undefined,
       selected: selected.has(item.id),
@@ -221,6 +228,13 @@ export default function FileBrowser({
                 selected={selected.has(item.id)}
                 path={search.trim() ? itemPath(item, searchPool, item.root ?? title) : null}
                 now={now}
+                renaming={renaming === item.id}
+                onRename={canRename(item) ? startRename : undefined}
+                onSaveName={onRename}
+                onRenameEnd={endRename}
+                onRenameLateError={(item, error) =>
+                  setNotice(`${item.name} was not renamed. ${error.message}`)
+                }
                 onPress={press}
                 onPressName={pressName}
                 onOpen={open}

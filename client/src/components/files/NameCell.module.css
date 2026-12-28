@@ -30,7 +30,7 @@ button:global(.file-name) {
   align-items: center;
   min-width: 0;
 }
-.cell input {
+.cell > input {
   flex-shrink: 0;
   width: 0;
   height: 18px;
@@ -44,7 +44,7 @@ button:global(.file-name) {
     opacity var(--duration) var(--ease),
     visibility var(--duration);
 }
-:global(.is-selecting) .cell input {
+:global(.is-selecting) .cell > input {
   width: 18px;
   margin-right: 14px;
   opacity: 1;
@@ -55,6 +55,9 @@ button:global(.file-name) {
 }
 .detail {
   min-width: 0;
+}
+.detail:has(input) {
+  flex: 1;
 }
 .path,
 .localNote {
