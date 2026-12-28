@@ -1,6 +1,9 @@
 import { Router } from "express";
-import { handleFileMove, handleFileRename } from "../controllers/files.controller.js";
-import { handleFileTrash } from "../model/trash.model.js";
+import {
+  handleFileMove,
+  handleFileRename,
+  handleFileTrash,
+} from "../controllers/files.controller.js";
 
 export const fileRouter = Router();
 fileRouter.patch("/:fileId", handleFileRename);
