@@ -1,4 +1,5 @@
 import { createFolder, renameFolder } from "../model/folders.model.js";
+import { moveFolderToTrash } from "../model/trash.model.js";
 import { HttpError } from "../utils/httpError.js";
 import { logger } from "../utils/logger.js";
 
@@ -25,4 +26,15 @@ export const handleFolderRename = async (req, res) => {
   }
 
   res.status(200).json(renamedFolder);
+};
+
+export const handleFolderTrash = async (req, res) => {
+  const { folderId } = req.body;
+
+  const result = moveFolderToTrash(folderId, req.user.user_id);
+  if (!result) {
+    throw new HttpError(404, "Folder not found");
+  }
+
+  res.status(200).json(result);
 };
