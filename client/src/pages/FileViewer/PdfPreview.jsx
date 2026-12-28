@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
 import Spinner from "../../components/feedback/Spinner.jsx";
 import { useFetched } from "./useFetched.js";
+import { readPdf } from "./utils.js";
 import styles from "./FileViewer.module.css";
-
-async function readPdf(response) {
-  const bytes = await response.arrayBuffer();
-  if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Error("Not a PDF");
-  return new Blob([bytes], { type: "application/pdf" });
-}
 
 function Frame({ blob, name }) {
   const [source, setSource] = useState(null);

@@ -1,9 +1,9 @@
-import fox from "../assets/avatars/fox.svg";
-import owl from "../assets/avatars/owl.svg";
-import cat from "../assets/avatars/cat.svg";
-import frog from "../assets/avatars/frog.svg";
-import mountain from "../assets/avatars/mountain.svg";
-import planet from "../assets/avatars/planet.svg";
+import fox from "../../assets/avatars/fox.svg";
+import owl from "../../assets/avatars/owl.svg";
+import cat from "../../assets/avatars/cat.svg";
+import frog from "../../assets/avatars/frog.svg";
+import mountain from "../../assets/avatars/mountain.svg";
+import planet from "../../assets/avatars/planet.svg";
 
 export const AVATARS = [
   { name: "Fox", src: fox },
