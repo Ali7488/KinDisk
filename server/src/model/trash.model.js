@@ -25,3 +25,25 @@ export const moveFolderToTrash = async (folderId, userId) => {
 
   return result.rows[0];
 };
+
+export const getTrashedContent = async (userId) => {
+  const fileQuery = `
+    SELECT *
+    FROM Files
+    WHERE owner_id = $1 AND trashed_at IS NOT NULL;
+  `;
+
+  const folderQuery = `
+    SELECT *
+    FROM Files
+    WHERE owner_id = $1 AND trashed_at IS NOT NULL;
+  `;
+
+  const pool = getPool();
+  const [folders, files] = await Promise.all([
+    pool.query(folderQuery, [userId]),
+    pool.query(fileQuery, [userId]),
+  ]);
+
+  return { folders: folders.rows, files: files.rows };
+};
