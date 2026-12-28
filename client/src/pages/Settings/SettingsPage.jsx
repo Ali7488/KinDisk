@@ -1,17 +1,29 @@
+import { useEffect } from "react";
 import AccountPanel from "./AccountPanel.jsx";
 import AvatarPicker from "./AvatarPicker.jsx";
 import Setting from "./Setting.jsx";
+import { useUserData } from "../../context/UserDataContext.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
 import styles from "./SettingsPage.module.css";
 
-export default function SettingsPage(account) {
+export default function SettingsPage({ account, onSwitchAccount, onSignOut }) {
   const { preferences, update } = useUserPreferences();
+  const { contents, storage, loadContents } = useUserData();
+  useEffect(() => {
+    void loadContents();
+  }, [loadContents]);
   return (
     <>
       <h1 className="page-heading">Account Settings</h1>
       <div className={styles.layout}>
-        <AccountPanel {...account} />
-        <AvatarPicker account={account.account} />
+        <AccountPanel
+          account={account}
+          contents={contents}
+          storage={storage}
+          onSwitchAccount={onSwitchAccount}
+          onSignOut={onSignOut}
+        />
+        <AvatarPicker account={account} />
         <div className={styles.list}>
           <Setting
             title="Appearance"

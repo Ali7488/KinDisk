@@ -32,7 +32,7 @@ export function useFileDrop(enabled, onFiles) {
       event.preventDefault();
       depth.current = 0;
       setDragging(false);
-      if (enabled) onFiles(event.dataTransfer.files);
+      if (enabled && isFileDrag(event)) onFiles(event.dataTransfer.files);
     },
   };
   return { dragging, handlers };

@@ -1,0 +1,120 @@
+import { StrictMode } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import App from "./App.jsx";
+import { fakeServer } from "../test/fakeServer.js";
+
+const open = (path = "/") => {
+  window.history.replaceState(null, "", path);
+  return render(<App authState="signed-in" />, { wrapper: StrictMode });
+};
+const click = (name, role = "button") => fireEvent.click(screen.getByRole(role, { name }));
+
+beforeEach(() => {
+  window.scrollTo = vi.fn();
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+test.each([
+  ["/", ["GET /contents"]],
+  ["/home", ["GET /contents"]],
+  ["/shared", ["GET /contents"]],
+  ["/settings", ["GET /contents"]],
+  ["/file/x1", ["GET /contents"]],
+  ["/trash", ["GET /contents", "GET /trash"]],
+  ["/group-settings", []],
+])("%s asks for its own data once", async (path, expected) => {
+  const server = fakeServer({ files: [["x1", "a.md"]] });
+  open(path);
+  await waitFor(() => expect(screen.queryByText(/^Loading/)).not.toBeInTheDocument());
+  expect(server.requests).toEqual(expected);
+});
+
+test("no files are requested before the user is signed in", () => {
+  const server = fakeServer();
+  render(<App />);
+  expect(server.requests).toEqual([]);
+});
+
+test("creating a folder saves it and shows the server's list", async () => {
+  const server = fakeServer({ folders: [["d1", "Projects"]] });
+  open("/?folder=d1");
+  await screen.findByRole("heading", { name: "Projects" });
+  click("Add");
+  expect(screen.getByRole("menuitem", { name: "Create file" })).toBeDisabled();
+  click("Create folder", "menuitem");
+  fireEvent.change(screen.getByLabelText("Folder name"), { target: { value: "2026" } });
+  server.reject["POST /folders"] = "violates check constraint";
+  click("Create folder");
+  expect(await screen.findByRole("alert")).toHaveTextContent("violates check constraint");
+  server.reject = {};
+  click("Create folder");
+  expect(await screen.findByRole("button", { name: "2026" })).toBeInTheDocument();
+  expect(server.changes.at(-1)).toEqual([
+    "POST /folders",
+    { folder_name: "2026", parent_folder_id: "d1" },
+  ]);
+  expect(screen.queryByText("Not saved")).not.toBeInTheDocument();
+});
+
+test("a refused move to Trash keeps the row and says why", async () => {
+  fakeServer({ files: [["x1", "a.md"]], reject: { "POST /files/x1/trash": "File not found" } });
+  open();
+  fireEvent.keyDown((await screen.findByText("a.md")).closest("tr"), { key: "Delete" });
+  click("Yes, move to Trash");
+  expect(await screen.findByText("File not found")).toBeInTheDocument();
+  expect(screen.getByText("a.md")).toBeInTheDocument();
+});
+
+test("Trash lists what the server has, without sizes, and only offers Restore", async () => {
+  const days = (count) => new Date(Date.now() - count * 86400000).toISOString();
+  const server = fakeServer({
+    folders: [
+      ["d1", "Projects"],
+      ["d2", "Taxes", null, days(40)],
+    ],
+    files: [
+      ["x1", "plan.pdf", "d1", days(2)],
+      ["x2", "lost.pdf", "d9", days(3)],
+    ],
+  });
+  open("/trash");
+  const row = await screen.findByRole("row", { name: /plan.pdf/ });
+  expect(row).toHaveTextContent("My Files / Projects");
+  expect(row).toHaveTextContent("2 days ago");
+  expect(row.querySelector(".size-column")).toHaveTextContent("—");
+  expect(screen.getByRole("row", { name: /lost.pdf/ })).not.toHaveTextContent("My Files");
+  expect(screen.getByRole("row", { name: /Taxes/ })).toBeInTheDocument();
+  expect(screen.queryByText(/deleted forever after/)).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Empty Trash" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Delete plan.pdf forever" })).toBeDisabled();
+  const meter = screen.getByRole("region", { name: "Storage" });
+  expect(meter).toHaveTextContent("Storage unavailable");
+  expect(meter).not.toHaveTextContent("0 B");
+
+  click("Restore plan.pdf");
+  await waitFor(() => expect(screen.queryByText("plan.pdf")).not.toBeInTheDocument());
+  expect(server.changes).toEqual([["POST /files/x1/restore", undefined]]);
+  server.reject["POST /folders/d2/restore"] = "Folder not found";
+  click("Restore Taxes");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Folder not found");
+  await waitFor(() => expect(screen.getByRole("button", { name: "Restore Taxes" })).toBeEnabled());
+});
+
+test("a Trash that will not load does not claim to be empty", async () => {
+  fakeServer({ reject: { "GET /trash": "Database offline" } });
+  open("/trash");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Database offline");
+  expect(screen.queryByText("Trash is empty")).not.toBeInTheDocument();
+});
+
+test("counts stay blank when the files could not be loaded", async () => {
+  fakeServer({ reject: { "GET /contents": "Database offline" } });
+  open("/settings");
+  const account = await screen.findByRole("region", { name: "Account" });
+  await waitFor(() => expect(fetch).toHaveBeenCalled());
+  expect(within(account).getByText("Files").parentElement).toHaveTextContent("Files—");
+});

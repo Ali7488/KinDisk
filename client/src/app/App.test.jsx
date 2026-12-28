@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import App from "./App.jsx";
+import App from "../demo/InMemoryApp.jsx";
 import StorageMeter from "../components/storage/StorageMeter.jsx";
 import TransferPanel from "../components/transfers/TransferPanel.jsx";
 import Spinner from "../components/feedback/Spinner.jsx";

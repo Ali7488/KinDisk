@@ -3,11 +3,13 @@ import { formatBytes } from "../../utils/format.js";
 import Avatar from "../../components/avatar/Avatar.jsx";
 import styles from "./AccountPanel.module.css";
 
-export default function AccountPanel({ account, items, storage, onSwitchAccount, onSignOut }) {
+export default function AccountPanel({ account, contents, storage, onSwitchAccount, onSignOut }) {
+  const { items, loading, error } = contents;
   const files = items.filter((item) => item.kind !== "Folder").length;
+  const known = !loading && !error;
   const stats = [
-    ["Files", files],
-    ["Folders", items.length - files],
+    ["Files", known ? files : "—"],
+    ["Folders", known ? items.length - files : "—"],
     ["Storage", storage ? `${formatBytes(storage.used)} of ${formatBytes(storage.total)}` : "—"],
   ];
   return (

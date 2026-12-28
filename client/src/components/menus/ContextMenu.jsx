@@ -10,7 +10,7 @@ export default function ContextMenu({ position, actions, onClose, label }) {
     const top = Math.min(position.y, innerHeight - rect.height - 8);
     el.style.top = `${Math.max(8, top)}px`;
     if (position.pointer) el.focus();
-    else el.querySelector("button")?.focus();
+    else el.querySelector("button:not(:disabled)")?.focus();
   }, [position]);
   useEffect(() => {
     function outside(event) {
@@ -20,7 +20,7 @@ export default function ContextMenu({ position, actions, onClose, label }) {
     return () => window.removeEventListener("pointerdown", outside);
   }, [onClose]);
   function keys(event) {
-    const buttons = [...menu.current.querySelectorAll("button")],
+    const buttons = [...menu.current.querySelectorAll("button:not(:disabled)")],
       index = buttons.indexOf(document.activeElement);
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
@@ -53,6 +53,7 @@ export default function ContextMenu({ position, actions, onClose, label }) {
           role="menuitem"
           key={action.id}
           className={action.danger ? "is-danger" : undefined}
+          disabled={action.disabled}
           onClick={() => {
             onClose(true);
             action.run();

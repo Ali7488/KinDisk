@@ -1,12 +1,20 @@
+import { useEffect } from "react";
 import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import Spinner from "../../components/feedback/Spinner.jsx";
+import { useUserData } from "../../context/UserDataContext.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
-import { fileType, filledFolders, itemPath, recentItems } from "../../utils/files.js";
+import { fileType, filledFolders, itemPath } from "../../utils/files.js";
 import { formatTimestamp } from "../../utils/format.js";
+import { recentItems } from "./utils.js";
 import styles from "./HomePage.module.css";
 
-export default function HomePage({ items, loading, error, onOpenFile, onOpenFolder, onAddFiles }) {
+export default function HomePage({ onOpenFile, onOpenFolder, onAddFiles }) {
   const { preferences } = useUserPreferences();
+  const { contents, loadContents } = useUserData();
+  const { items, loading, error } = contents;
+  useEffect(() => {
+    void loadContents();
+  }, [loadContents]);
   const recent = recentItems(items);
   const filled = filledFolders(items);
   const order = recent.filter((item) => item.kind !== "Folder").map((item) => item.id);

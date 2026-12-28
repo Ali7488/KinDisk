@@ -1,19 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Breadcrumbs from "./Breadcrumbs.jsx";
 import CreateItemDialog from "./CreateItemDialog.jsx";
 import FileRow from "./FileRow.jsx";
 import FileTable from "./FileTable.jsx";
 import FileToolbar from "./FileToolbar.jsx";
+import MoveDialog from "./MoveDialog.jsx";
 import SelectionTray from "./SelectionTray.jsx";
 import UploadInputs from "./UploadInputs.jsx";
 import { useFileDrop } from "./useFileDrop.js";
+import { useFileMove } from "./useFileMove.js";
+import { useNow } from "./useNow.js";
 import { useSelection } from "./useSelection.js";
 import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
 import Spinner from "../feedback/Spinner.jsx";
 import ContextMenu from "../menus/ContextMenu.jsx";
+import { useContextMenu } from "../menus/useContextMenu.js";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
 import {
   ancestorsOf,
+  describeItems,
   itemPath,
   rowActions,
   searchItems,
@@ -23,6 +28,10 @@ import {
 import styles from "./FileBrowser.module.css";
 
 const EMPTY = [];
+const isTouch = () => window.matchMedia?.("(hover: none)").matches;
+const canPickFolders = () => "webkitdirectory" in document.createElement("input");
+const isShared = (item) => item.root === "Shared";
+
 export default function FileBrowser({
   items = EMPTY,
   title = "My Files",
@@ -31,68 +40,49 @@ export default function FileBrowser({
   searchPool = items,
   onLocationChange,
   onOpenFile,
-  onCreateItem,
+  onCreateFolder,
+  onCreateFile,
+  onRename,
+  onMoveFile,
   onTrash,
   loading = false,
   unavailable = false,
 }) {
   const { preferences } = useUserPreferences();
-  const [menu, setMenu] = useState(null),
-    [creating, setCreating] = useState(null),
+  const [creating, setCreating] = useState(null),
     [deleting, setDeleting] = useState(null),
+    [renaming, setRenaming] = useState(null),
+    [moving, setMoving] = useState(null),
     [notice, setNotice] = useState(""),
-    [sort, setSort] = useState(null),
-    [now, setNow] = useState(Date.now);
+    [sort, setSort] = useState(null);
   const area = useRef(null),
     fileInput = useRef(null),
     folderInput = useRef(null),
-    returnFocus = useRef(null),
     previousFolder = useRef(folderId);
-  const selection = useSelection(Boolean(menu || creating || deleting));
+  const { menu, open: openMenu, close: closeMenu, restoreFocus } = useContextMenu();
+  const now = useNow(items.length > 0 && preferences.timestamps === "relative");
+  const selection = useSelection(Boolean(menu || creating || deleting || moving));
   const { selected, selecting, toggle, clear } = selection;
   const folder = items.find((item) => item.id === folderId && item.kind === "Folder");
   const missingFolder = Boolean(folderId) && !folder;
-  const canCreate = Boolean(onCreateItem) && !missingFolder;
+  const canCreate = Boolean(onCreateFolder) && !missingFolder;
   const children = items.filter((item) => item.parent === (folderId ?? null));
   const visible = sortItems(search.trim() ? searchItems(searchPool, search) : children, sort);
   const pickable = searchPool.filter((item) => selected.has(item.id));
   const filled = filledFolders(searchPool);
   const ancestors = folder ? [...ancestorsOf(folder, items), folder] : [];
   useEffect(() => {
-    if (items.length && preferences.timestamps === "relative") {
-      const timer = setInterval(() => setNow(Date.now()), 60000);
-      return () => clearInterval(timer);
-    }
-  }, [items.length, preferences.timestamps]);
-  useEffect(() => {
     if (previousFolder.current !== folderId) {
       area.current?.querySelector("h1")?.focus();
       previousFolder.current = folderId;
     }
   }, [folderId]);
-  const closeMenu = useCallback((restore = true) => {
-    setMenu(null);
-    if (restore) returnFocus.current?.focus();
-  }, []);
-  function openMenu(event, actions, label, keyboard = false) {
-    event.preventDefault();
-    event.stopPropagation();
-    returnFocus.current = event.currentTarget;
-    const rect = event.currentTarget.getBoundingClientRect();
-    setMenu({
-      x: keyboard ? rect.left + 12 : event.clientX,
-      y: keyboard ? rect.top + 24 : event.clientY,
-      actions,
-      label,
-      pointer: event.detail > 0 || event.button === 2,
-    });
-  }
   function go(folder) {
     setNotice("");
+    setRenaming(null);
     if (!selecting) selection.reset();
     onLocationChange?.({ folder, search: "" });
   }
-  const isTouch = () => window.matchMedia?.("(hover: none)").matches;
   function open(item) {
     if (item.kind === "Folder") go(item.id);
     else
@@ -124,26 +114,54 @@ export default function FileBrowser({
       );
   }
   function chooseFolder() {
-    if ("webkitdirectory" in document.createElement("input")) folderInput.current.click();
+    if (canPickFolders()) folderInput.current.click();
     else setNotice("Folder selection is unavailable in this browser.");
   }
   const backgroundActions = [
     { id: "upload-file", label: "Upload file", run: () => fileInput.current.click() },
     { id: "upload-folder", label: "Upload folder", run: chooseFolder },
     { id: "create-folder", label: "Create folder", run: () => setCreating("Folder") },
-    { id: "create-file", label: "Create file", run: () => setCreating("File") },
+    {
+      id: "create-file",
+      label: "Create file",
+      disabled: !onCreateFile,
+      run: () => setCreating("File"),
+    },
   ];
-  const canTrash = (item) => Boolean(onTrash) && item.root !== "Shared";
-  const describe = (ids) =>
-    ids.length === 1
-      ? (searchPool.find((item) => item.id === ids[0])?.name ?? "this item")
-      : `${ids.length} items`;
-  function moveToTrash(ids) {
-    const what = describe(ids);
-    onTrash(ids);
+  const canRename = (item) => Boolean(onRename) && !isShared(item);
+  const canTrash = (item) => Boolean(onTrash) && !isShared(item);
+  const itemsWith = (ids) => searchPool.filter((item) => ids.includes(item.id));
+  async function moveToTrash(ids) {
+    const trashed = itemsWith(ids);
     clear();
-    setNotice(`Moved ${what} to Trash. Not saved.`);
+    try {
+      await onTrash(trashed);
+      setNotice(`Moved ${describeItems(trashed)} to Trash.`);
+    } catch (error) {
+      setNotice(error.message);
+    }
   }
+  async function moveFile(file, folderId) {
+    const destination = searchPool.find((item) => item.id === folderId)?.name ?? title;
+    await onMoveFile(file, folderId);
+    setNotice(`Moved ${file.name} to ${destination}.`);
+  }
+  async function dropFile(file, folderId) {
+    try {
+      await moveFile(file, folderId);
+    } catch (error) {
+      setNotice(error.message);
+    }
+  }
+  const move = useFileMove(dropFile);
+  // The server can only move files, so folders are places to move to but cannot be moved.
+  const canMove = (item) => Boolean(onMoveFile) && !isShared(item) && item.kind !== "Folder";
+  function dragProps(item) {
+    if (canMove(item)) return renaming === item.id ? undefined : move.source(item);
+    return onMoveFile && !isShared(item) ? move.target(item.id) : undefined;
+  }
+  const startRename = (item) => setRenaming(item.id);
+  const endRename = (item) => setRenaming((current) => (current === item.id ? null : current));
   function openRowMenu(event, item, keyboard = false) {
     openMenu(event, actionsFor(item), `Actions for ${item.name}`, keyboard);
   }
@@ -151,6 +169,8 @@ export default function FileBrowser({
     return rowActions(item, {
       openFolder: go,
       showLocation: go,
+      rename: canRename(item) ? startRename : undefined,
+      moveTo: canMove(item) ? setMoving : undefined,
       toggleSelection: toggle,
       moveToTrash: canTrash(item) ? setDeleting : undefined,
       selected: selected.has(item.id),
@@ -162,13 +182,13 @@ export default function FileBrowser({
     openMenu(event, backgroundActions, "File actions", keyboard);
   }
   async function create(name) {
-    if (!onCreateItem) throw new Error("Creation unavailable");
-    await onCreateItem({ name, parentId: folderId, kind: creating });
-    setNotice(`Added ${name} locally. Not saved.`);
+    const add = creating === "File" ? onCreateFile : onCreateFolder;
+    await add({ name, parentId: folderId });
+    setNotice(`Added ${name}.`);
   }
   function closeDialog() {
     setCreating(null);
-    returnFocus.current?.focus();
+    restoreFocus();
   }
   const drop = useFileDrop(canCreate, acknowledge);
   const emptyMessage = unavailable
@@ -191,7 +211,9 @@ export default function FileBrowser({
       }}
       {...drop.handlers}
     >
-      {folderId && <Breadcrumbs title={title} ancestors={ancestors} onOpen={go} />}
+      {folderId && (
+        <Breadcrumbs title={title} ancestors={ancestors} onOpen={go} dropTarget={move.target} />
+      )}
       <div className={styles.heading}>
         <div className={styles.title}>
           <h1 tabIndex={-1}>
@@ -232,6 +254,14 @@ export default function FileBrowser({
                 selected={selected.has(item.id)}
                 path={search.trim() ? itemPath(item, searchPool, item.root ?? title) : null}
                 now={now}
+                drag={dragProps(item)}
+                renaming={renaming === item.id}
+                onRename={canRename(item) ? startRename : undefined}
+                onSaveName={onRename}
+                onRenameEnd={endRename}
+                onRenameLateError={(item, error) =>
+                  setNotice(`${item.name} was not renamed. ${error.message}`)
+                }
                 onPress={press}
                 onPressName={pressName}
                 onOpen={open}
@@ -273,10 +303,19 @@ export default function FileBrowser({
       {deleting && (
         <ConfirmDialog
           title="Are you sure?"
-          message={`Move ${describe(deleting)} to Trash?`}
+          message={`Move ${describeItems(itemsWith(deleting))} to Trash?`}
           confirmLabel="Yes, move to Trash"
           onConfirm={() => moveToTrash(deleting)}
           onClose={() => setDeleting(null)}
+        />
+      )}
+      {moving && (
+        <MoveDialog
+          file={moving}
+          items={items}
+          title={title}
+          onMove={moveFile}
+          onClose={() => setMoving(null)}
         />
       )}
       {creating && <CreateItemDialog kind={creating} onCreate={create} onClose={closeDialog} />}

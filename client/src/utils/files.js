@@ -52,11 +52,6 @@ const compareText = new Intl.Collator(undefined, { numeric: true, sensitivity: "
 export function filledFolders(items) {
   return new Set(items.map((item) => item.parent));
 }
-export function recentItems(items, count = 10) {
-  const time = (item) => new Date(item.createdAt ?? 0).getTime() || 0;
-  const files = items.filter((item) => item.kind !== "Folder");
-  return [...(files.length ? files : items)].sort((a, b) => time(b) - time(a)).slice(0, count);
-}
 export function sortItems(items, sort) {
   if (!sort) return items;
   const value = sortValues[sort.key];
@@ -74,19 +69,6 @@ export function sortItems(items, sort) {
     );
   });
 }
-const categories = {
-  Video: "Videos",
-  Image: "Photos",
-  Archive: "Archives",
-  PDF: "Documents",
-  Document: "Documents",
-  Text: "Documents",
-  Spreadsheet: "Documents",
-  Audio: "Audio",
-};
-export function storageCategory(item) {
-  return categories[fileType(item)] ?? "Other";
-}
 export function ancestorsOf(item, items) {
   const byId = new Map(items.map((node) => [node.id, node]));
   const ancestors = [],
@@ -102,9 +84,34 @@ export function ancestorsOf(item, items) {
 export function itemPath(item, items, root = "My Files") {
   return [root, ...ancestorsOf(item, items).map((node) => node.name)].join(" / ");
 }
+// Every folder from the top down, each one followed by the folders inside it.
+export function folderTree(items, root, parent = null, depth = 1) {
+  const folders = items.filter((item) => item.kind === "Folder" && item.parent === parent);
+  return sortItems(folders, { key: "name", direction: "ascending" }).flatMap(({ id, name }) => {
+    const path = `${root} / ${name}`;
+    return [{ id, name, path, depth }, ...folderTree(items, path, id, depth + 1)];
+  });
+}
+export function findFile(items, id) {
+  return items.find((item) => item.kind !== "Folder" && String(item.id) === id);
+}
+export function searchableItems(items, sharedItems) {
+  return [
+    ...items.map((item) => ({ ...item, root: "My Files" })),
+    ...sharedItems.map((item) => ({ ...item, root: "Shared" })),
+  ];
+}
 export function searchItems(items, query) {
   const term = query.trim().toLocaleLowerCase();
   return term ? items.filter((item) => item.name.toLocaleLowerCase().includes(term)) : [];
+}
+export function describeItems(items) {
+  return items.length === 1 ? items[0].name : `${items.length} items`;
+}
+// How much of a name comes before its extension.
+export function baseNameLength(item) {
+  const dot = item.kind === "Folder" ? -1 : item.name.lastIndexOf(".");
+  return dot > 0 ? dot : item.name.length;
 }
 export function validateName(value, kind) {
   const name = value.trim();
@@ -123,7 +130,7 @@ export function validateName(value, kind) {
 }
 export function rowActions(
   item,
-  { openFolder, showLocation, toggleSelection, moveToTrash, selected, searching },
+  { openFolder, showLocation, rename, moveTo, toggleSelection, moveToTrash, selected, searching },
 ) {
   return [
     ...(item.kind === "Folder"
@@ -132,6 +139,8 @@ export function rowActions(
     ...(searching
       ? [{ id: "location", label: "Show location", run: () => showLocation(item.parent) }]
       : []),
+    ...(rename ? [{ id: "rename", label: "Rename", run: () => rename(item) }] : []),
+    ...(moveTo ? [{ id: "move", label: "Move to…", run: () => moveTo(item) }] : []),
     { id: "select", label: selected ? "Deselect" : "Select", run: () => toggleSelection(item.id) },
     ...(moveToTrash
       ? [{ id: "trash", label: "Move to Trash", danger: true, run: () => moveToTrash([item.id]) }]

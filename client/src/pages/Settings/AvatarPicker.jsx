@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import Help from "../../components/feedback/Help.jsx";
 import { usePicture } from "../../context/UserContext.jsx";
-import { AVATARS, UPLOAD_TYPES, uploadError } from "../../utils/avatars.js";
 import { initials } from "../../utils/account.js";
+import { AVATARS, UPLOAD_TYPES, uploadError } from "./utils.js";
 import styles from "./AvatarPicker.module.css";
 
 export default function AvatarPicker({ account }) {

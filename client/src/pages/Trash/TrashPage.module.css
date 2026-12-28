@@ -21,6 +21,9 @@
   gap: 12px;
   margin-bottom: 20px;
 }
+.bar .empty {
+  margin-left: auto;
+}
 .bar .note {
   margin: 0;
 }

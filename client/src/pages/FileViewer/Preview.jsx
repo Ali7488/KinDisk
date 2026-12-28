@@ -2,8 +2,8 @@ import { useState } from "react";
 import PdfPreview from "./PdfPreview.jsx";
 import TextPreview from "./TextPreview.jsx";
 import Unsupported from "./Unsupported.jsx";
-import { fileUrl } from "../../utils/fileUrl.js";
 import { previewKind } from "../../utils/preview.js";
+import { fileUrl } from "./utils.js";
 import styles from "./FileViewer.module.css";
 
 export default function Preview({ item, onBack }) {

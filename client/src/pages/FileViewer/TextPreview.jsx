@@ -1,9 +1,9 @@
 import Spinner from "../../components/feedback/Spinner.jsx";
 import { useFetched } from "./useFetched.js";
+import { readText } from "./utils.js";
 import styles from "./FileViewer.module.css";
 
 const LIMIT = 500_000;
-const readText = (response) => response.text();
 
 export default function TextPreview({ url, name, fallback }) {
   const { data, failed } = useFetched(url, readText);
