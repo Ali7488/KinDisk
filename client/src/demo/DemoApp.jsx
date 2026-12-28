@@ -1,5 +1,5 @@
 import { useState } from "react";
-import App from "../app/App.jsx";
+import InMemoryApp from "./InMemoryApp.jsx";
 import { createDemoData } from "./data.js";
 import "./demo.css";
 
@@ -11,7 +11,7 @@ export default function DemoApp() {
         <strong>Demo data.</strong> Every file, size and transfer here is invented. Nothing is
         saved.
       </p>
-      <App {...data} authState="signed-in" />
+      <InMemoryApp {...data} authState="signed-in" />
     </>
   );
 }

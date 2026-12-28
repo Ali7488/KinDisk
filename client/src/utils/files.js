@@ -52,11 +52,6 @@ const compareText = new Intl.Collator(undefined, { numeric: true, sensitivity: "
 export function filledFolders(items) {
   return new Set(items.map((item) => item.parent));
 }
-export function recentItems(items, count = 10) {
-  const time = (item) => new Date(item.createdAt ?? 0).getTime() || 0;
-  const files = items.filter((item) => item.kind !== "Folder");
-  return [...(files.length ? files : items)].sort((a, b) => time(b) - time(a)).slice(0, count);
-}
 export function sortItems(items, sort) {
   if (!sort) return items;
   const value = sortValues[sort.key];
@@ -74,19 +69,6 @@ export function sortItems(items, sort) {
     );
   });
 }
-const categories = {
-  Video: "Videos",
-  Image: "Photos",
-  Archive: "Archives",
-  PDF: "Documents",
-  Document: "Documents",
-  Text: "Documents",
-  Spreadsheet: "Documents",
-  Audio: "Audio",
-};
-export function storageCategory(item) {
-  return categories[fileType(item)] ?? "Other";
-}
 export function ancestorsOf(item, items) {
   const byId = new Map(items.map((node) => [node.id, node]));
   const ancestors = [],
@@ -101,6 +83,15 @@ export function ancestorsOf(item, items) {
 }
 export function itemPath(item, items, root = "My Files") {
   return [root, ...ancestorsOf(item, items).map((node) => node.name)].join(" / ");
+}
+export function findFile(items, id) {
+  return items.find((item) => item.kind !== "Folder" && String(item.id) === id);
+}
+export function searchableItems(items, sharedItems) {
+  return [
+    ...items.map((item) => ({ ...item, root: "My Files" })),
+    ...sharedItems.map((item) => ({ ...item, root: "Shared" })),
+  ];
 }
 export function searchItems(items, query) {
   const term = query.trim().toLocaleLowerCase();

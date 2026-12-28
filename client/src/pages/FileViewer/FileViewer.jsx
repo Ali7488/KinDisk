@@ -3,11 +3,20 @@ import Icon from "../../components/icons/Icon.jsx";
 import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import Spinner from "../../components/feedback/Spinner.jsx";
 import Preview from "./Preview.jsx";
-import { fileType } from "../../utils/files.js";
+import { useUserData } from "../../context/UserDataContext.jsx";
+import { fileType, findFile } from "../../utils/files.js";
+import { neighbours } from "./utils.js";
 import styles from "./FileViewer.module.css";
 
-export default function FileViewer({ item, loading, previous, next, onShow, onClose }) {
+export default function FileViewer({ fileId, onShow, onClose }) {
+  const { contents, sharedItems, loadContents } = useUserData();
+  const items = [...contents.items, ...sharedItems];
+  const item = findFile(items, fileId);
+  const { previous, next } = neighbours(item, items, window.history.state?.order);
   const dialog = useRef(null);
+  useEffect(() => {
+    void loadContents();
+  }, [loadContents]);
   useEffect(() => {
     const node = dialog.current;
     const opener = document.activeElement;
@@ -54,7 +63,7 @@ export default function FileViewer({ item, loading, previous, next, onShow, onCl
       <div className={styles.stage}>
         {item ? (
           <Preview key={item.id} item={item} onBack={onClose} />
-        ) : loading ? (
+        ) : contents.loading ? (
           <Spinner loading />
         ) : (
           <p className={styles.message}>This file is not available</p>

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AuthProvider, useAuth } from "../context/AuthContext.jsx";
+import { UserDataProvider, useUserData } from "../context/UserDataContext.jsx";
 import { UserProvider, useUser } from "../context/UserContext.jsx";
 import { UserPreferencesProvider } from "../context/UserPreferences.jsx";
 import Sidebar from "../components/layout/Sidebar.jsx";
@@ -17,103 +18,25 @@ import SharedPage from "../pages/Shared/SharedPage.jsx";
 import TrashPage from "../pages/Trash/TrashPage.jsx";
 import { allPages } from "./pages.js";
 import { useBrowserLocation } from "./useBrowserLocation.js";
-import { useLocalItems } from "./useLocalItems.js";
-import { useTrash } from "./useTrash.js";
-import { filePath, viewedFileId } from "../utils/route.js";
+import { useFileNavigation } from "./useFileNavigation.js";
 import styles from "./App.module.css";
-
-const EMPTY = [];
 
 function RedirectToLogin({ navigate }) {
   useEffect(() => navigate("/login", { replace: true }), [navigate]);
   return null;
 }
 
-function Application({
-  items: suppliedItems = EMPTY,
-  trash: suppliedTrash = EMPTY,
-  sharedItems = EMPTY,
-  storage: suppliedStorage,
-  transfers = EMPTY,
-  loading = false,
-  error = "",
-}) {
+function Application() {
   const auth = useAuth();
-  const authState = auth.status;
   const account = useUser();
+  const { contents, sharedItems, storage, trash, transfers } = useUserData();
   const [collapsed, setCollapsed] = useState(false);
   const searchInput = useRef(null);
   const { location, navigate, link } = useBrowserLocation(searchInput);
-  const [localItems, createItem] = useLocalItems();
-  const trash = useTrash({
-    supplied: suppliedItems,
-    local: localItems,
-    suppliedTrash,
-    storage: suppliedStorage,
-  });
-  const { items, storage } = trash;
-
-  const viewing = viewedFileId(location.split("?")[0]);
-  const pool = [...items, ...sharedItems];
-  const viewed =
-    viewing === null
-      ? undefined
-      : pool.find((item) => item.kind !== "Folder" && String(item.id) === viewing);
-  const from = viewing === null ? null : window.history.state?.from;
-  const home = () => {
-    const root = viewed && sharedItems.includes(viewed) ? "/shared" : "/";
-    return viewed?.parent ? `${root}?folder=${encodeURIComponent(viewed.parent)}` : root;
-  };
-  const shown = viewing === null ? location : (from ?? home());
-  const [path, queryText] = shown.split("?");
-  const query = new URLSearchParams(queryText);
-
-  const filesPage = path === "/" || path === "/shared";
-  const search = filesPage ? (query.get("q") ?? "") : "";
-  const searchPool = [
-    ...items.map((item) => ({ ...item, root: "My Files" })),
-    ...sharedItems.map((item) => ({ ...item, root: "Shared" })),
-  ];
-  function changeFileLocation({ folder, search }, replace = false) {
-    const params = new URLSearchParams();
-    if (folder) params.set("folder", folder);
-    if (search) params.set("q", search);
-    let page = filesPage ? path : "/";
-    if (folder) page = sharedItems.some((item) => item.id === folder) ? "/shared" : "/";
-    navigate(`${page}${params.size ? `?${params}` : ""}`, { replace });
-  }
-  function typeSearch(value) {
-    const folder = filesPage ? query.get("folder") : null;
-    changeFileLocation({ folder, search: value }, filesPage);
-  }
-  function openFile(id, order) {
-    navigate(filePath(id), { state: { from: location, order } });
-  }
-  const order = viewed
-    ? (window.history.state?.order ??
-      pool.filter((i) => i.parent === viewed.parent).map((i) => i.id))
-    : [];
-  const siblings = order
-    .map((id) => pool.find((item) => item.id === id && item.kind !== "Folder"))
-    .filter(Boolean);
-  const position = siblings.findIndex((item) => item.id === viewed?.id);
-  const showFile = useCallback(
-    (id) => navigate(filePath(id), { replace: true, state: window.history.state }),
-    [navigate],
-  );
-  const closeFile = useCallback(() => {
-    if (window.history.state?.from) window.history.back();
-    else navigate(shown, { replace: true });
-  }, [navigate, shown]);
+  const files = useFileNavigation({ location, navigate, items: contents.items, sharedItems });
+  const { path } = files;
   const switchAccount = () => navigate("/login");
   const signOut = auth.signOut ?? (() => navigate("/"));
-  const browserProps = {
-    folderId: query.get("folder"),
-    search,
-    searchPool,
-    onLocationChange: changeFileLocation,
-    onOpenFile: openFile,
-  };
 
   if (path === "/login")
     return (
@@ -123,14 +46,20 @@ function Application({
       />
     );
   const knownPage = allPages.some((page) => page[0] === path);
-  if (knownPage && authState === "signed-out") return <RedirectToLogin navigate={navigate} />;
-  if (knownPage && authState !== "signed-in")
+  if (knownPage && auth.status === "signed-out") return <RedirectToLogin navigate={navigate} />;
+  if (knownPage && auth.status !== "signed-in")
     return (
       <main id="page-content" className={styles.authPending} tabIndex={-1}>
         <Spinner loading />
       </main>
     );
 
+  const browser = {
+    folderId: files.folderId,
+    search: files.search,
+    onLocationChange: files.changeLocation,
+    onOpenFile: files.openFile,
+  };
   return (
     <div
       className={`workspace ${collapsed ? "is-collapsed" : ""} ${transfers.length ? "has-transfers" : ""}`}
@@ -144,13 +73,13 @@ function Application({
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}
         storage={storage}
-        trashBytes={trash.trashBytes}
+        trashBytes={trash.bytes}
       />
       <div className={styles.body}>
         <TopBar
           searchInput={searchInput}
-          search={search}
-          onSearch={typeSearch}
+          search={files.search}
+          onSearch={files.typeSearch}
           account={account}
           navigate={navigate}
           onSwitchUser={switchAccount}
@@ -163,72 +92,52 @@ function Application({
         )}
         <main
           id="page-content"
-          className={`${styles.fileArea} ${filesPage ? "file-content" : styles.pageContent}`}
+          className={`${styles.fileArea} ${files.filesPage ? "file-content" : styles.pageContent}`}
           tabIndex={-1}
         >
           {path === "/" ? (
-            <MyFilesPage
-              {...browserProps}
-              items={items}
-              loading={loading}
-              error={error}
-              onCreateItem={createItem}
-              onTrash={trash.moveToTrash}
-            />
+            <MyFilesPage {...browser} />
           ) : path === "/home" ? (
             <HomePage
-              items={items}
-              loading={loading}
-              error={error}
-              onOpenFile={openFile}
-              onOpenFolder={(folder) => changeFileLocation({ folder })}
+              onOpenFile={files.openFile}
+              onOpenFolder={(folder) => files.changeLocation({ folder })}
               onAddFiles={() => navigate("/")}
             />
           ) : path === "/shared" ? (
-            <SharedPage {...browserProps} items={sharedItems} />
+            <SharedPage {...browser} />
           ) : path === "/settings" ? (
-            <SettingsPage
-              account={account}
-              items={items}
-              storage={storage}
-              onSwitchAccount={switchAccount}
-              onSignOut={signOut}
-            />
+            <SettingsPage account={account} onSwitchAccount={switchAccount} onSignOut={signOut} />
           ) : path === "/trash" ? (
-            <TrashPage
-              entries={trash.entries}
-              items={trash.all}
-              onRestore={trash.restore}
-              onPurge={trash.purge}
-            />
+            <TrashPage />
           ) : path === "/group-settings" ? (
             <GroupSettingsPage />
           ) : (
-            <NotFound authState={authState} navigate={navigate} link={link} />
+            <NotFound authState={auth.status} navigate={navigate} link={link} />
           )}
         </main>
       </div>
       <TransferPanel jobs={transfers} />
-      {viewing !== null && (
-        <FileViewer
-          item={viewed}
-          loading={loading}
-          previous={siblings[position - 1]}
-          next={position < 0 ? undefined : siblings[position + 1]}
-          onShow={showFile}
-          onClose={closeFile}
-        />
+      {files.fileId !== null && (
+        <FileViewer fileId={files.fileId} onShow={files.showFile} onClose={files.closeFile} />
       )}
     </div>
   );
 }
 
-export default function App({ authState, authRoutes, account, ...props }) {
+export default function App({
+  authState,
+  authRoutes,
+  account,
+  DataProvider = UserDataProvider,
+  data,
+}) {
   return (
     <AuthProvider state={authState} routes={authRoutes}>
       <UserProvider user={account}>
         <UserPreferencesProvider>
-          <Application {...props} />
+          <DataProvider {...data}>
+            <Application />
+          </DataProvider>
         </UserPreferencesProvider>
       </UserProvider>
     </AuthProvider>

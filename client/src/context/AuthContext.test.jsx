@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from "react";
+import { StrictMode, useLayoutEffect } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "../app/App.jsx";
@@ -16,7 +16,7 @@ const json = (status, body) => new Response(JSON.stringify(body), { status });
 let auth;
 function Probe() {
   const current = useAuth();
-  useEffect(() => {
+  useLayoutEffect(() => {
     auth = current;
   }, [current]);
   return <p>{current.status}</p>;

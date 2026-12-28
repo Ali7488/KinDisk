@@ -6,10 +6,9 @@ import "./styles/global.css";
 import "./styles/buttons.css";
 import "./styles/table.css";
 import { AUTH_ROUTES } from "./context/authRoutes.js";
-import ContentsApp from "./app/ContentsApp.jsx";
+import App from "./app/App.jsx";
 
-const Root =
-  import.meta.env.MODE === "demo" ? (await import("./demo/DemoApp.jsx")).default : ContentsApp;
+const Root = import.meta.env.MODE === "demo" ? (await import("./demo/DemoApp.jsx")).default : App;
 
 const authState = import.meta.env.DEV && !AUTH_ROUTES ? "signed-in" : undefined;
 

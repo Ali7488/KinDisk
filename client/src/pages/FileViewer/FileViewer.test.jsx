@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import App from "../../app/App.jsx";
+import App from "../../demo/InMemoryApp.jsx";
 
 const file = (id, name, extra) => ({
   id,

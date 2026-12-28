@@ -15,10 +15,8 @@ export function sizeOf(items) {
   return items.reduce((sum, item) => sum + (item.sizeBytes ?? 0), 0);
 }
 
-export function resolveTrash(all, { marks, purged, moved }, now) {
-  const items = all
-    .filter((item) => !purged.has(item.id))
-    .map((item) => (moved.has(item.id) ? { ...item, parent: null } : item));
+export function resolveTrash(all, { marks, purged }, now) {
+  const items = all.filter((item) => !purged.has(item.id));
   const deletedAt = (item) => (marks.has(item.id) ? marks.get(item.id) : item.deletedAt);
   const deleted = items
     .filter((item) => deletedAt(item))

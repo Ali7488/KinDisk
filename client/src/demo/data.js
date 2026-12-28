@@ -1,7 +1,7 @@
 import { toItems } from "../utils/contents.js";
 import { previewKind } from "../utils/preview.js";
-import { DAY } from "../utils/trash.js";
-import { storageCategory } from "../utils/files.js";
+import { storageCategory } from "./storage.js";
+import { DAY } from "./trash.js";
 import { MY_FILES, SHARED } from "./mock/files.js";
 import { BREAKDOWN_ORDER, STORAGE_TOTAL } from "./mock/storage.js";
 import { TRANSFERS } from "./mock/transfers.js";

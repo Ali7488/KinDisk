@@ -31,7 +31,8 @@ export default function FileBrowser({
   searchPool = items,
   onLocationChange,
   onOpenFile,
-  onCreateItem,
+  onCreateFolder,
+  onCreateFile,
   onTrash,
   loading = false,
   unavailable = false,
@@ -52,7 +53,7 @@ export default function FileBrowser({
   const { selected, selecting, toggle, clear } = selection;
   const folder = items.find((item) => item.id === folderId && item.kind === "Folder");
   const missingFolder = Boolean(folderId) && !folder;
-  const canCreate = Boolean(onCreateItem) && !missingFolder;
+  const canCreate = Boolean(onCreateFolder) && !missingFolder;
   const children = items.filter((item) => item.parent === (folderId ?? null));
   const visible = sortItems(search.trim() ? searchItems(searchPool, search) : children, sort);
   const pickable = searchPool.filter((item) => selected.has(item.id));
@@ -131,18 +132,27 @@ export default function FileBrowser({
     { id: "upload-file", label: "Upload file", run: () => fileInput.current.click() },
     { id: "upload-folder", label: "Upload folder", run: chooseFolder },
     { id: "create-folder", label: "Create folder", run: () => setCreating("Folder") },
-    { id: "create-file", label: "Create file", run: () => setCreating("File") },
+    {
+      id: "create-file",
+      label: "Create file",
+      disabled: !onCreateFile,
+      run: () => setCreating("File"),
+    },
   ];
   const canTrash = (item) => Boolean(onTrash) && item.root !== "Shared";
   const describe = (ids) =>
     ids.length === 1
       ? (searchPool.find((item) => item.id === ids[0])?.name ?? "this item")
       : `${ids.length} items`;
-  function moveToTrash(ids) {
+  async function moveToTrash(ids) {
     const what = describe(ids);
-    onTrash(ids);
     clear();
-    setNotice(`Moved ${what} to Trash. Not saved.`);
+    try {
+      await onTrash(searchPool.filter((item) => ids.includes(item.id)));
+      setNotice(`Moved ${what} to Trash.`);
+    } catch (error) {
+      setNotice(error.message);
+    }
   }
   function openRowMenu(event, item, keyboard = false) {
     openMenu(event, actionsFor(item), `Actions for ${item.name}`, keyboard);
@@ -162,9 +172,9 @@ export default function FileBrowser({
     openMenu(event, backgroundActions, "File actions", keyboard);
   }
   async function create(name) {
-    if (!onCreateItem) throw new Error("Creation unavailable");
-    await onCreateItem({ name, parentId: folderId, kind: creating });
-    setNotice(`Added ${name} locally. Not saved.`);
+    const add = creating === "File" ? onCreateFile : onCreateFolder;
+    await add({ name, parentId: folderId });
+    setNotice(`Added ${name}.`);
   }
   function closeDialog() {
     setCreating(null);

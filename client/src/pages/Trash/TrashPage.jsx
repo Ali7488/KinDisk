@@ -1,34 +1,56 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ConfirmDialog from "../../components/dialogs/ConfirmDialog.jsx";
+import Spinner from "../../components/feedback/Spinner.jsx";
+import { useUserData } from "../../context/UserDataContext.jsx";
 import TrashRow from "./TrashRow.jsx";
-import { filledFolders, itemPath } from "../../utils/files.js";
-import { TRASH_DAYS } from "../../utils/trash.js";
+import { trashedPath } from "./utils.js";
 import styles from "./TrashPage.module.css";
 
-export default function TrashPage({ entries, items, onRestore, onPurge }) {
+export default function TrashPage() {
+  const { contents, trash, loadContents, loadTrash, restore, purge } = useUserData();
   const [pending, setPending] = useState(null);
+  const [failure, setFailure] = useState("");
+  useEffect(() => {
+    void loadContents();
+    void loadTrash();
+  }, [loadContents, loadTrash]);
+  const { items, days, loading } = trash;
   const all = pending === "all";
-  const filled = filledFolders(items);
+  const known = [...contents.items, ...items];
+  const error = failure || (trash.error && `Could not load Trash: ${trash.error}`);
+
+  async function run(action) {
+    setFailure("");
+    try {
+      await action();
+    } catch (caught) {
+      setFailure(caught.message);
+    }
+  }
   return (
     <>
       <h1 className="page-heading">Trash</h1>
       <div className={styles.bar}>
-        <p className={styles.note}>Items are deleted forever after {TRASH_DAYS} days.</p>
-        {entries.length > 0 && (
+        {days && <p className={styles.note}>Items are deleted forever after {days} days.</p>}
+        {items.length > 0 && (
           <button
             type="button"
-            className="secondary-button is-danger"
+            className={`secondary-button is-danger ${styles.empty}`}
+            disabled={!purge}
+            title={purge ? undefined : "Not available yet"}
             onClick={() => setPending("all")}
           >
             Empty Trash
           </button>
         )}
       </div>
-      {entries.length === 0 ? (
-        <div className="empty-state">
-          <h2>Trash is empty</h2>
-        </div>
-      ) : (
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <Spinner loading={loading} label="Loading Trash" />
+      {items.length > 0 ? (
         <table className={`files-table ${styles.table}`} aria-label="Contents of Trash">
           <thead>
             <tr>
@@ -37,7 +59,7 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
                 Size
               </th>
               <th scope="col" className="modified-column">
-                Time left
+                {days ? "Time left" : "Trashed"}
               </th>
               <th scope="col" className={styles.actions}>
                 <span className="sr-only">Actions</span>
@@ -45,18 +67,24 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
             </tr>
           </thead>
           <tbody>
-            {entries.map((item) => (
+            {items.map((item) => (
               <TrashRow
                 key={item.id}
                 item={item}
-                empty={!filled.has(item.id)}
-                path={itemPath(item, items)}
-                onRestore={onRestore}
-                onDelete={setPending}
+                path={trashedPath(item, known)}
+                onRestore={() => run(() => restore(item))}
+                onDelete={purge && (() => setPending(item))}
               />
             ))}
           </tbody>
         </table>
+      ) : (
+        !loading &&
+        !trash.error && (
+          <div className="empty-state">
+            <h2>Trash is empty</h2>
+          </div>
+        )
       )}
       {pending && (
         <ConfirmDialog
@@ -64,7 +92,7 @@ export default function TrashPage({ entries, items, onRestore, onPurge }) {
           message={`${all ? "Everything in Trash" : pending.name} will be deleted permanently.`}
           confirmLabel="Delete Permanently"
           delay={all ? 5 : 0}
-          onConfirm={() => onPurge((all ? entries : [pending]).map((item) => item.id))}
+          onConfirm={() => run(() => purge(all ? items : [pending]))}
           onClose={() => setPending(null)}
         />
       )}

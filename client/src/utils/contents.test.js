@@ -1,5 +1,5 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { CONTENTS_URL, fetchContents, toItems } from "./contents.js";
+import { expect, test } from "vitest";
+import { parseContents, parseTrash, toItems } from "./contents.js";
 
 const TREE = {
   folders: [
@@ -26,8 +26,6 @@ const TREE = {
   ],
 };
 
-afterEach(() => vi.unstubAllGlobals());
-
 test("flattens nested folders and files into browser items", () => {
   expect(toItems(TREE)).toEqual([
     { id: "f1", name: "Projects", parent: null, kind: "Folder", createdAt: null, sizeBytes: null },
@@ -37,45 +35,20 @@ test("flattens nested folders and files into browser items", () => {
   ]);
 });
 
-test("fetches the contents endpoint and maps the response", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => ({ ok: true, json: async () => ({ folders: [], files: TREE.files }) })),
-  );
-  const items = await fetchContents();
-  expect(fetch).toHaveBeenCalledWith(CONTENTS_URL, { signal: undefined });
-  expect(items.map((item) => item.id)).toEqual(["x2"]);
+test("reads a contents reply and refuses any other shape", () => {
+  expect(parseContents(TREE)).toEqual(toItems(TREE));
+  for (const data of [null, {}, { folders: [] }])
+    expect(() => parseContents(data)).toThrow("unexpected contents format");
 });
 
-test("rejects HTTP errors and unexpected shapes", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => ({ ok: false, status: 500 })),
-  );
-  await expect(fetchContents()).rejects.toThrow("Request failed (HTTP 500).");
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => ({ ok: true, json: async () => ({}) })),
-  );
-  await expect(fetchContents()).rejects.toThrow("unexpected contents format");
-});
-
-test("explains an unreachable server and a reply that is not JSON", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => {
-      throw new TypeError("Failed to fetch");
-    }),
-  );
-  await expect(fetchContents()).rejects.toThrow("The server could not be reached.");
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => ({
-      ok: true,
-      json: async () => {
-        throw new SyntaxError("Unexpected token '<'");
-      },
-    })),
-  );
-  await expect(fetchContents()).rejects.toThrow("unexpected contents format");
+test("reads the trash newest first, and refuses any other shape", () => {
+  const items = parseTrash({
+    folders: [{ folder_id: "f1", folder_name: "Old", trashed_at: "2026-12-01T00:00:00Z" }],
+    files: [{ file_id: "x1", file_name: "a.md", trashed_at: "2026-12-02T00:00:00Z" }],
+  });
+  expect(items.map((item) => [item.id, item.deletedAt, item.sizeBytes])).toEqual([
+    ["x1", "2026-12-02T00:00:00Z", null],
+    ["f1", "2026-12-01T00:00:00Z", null],
+  ]);
+  expect(() => parseTrash({})).toThrow("unexpected trash format");
 });
