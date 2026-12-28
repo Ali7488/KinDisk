@@ -32,8 +32,8 @@ export default function CreateItemDialog({ kind, onCreate, onClose }) {
       await onCreate(name.trim());
       dialog.current.close();
       onClose();
-    } catch {
-      setError(`The ${noun} could not be created. Try again.`);
+    } catch (caught) {
+      setError(caught.message);
     } finally {
       setPending(false);
     }
