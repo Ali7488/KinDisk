@@ -1,11 +1,14 @@
 import styles from "./Breadcrumbs.module.css";
 
-export default function Breadcrumbs({ title, ancestors, onOpen }) {
+// `dropTarget` returns the props that let a file be dropped on a folder.
+export default function Breadcrumbs({ title, ancestors, onOpen, dropTarget }) {
   return (
     <nav className={styles.breadcrumbs} aria-label="Folder path">
       <ol>
         <li>
-          <button onClick={() => onOpen(null)}>{title}</button>
+          <button onClick={() => onOpen(null)} {...dropTarget(null)}>
+            {title}
+          </button>
         </li>
         {ancestors.map((ancestor, index) => (
           <li key={ancestor.id}>
@@ -15,7 +18,9 @@ export default function Breadcrumbs({ title, ancestors, onOpen }) {
                 {ancestor.name}
               </span>
             ) : (
-              <button onClick={() => onOpen(ancestor.id)}>{ancestor.name}</button>
+              <button onClick={() => onOpen(ancestor.id)} {...dropTarget(ancestor.id)}>
+                {ancestor.name}
+              </button>
             )}
           </li>
         ))}

@@ -7,6 +7,7 @@ import FileToolbar from "./FileToolbar.jsx";
 import SelectionTray from "./SelectionTray.jsx";
 import UploadInputs from "./UploadInputs.jsx";
 import { useFileDrop } from "./useFileDrop.js";
+import { useFileMove } from "./useFileMove.js";
 import { useNow } from "./useNow.js";
 import { useSelection } from "./useSelection.js";
 import ConfirmDialog from "../dialogs/ConfirmDialog.jsx";
@@ -41,6 +42,7 @@ export default function FileBrowser({
   onCreateFolder,
   onCreateFile,
   onRename,
+  onMoveFile,
   onTrash,
   loading = false,
   unavailable = false,
@@ -137,6 +139,22 @@ export default function FileBrowser({
       setNotice(error.message);
     }
   }
+  async function moveFile(file, folderId) {
+    const destination = searchPool.find((item) => item.id === folderId)?.name ?? title;
+    try {
+      await onMoveFile(file, folderId);
+      setNotice(`Moved ${file.name} to ${destination}.`);
+    } catch (error) {
+      setNotice(error.message);
+    }
+  }
+  const move = useFileMove(moveFile);
+  // The server can only move files, so folders are places to drop but cannot be dragged.
+  function dragProps(item) {
+    if (!onMoveFile || isShared(item)) return undefined;
+    if (item.kind === "Folder") return move.target(item.id);
+    return renaming === item.id ? undefined : move.source(item);
+  }
   const startRename = (item) => setRenaming(item.id);
   const endRename = (item) => setRenaming((current) => (current === item.id ? null : current));
   function openRowMenu(event, item, keyboard = false) {
@@ -187,7 +205,9 @@ export default function FileBrowser({
       }}
       {...drop.handlers}
     >
-      {folderId && <Breadcrumbs title={title} ancestors={ancestors} onOpen={go} />}
+      {folderId && (
+        <Breadcrumbs title={title} ancestors={ancestors} onOpen={go} dropTarget={move.target} />
+      )}
       <div className={styles.heading}>
         <div className={styles.title}>
           <h1 tabIndex={-1}>
@@ -228,6 +248,7 @@ export default function FileBrowser({
                 selected={selected.has(item.id)}
                 path={search.trim() ? itemPath(item, searchPool, item.root ?? title) : null}
                 now={now}
+                drag={dragProps(item)}
                 renaming={renaming === item.id}
                 onRename={canRename(item) ? startRename : undefined}
                 onSaveName={onRename}

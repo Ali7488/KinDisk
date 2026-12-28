@@ -25,6 +25,7 @@ export default function FileRow({
   onSaveName,
   onRenameEnd,
   onRenameLateError,
+  drag,
 }) {
   const { preferences } = useUserPreferences();
   const type = fileType(item);
@@ -32,7 +33,8 @@ export default function FileRow({
   return (
     <tr
       ref={row}
-      className={selected ? "is-selected" : ""}
+      {...drag}
+      className={`${selected ? "is-selected" : ""} ${drag?.className ?? ""}`}
       tabIndex={0}
       onClick={(event) => onPress(event, item)}
       onDoubleClick={(event) => onDoubleClick(event, item)}

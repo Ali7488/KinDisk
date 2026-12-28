@@ -5,8 +5,16 @@ import { searchableItems } from "../../utils/files.js";
 import styles from "./MyFilesPage.module.css";
 
 export default function MyFilesPage(browser) {
-  const { contents, sharedItems, loadContents, createFolder, createFile, rename, moveToTrash } =
-    useUserData();
+  const {
+    contents,
+    sharedItems,
+    loadContents,
+    createFolder,
+    createFile,
+    rename,
+    moveFile,
+    moveToTrash,
+  } = useUserData();
   const { items, loading, error } = contents;
   useEffect(() => {
     void loadContents();
@@ -28,6 +36,7 @@ export default function MyFilesPage(browser) {
         onCreateFolder={createFolder}
         onCreateFile={createFile}
         onRename={rename}
+        onMoveFile={moveFile}
         onTrash={moveToTrash}
       />
     </>
