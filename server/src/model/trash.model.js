@@ -28,14 +28,14 @@ export const moveFolderToTrash = async (folderId, userId) => {
 
 export const getTrashedContent = async (userId) => {
   const fileQuery = `
-    SELECT *
+    SELECT file_id, original_name AS file_name, folder_id AS files_parent, trashed_at
     FROM Files
     WHERE owner_id = $1 AND trashed_at IS NOT NULL;
   `;
 
   const folderQuery = `
-    SELECT *
-    FROM Files
+    SELECT folder_id, folder_name, parent_folder_id, trashed_at
+    FROM Folders
     WHERE owner_id = $1 AND trashed_at IS NOT NULL;
   `;
 
