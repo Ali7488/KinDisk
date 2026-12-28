@@ -29,7 +29,7 @@ export const handleFolderRename = async (req, res) => {
 };
 
 export const handleFolderTrash = async (req, res) => {
-  const { folderId } = req.body;
+  const { folderId } = req.params;
 
   const result = moveFolderToTrash(folderId, req.user.user_id);
   if (!result) {
