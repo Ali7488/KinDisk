@@ -1,10 +1,30 @@
+import { useState } from "react";
 import Brand from "../../components/brand/Brand.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 import styles from "./LoginPage.module.css";
 
-export default function LoginPage({ onBrowseFiles }) {
-  function preventUnconnectedSignIn(event) {
+export default function LoginPage({ onBrowseFiles, onSignedIn }) {
+  const { signIn, error: sessionError } = useAuth();
+  const [username, setUsername] = useState(""),
+    [password, setPassword] = useState(""),
+    [error, setError] = useState(""),
+    [pending, setPending] = useState(false);
+  const message = error || sessionError;
+
+  async function submit(event) {
     event.preventDefault();
-    event.currentTarget.reset();
+    if (!signIn || pending) return;
+    setError("");
+    setPending(true);
+    try {
+      await signIn({ username, password });
+      onSignedIn();
+    } catch (caught) {
+      setError(caught.message);
+      setPassword("");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -15,13 +35,35 @@ export default function LoginPage({ onBrowseFiles }) {
       <main id="login" className={styles.main} tabIndex={-1}>
         <div className={styles.panel}>
           <h1>Sign in</h1>
-          <form onSubmit={preventUnconnectedSignIn} autoComplete="off">
+          <form onSubmit={submit}>
             <label htmlFor="username">Username</label>
-            <input id="username" type="text" autoComplete="off" disabled />
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              required
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              disabled={!signIn}
+            />
             <label htmlFor="password">Password</label>
-            <input id="password" type="password" autoComplete="off" disabled />
-            <button className="primary-button" type="submit" disabled>
-              Sign in
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={!signIn}
+            />
+            {message && (
+              <p className="field-error" role="alert">
+                {message}
+              </p>
+            )}
+            <button className="primary-button" type="submit" disabled={!signIn || pending}>
+              {pending ? "Signing in…" : "Sign in"}
             </button>
           </form>
           <a className={`secondary-button ${styles.back}`} href="/" onClick={onBrowseFiles}>

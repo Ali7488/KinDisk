@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AuthProvider, useAuth } from "../context/AuthProvider.jsx";
+import { AuthProvider, useAuth } from "../context/AuthContext.jsx";
 import { UserProvider, useUser } from "../context/UserContext.jsx";
 import { UserPreferencesProvider } from "../context/UserPreferences.jsx";
 import Sidebar from "../components/layout/Sidebar.jsx";
@@ -38,7 +38,8 @@ function Application({
   loading = false,
   error = "",
 }) {
-  const authState = useAuth();
+  const auth = useAuth();
+  const authState = auth.status;
   const account = useUser();
   const [collapsed, setCollapsed] = useState(false);
   const searchInput = useRef(null);
@@ -105,7 +106,7 @@ function Application({
     else navigate(shown, { replace: true });
   }, [navigate, shown]);
   const switchAccount = () => navigate("/login");
-  const signOut = () => navigate("/");
+  const signOut = auth.signOut ?? (() => navigate("/"));
   const browserProps = {
     folderId: query.get("folder"),
     search,
@@ -114,7 +115,13 @@ function Application({
     onOpenFile: openFile,
   };
 
-  if (path === "/login") return <LoginPage onBrowseFiles={(event) => link(event, "/")} />;
+  if (path === "/login")
+    return (
+      <LoginPage
+        onSignedIn={() => navigate("/", { replace: true })}
+        onBrowseFiles={(event) => link(event, "/")}
+      />
+    );
   const knownPage = allPages.some((page) => page[0] === path);
   if (knownPage && authState === "signed-out") return <RedirectToLogin navigate={navigate} />;
   if (knownPage && authState !== "signed-in")
@@ -149,6 +156,11 @@ function Application({
           onSwitchUser={switchAccount}
           onSignOut={signOut}
         />
+        {auth.error && (
+          <p className={`field-error ${styles.authError}`} role="alert">
+            {auth.error}
+          </p>
+        )}
         <main
           id="page-content"
           className={`${styles.fileArea} ${filesPage ? "file-content" : styles.pageContent}`}
@@ -211,9 +223,9 @@ function Application({
   );
 }
 
-export default function App({ authState, account, ...props }) {
+export default function App({ authState, authRoutes, account, ...props }) {
   return (
-    <AuthProvider state={authState}>
+    <AuthProvider state={authState} routes={authRoutes}>
       <UserProvider user={account}>
         <UserPreferencesProvider>
           <Application {...props} />

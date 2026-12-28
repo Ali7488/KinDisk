@@ -21,6 +21,9 @@
   border-radius: 22px;
   background: var(--color-surface);
 }
+.body > .authError {
+  margin: 0 40px 12px;
+}
 .skipLink {
   position: fixed;
   left: 16px;
