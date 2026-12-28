@@ -44,3 +44,13 @@ test("SVG and oversized uploads are refused", () => {
   expect(screen.getByRole("alert")).toHaveTextContent("5 MB");
   expect(topPicture()).toBeUndefined();
 });
+
+test("every default picture has its own name and image", () => {
+  render(<App authState="signed-in" />);
+  const pictures = [
+    ...screen.getByRole("region", { name: "Profile picture" }).querySelectorAll("button img"),
+  ];
+  expect(pictures).toHaveLength(12);
+  expect(new Set(pictures.map((img) => img.getAttribute("src"))).size).toBe(12);
+  expect(new Set(pictures.map((img) => img.closest("button").title)).size).toBe(12);
+});
