@@ -17,7 +17,7 @@ export const moveFolderToTrash = async (folderId, userId) => {
   const query = `
     UPDATE Folders
     SET trashed_at = NOW()
-    WHERE folder_id = $1 AND owned_by = $2 AND trashed_at is NULL
+    WHERE folder_id = $1 AND owner_id = $2 AND trashed_at is NULL
     RETURNING folder_id, trashed_at;
   `;
 

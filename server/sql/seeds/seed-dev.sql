@@ -52,7 +52,7 @@ VALUES (
 -- Mohannad's University folder has a fixed UUID for Postman tests.
 INSERT INTO public.folders (
     folder_id,
-    owned_by,
+    owner_id,
     parent_folder_id,
     folder_name
 )
@@ -91,7 +91,7 @@ JOIN public.users AS u
 -- ============================================================
 
 INSERT INTO public.folders (
-    owned_by,
+    owner_id,
     parent_folder_id,
     folder_name
 )
@@ -134,7 +134,7 @@ FROM (
 JOIN public.users AS u
     ON u.username = v.username
 JOIN public.folders AS parent
-    ON parent.owned_by = u.user_id
+    ON parent.owner_id = u.user_id
    AND parent.folder_name = v.parent_name
    AND parent.parent_folder_id IS NULL;
 
@@ -144,7 +144,7 @@ JOIN public.folders AS parent
 -- ============================================================
 
 INSERT INTO public.folders (
-    owned_by,
+    owner_id,
     parent_folder_id,
     folder_name
 )
@@ -178,11 +178,11 @@ FROM (
 JOIN public.users AS u
     ON u.username = v.username
 JOIN public.folders AS root
-    ON root.owned_by = u.user_id
+    ON root.owner_id = u.user_id
    AND root.folder_name = v.root_name
    AND root.parent_folder_id IS NULL
 JOIN public.folders AS parent
-    ON parent.owned_by = u.user_id
+    ON parent.owner_id = u.user_id
    AND parent.parent_folder_id = root.folder_id
    AND parent.folder_name = v.parent_name;
 
@@ -427,7 +427,7 @@ BEGIN
             WITH RECURSIVE folder_paths AS (
                 SELECT
                     folder_id,
-                    owned_by,
+                    owner_id,
                     folder_name::TEXT AS full_path
                 FROM public.folders
                 WHERE parent_folder_id IS NULL
@@ -436,17 +436,17 @@ BEGIN
 
                 SELECT
                     child.folder_id,
-                    child.owned_by,
+                    child.owner_id,
                     parent.full_path || '/' || child.folder_name
                 FROM public.folders AS child
                 JOIN folder_paths AS parent
                     ON child.parent_folder_id = parent.folder_id
-                   AND child.owned_by = parent.owned_by
+                   AND child.owner_id = parent.owner_id
             )
             SELECT folder_id
             INTO STRICT target_folder_uuid
             FROM folder_paths
-            WHERE owned_by = user_uuid
+            WHERE owner_id = user_uuid
               AND full_path = file_entry.folder_path;
 
         END IF;
