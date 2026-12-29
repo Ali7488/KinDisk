@@ -64,12 +64,12 @@ export const handleFileRestore = async (req, res) => {
   try {
     if (destination_folder_id !== null) {
       const result = await client.query(
-        "SELECT trashed_at FROM Folders WHERE folder_id = $1 AND trashed_at IS NOT NULL",
-        [destination_folder_id],
+        "SELECT folder_id FROM Folders WHERE folder_id = $1 AND owner_id = $2 AND trashed_at IS NULL",
+        [destination_folder_id, req.user.user_id],
       );
 
-      if (result.rows.length > 0) {
-        throw new HttpError(409, "Destination folder is also trashed");
+      if (result.rows.length === 0) {
+        throw new HttpError(404, "Destination folder not found");
       }
     }
     await client.query("BEGIN");
