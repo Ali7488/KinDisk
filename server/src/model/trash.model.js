@@ -72,3 +72,30 @@ export const restoreFolder = async (folderId, userId, db = getPool()) => {
 
   return result.rows[0];
 };
+
+// This function checks whether an ancestor of a trashed file is also trashed
+export const hasTrashedAncestor = async (fileId, userId, db = getPool()) => {
+  const query = `
+    WITH RECURSIVE chain AS (
+    SELECT Folders.folder_id, Folders.folder_name,
+           Folders.parent_folder_id, Folders.trashed_at
+    FROM Folders
+    JOIN Files AS f ON f.folder_id = Folders.folder_id
+    WHERE f.file_id = $1 AND f.owner_id = $2
+
+    UNION ALL
+
+    SELECT parent.folder_id, parent.folder_name,
+           parent.parent_folder_id, parent.trashed_at
+    FROM Folders AS parent
+    JOIN chain ON parent.folder_id = chain.parent_folder_id
+    )
+    SELECT folder_id, folder_name
+    FROM chain
+    WHERE trashed_at IS NOT NULL;
+  `;
+
+  const result = await db.query(query, [fileId, userId]);
+
+  return result.rows.length > 0;
+};
