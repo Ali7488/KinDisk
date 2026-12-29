@@ -1,5 +1,17 @@
 import { getPool } from "../config/db.js";
 
+export const getFolder = async (folderId, userId, db = getPool()) => {
+  const query = `
+    SELECT folder_id, folder_name, parent_folder_id
+    FROM Folders
+    WHERE folder_id = $1 AND owner_id = $2;
+  `;
+
+  const result = await db.query(query, [folderId, userId]);
+
+  return result.rows[0];
+};
+
 export const createFolder = async (folderName, userId, parentFolder, db = getPool()) => {
   const query = `
     INSERT INTO public.folders (

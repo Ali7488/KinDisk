@@ -1,11 +1,7 @@
 import { getPool } from "../config/db.js";
 import { moveFile, renameFile } from "../model/files.model.js";
-import {
-  hasTrashedAncestor,
-  isInTrashedFolder,
-  moveFileToTrash,
-  restoreFile,
-} from "../model/trash.model.js";
+import { hasTrashedAncestor, moveFileToTrash, restoreFile } from "../model/trash.model.js";
+import { checkDestination } from "../services/checkDestination.service.js";
 import { HttpError } from "../utils/httpError.js";
 
 export const handleFileRename = async (req, res) => {
@@ -23,6 +19,8 @@ export const handleFileRename = async (req, res) => {
 export const handleFileMove = async (req, res) => {
   const { folder_id } = req.body;
   const { fileId } = req.params;
+
+  await checkDestination(folder_id, req.user.user_id);
 
   const result = await moveFile(folder_id, fileId, req.user.user_id);
 
@@ -67,21 +65,8 @@ export const handleFileRestore = async (req, res) => {
   const client = await getPool().connect();
 
   try {
-    if (destination_folder_id !== null) {
-      const result = await client.query(
-        "SELECT folder_id FROM Folders WHERE folder_id = $1 AND owner_id = $2 AND trashed_at IS NULL",
-        [destination_folder_id, req.user.user_id],
-      );
+    await checkDestination(destination_folder_id, req.user.user_id, client);
 
-      if (result.rows.length === 0) {
-        throw new HttpError(404, "Destination folder not found");
-      }
-
-      // The folder itself is fine, but a folder above it can still be in the trash
-      if (await isInTrashedFolder(destination_folder_id, req.user.user_id, client)) {
-        throw new HttpError(404, "Destination folder not found");
-      }
-    }
     await client.query("BEGIN");
     const restored = await restoreFile(fileId, req.user.user_id, client);
     if (!restored) {
