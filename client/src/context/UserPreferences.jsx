@@ -7,6 +7,24 @@ import {
   useSyncExternalStore,
 } from "react";
 const defaults = { theme: "system", motion: "system", clock: "24", timestamps: "relative" };
+const STORAGE_KEY = "kindisk-preferences";
+
+// Storage can be blocked or hold broken JSON. The defaults are used then.
+function readPreferences() {
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY)) };
+  } catch {
+    return defaults;
+  }
+}
+function savePreferences(preferences) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+  } catch {
+    // They still apply until the page is closed.
+  }
+}
+
 const UserPreferencesContext = createContext({ preferences: defaults, update: () => {} });
 function useMediaQuery(query) {
   const subscribe = useCallback(
@@ -24,9 +42,10 @@ function useMediaQuery(query) {
   );
 }
 export function UserPreferencesProvider({ children }) {
-  const [preferences, setPreferences] = useState(defaults);
+  const [preferences, setPreferences] = useState(readPreferences);
   const darkSystem = useMediaQuery("(prefers-color-scheme: dark)");
   const reducedSystem = useMediaQuery("(prefers-reduced-motion: reduce)");
+  useEffect(() => savePreferences(preferences), [preferences]);
   useEffect(() => {
     document.documentElement.dataset.theme =
       preferences.theme === "system" ? (darkSystem ? "dark" : "light") : preferences.theme;

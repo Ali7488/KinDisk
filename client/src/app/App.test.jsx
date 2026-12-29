@@ -141,14 +141,25 @@ test("selection tray supports clear and Escape independently of transfers", () =
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.queryByLabelText("Selection")).not.toBeInTheDocument();
 });
-test("preferences change in memory without altering account or admin data", () => {
+test("preferences are kept after a refresh", () => {
   window.history.replaceState(null, "", "/settings");
   render(<App authState="signed-in" />);
   fireEvent.change(screen.getByLabelText("Theme"), { target: { value: "dark" } });
   expect(document.documentElement.dataset.theme).toBe("dark");
   fireEvent.change(screen.getByLabelText("Clock format"), { target: { value: "12" } });
   fireEvent.change(screen.getByLabelText("Timestamp display"), { target: { value: "exact" } });
-  expect(screen.getByRole("button", { name: "About timestamps" })).toBeInTheDocument();
+  cleanup();
+  render(<App authState="signed-in" />);
+  expect(screen.getByLabelText("Theme")).toHaveValue("dark");
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(screen.getByLabelText("Clock format")).toHaveValue("12");
+  expect(screen.getByLabelText("Timestamp display")).toHaveValue("exact");
+});
+test("broken saved preferences fall back to the defaults", () => {
+  localStorage.setItem("kindisk-preferences", "{oops");
+  window.history.replaceState(null, "", "/settings");
+  render(<App authState="signed-in" />);
+  expect(screen.getByLabelText("Theme")).toHaveValue("system");
 });
 test("loading renders only on supplied state; transfers stay nonmodal and respect unknown totals", () => {
   const { rerender } = render(
