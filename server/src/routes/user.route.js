@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { contentHandler, trashedContentHandler } from "../controllers/contents.controller.js";
+import {
+  contentHandler,
+  storageHandler,
+  trashedContentHandler,
+} from "../controllers/contents.controller.js";
 import { devUser } from "../middleware/devUser.js";
 import { fileRouter } from "./files.route.js";
 import { folderRouter } from "./folders.route.js";
@@ -11,3 +15,4 @@ userRouter.get("/contents", contentHandler);
 userRouter.use("/folders", folderRouter);
 userRouter.use("/files", fileRouter);
 userRouter.get("/trash", trashedContentHandler);
+userRouter.get("/storage", storageHandler);
