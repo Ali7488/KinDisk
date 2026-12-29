@@ -1,6 +1,11 @@
 import { getPool } from "../config/db.js";
 import { moveFile, renameFile } from "../model/files.model.js";
-import { hasTrashedAncestor, moveFileToTrash, restoreFile } from "../model/trash.model.js";
+import {
+  hasTrashedAncestor,
+  isInTrashedFolder,
+  moveFileToTrash,
+  restoreFile,
+} from "../model/trash.model.js";
 import { HttpError } from "../utils/httpError.js";
 
 export const handleFileRename = async (req, res) => {
@@ -71,9 +76,17 @@ export const handleFileRestore = async (req, res) => {
       if (result.rows.length === 0) {
         throw new HttpError(404, "Destination folder not found");
       }
+
+      // The folder itself is fine, but a folder above it can still be in the trash
+      if (await isInTrashedFolder(destination_folder_id, req.user.user_id, client)) {
+        throw new HttpError(404, "Destination folder not found");
+      }
     }
     await client.query("BEGIN");
-    await restoreFile(fileId, req.user.user_id, client);
+    const restored = await restoreFile(fileId, req.user.user_id, client);
+    if (!restored) {
+      throw new HttpError(404, "File not found");
+    }
     const result = await moveFile(destination_folder_id, fileId, req.user.user_id, client);
 
     await client.query("COMMIT");

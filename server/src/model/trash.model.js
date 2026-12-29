@@ -99,3 +99,27 @@ export const hasTrashedAncestor = async (fileId, userId, db = getPool()) => {
 
   return result.rows.length > 0;
 };
+
+// This function checks whether a folder, or any folder above it, is trashed
+export const isInTrashedFolder = async (folderId, userId, db = getPool()) => {
+  const query = `
+    WITH RECURSIVE chain AS (
+    SELECT folder_id, parent_folder_id, trashed_at
+    FROM Folders
+    WHERE folder_id = $1 AND owner_id = $2
+
+    UNION ALL
+
+    SELECT parent.folder_id, parent.parent_folder_id, parent.trashed_at
+    FROM Folders AS parent
+    JOIN chain ON parent.folder_id = chain.parent_folder_id
+    )
+    SELECT folder_id
+    FROM chain
+    WHERE trashed_at IS NOT NULL;
+  `;
+
+  const result = await db.query(query, [folderId, userId]);
+
+  return result.rows.length > 0;
+};
