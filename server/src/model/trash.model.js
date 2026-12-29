@@ -73,6 +73,31 @@ export const restoreFolder = async (folderId, userId, db = getPool()) => {
   return result.rows[0];
 };
 
+// This function restores everything inside a folder, including what was trashed on its own
+export const restoreFolderContents = async (folderId, userId, db = getPool()) => {
+  const insideQuery = `
+    WITH RECURSIVE inside AS (
+    SELECT folder_id
+    FROM Folders
+    WHERE folder_id = $1 AND owner_id = $2
+
+    UNION ALL
+
+    SELECT child.folder_id
+    FROM Folders AS child
+    JOIN inside ON child.parent_folder_id = inside.folder_id
+    )
+    SELECT folder_id
+    FROM inside;
+  `;
+
+  const inside = await db.query(insideQuery, [folderId, userId]);
+  const folderIds = inside.rows.map((folder) => folder.folder_id);
+
+  await db.query("UPDATE Folders SET trashed_at = NULL WHERE folder_id = ANY($1)", [folderIds]);
+  await db.query("UPDATE Files SET trashed_at = NULL WHERE folder_id = ANY($1)", [folderIds]);
+};
+
 // This function checks whether an ancestor of a trashed file is also trashed
 export const hasTrashedAncestor = async (fileId, userId, db = getPool()) => {
   const query = `

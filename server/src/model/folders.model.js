@@ -39,3 +39,16 @@ export const renameFolder = async (folderName, folderId, userId, db = getPool())
 
   return result.rows[0];
 };
+
+export const moveFolder = async (parentFolder, folderId, userId, db = getPool()) => {
+  const query = `
+    UPDATE public.folders
+    SET parent_folder_id = $1
+    WHERE folder_id = $2 AND owner_id = $3 AND trashed_at IS NULL
+    RETURNING folder_id, parent_folder_id;
+  `;
+
+  const result = await db.query(query, [parentFolder, folderId, userId]);
+
+  return result.rows[0];
+};
