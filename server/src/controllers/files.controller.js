@@ -1,5 +1,6 @@
+import { getPool } from "../config/db.js";
 import { moveFile, renameFile } from "../model/files.model.js";
-import { moveFileToTrash, restoreFile } from "../model/trash.model.js";
+import { hasTrashedAncestor, moveFileToTrash, restoreFile } from "../model/trash.model.js";
 import { HttpError } from "../utils/httpError.js";
 
 export const handleFileRename = async (req, res) => {
@@ -40,11 +41,48 @@ export const handleFileTrash = async (req, res) => {
 
 export const handleFileRestore = async (req, res) => {
   const { fileId } = req.params;
+  const { destination_folder_id } = req.body ?? {};
 
-  const result = await restoreFile(fileId, req.user.user_id);
-  if (!result) {
-    throw new HttpError(404, "File not found");
+  if (destination_folder_id === undefined) {
+    const hasAncestor = await hasTrashedAncestor(fileId, req.user.user_id);
+
+    // Request the client to choose a destination folder to avoid the conflict
+    if (hasAncestor) {
+      throw new HttpError(409, "Trashed File contains an ancestor, choose a destination first.");
+    }
+
+    const result = await restoreFile(fileId, req.user.user_id);
+    if (!result) {
+      throw new HttpError(404, "File not found");
+    }
+    res.status(200).json(result);
+    return;
   }
 
-  res.status(200).json(result);
+  const client = await getPool().connect();
+
+  try {
+    if (destination_folder_id !== null) {
+      const result = await client.query(
+        "SELECT trashed_at FROM Folders WHERE folder_id = $1 AND trashed_at IS NOT NULL",
+        [destination_folder_id],
+      );
+
+      if (result.rows.length > 0) {
+        throw new HttpError(409, "Destination folder is also trashed");
+      }
+    }
+    await client.query("BEGIN");
+    await restoreFile(fileId, req.user.user_id, client);
+    const result = await moveFile(destination_folder_id, fileId, req.user.user_id, client);
+
+    await client.query("COMMIT");
+
+    res.status(200).json(result);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
