@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   handleFolderCreation,
+  handleFolderMove,
   handleFolderRename,
   handleFolderRestore,
   handleFolderTrash,
@@ -9,5 +10,6 @@ import {
 export const folderRouter = Router();
 folderRouter.post("/", handleFolderCreation);
 folderRouter.patch("/:folderId", handleFolderRename);
+folderRouter.patch("/:folderId/parent", handleFolderMove);
 folderRouter.post("/:folderId/trash", handleFolderTrash);
 folderRouter.post("/:folderId/restore", handleFolderRestore);
