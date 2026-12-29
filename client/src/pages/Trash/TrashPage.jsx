@@ -1,14 +1,23 @@
 import { useEffect, useState } from "react";
 import ConfirmDialog from "../../components/dialogs/ConfirmDialog.jsx";
+import MoveDialog from "../../components/files/MoveDialog.jsx";
 import Spinner from "../../components/feedback/Spinner.jsx";
 import { useUserData } from "../../context/UserDataContext.jsx";
 import TrashRow from "./TrashRow.jsx";
 import { trashedPath } from "./utils.js";
 import styles from "./TrashPage.module.css";
 
+const RESTORE = {
+  action: "Restore",
+  busy: "Restoring…",
+  legend: "Restore to",
+  note: "Its folder is in Trash. Choose where to restore it.",
+};
+
 export default function TrashPage() {
   const { contents, trash, loadContents, loadTrash, restore, purge } = useUserData();
   const [pending, setPending] = useState(null);
+  const [homeless, setHomeless] = useState(null);
   const [failure, setFailure] = useState("");
   useEffect(() => {
     void loadContents();
@@ -25,6 +34,14 @@ export default function TrashPage() {
       await action();
     } catch (caught) {
       setFailure(caught.message);
+    }
+  }
+  async function restoreItem(item) {
+    try {
+      await restore(item);
+    } catch (caught) {
+      if (caught.status !== 409) throw caught;
+      setHomeless(item);
     }
   }
   return (
@@ -72,7 +89,7 @@ export default function TrashPage() {
                 key={item.id}
                 item={item}
                 path={trashedPath(item, known)}
-                onRestore={() => run(() => restore(item))}
+                onRestore={() => run(() => restoreItem(item))}
                 onDelete={purge && (() => setPending(item))}
               />
             ))}
@@ -85,6 +102,16 @@ export default function TrashPage() {
             <h2>Trash is empty</h2>
           </div>
         )
+      )}
+      {homeless && (
+        <MoveDialog
+          file={homeless}
+          items={contents.items}
+          title="My Files"
+          text={RESTORE}
+          onMove={restore}
+          onClose={() => setHomeless(null)}
+        />
       )}
       {pending && (
         <ConfirmDialog

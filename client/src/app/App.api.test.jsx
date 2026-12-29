@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "./App.jsx";
 import { fakeServer } from "../test/fakeServer.js";
@@ -102,6 +102,68 @@ test("Trash lists what the server has, without sizes, and only offers Restore", 
   click("Restore Taxes");
   expect(await screen.findByRole("alert")).toHaveTextContent("Folder not found");
   await waitFor(() => expect(screen.getByRole("button", { name: "Restore Taxes" })).toBeEnabled());
+});
+
+describe("restoring a file whose folder is in Trash", () => {
+  const trashed = "2026-12-20T12:00:00Z";
+  const dialog = () => screen.findByRole("dialog", { name: "Restore plan.pdf" });
+  async function start() {
+    const server = fakeServer({
+      folders: [
+        ["d1", "Taxes", null, trashed],
+        ["d2", "2026", "d1"],
+        ["d3", "Projects"],
+      ],
+      files: [["x1", "plan.pdf", "d2", trashed]],
+    });
+    open("/trash");
+    await screen.findByText("plan.pdf");
+    click("Restore plan.pdf");
+    return { server, ask: within(await dialog()) };
+  }
+
+  test("asks for a folder and restores it there", async () => {
+    const { server, ask } = await start();
+    expect(ask.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual([
+      "My Files",
+      "My Files / Projects",
+    ]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(ask.getByRole("button", { name: "Restore" })).toBeDisabled();
+    fireEvent.click(ask.getByRole("radio", { name: "My Files / Projects" }));
+    fireEvent.click(ask.getByRole("button", { name: "Restore" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByText("plan.pdf")).not.toBeInTheDocument();
+    expect(server.changes).toEqual([
+      ["POST /files/x1/restore", undefined],
+      ["POST /files/x1/restore", { destination_folder_id: "d3" }],
+    ]);
+  });
+
+  test("the top level is sent as null", async () => {
+    const { server, ask } = await start();
+    fireEvent.click(ask.getByRole("radio", { name: "My Files" }));
+    fireEvent.click(ask.getByRole("button", { name: "Restore" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(server.changes.at(-1)[1]).toEqual({ destination_folder_id: null });
+  });
+
+  test("Cancel leaves it in Trash", async () => {
+    const { server, ask } = await start();
+    fireEvent.click(ask.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("plan.pdf")).toBeInTheDocument();
+    expect(server.changes).toHaveLength(1);
+  });
+
+  test("a refused folder keeps the dialog open and says why", async () => {
+    const { server, ask } = await start();
+    server.rows.find((row) => row.id === "d3").trashed_at = trashed;
+    fireEvent.click(ask.getByRole("radio", { name: "My Files / Projects" }));
+    fireEvent.click(ask.getByRole("button", { name: "Restore" }));
+    expect(await ask.findByRole("alert")).toHaveTextContent("Destination folder not found");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
 });
 
 test("a Trash that will not load does not claim to be empty", async () => {

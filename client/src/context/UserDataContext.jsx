@@ -145,8 +145,11 @@ export function UserDataProvider({ children }) {
             : `${failed.length} of ${items.length} items could not be moved to Trash. ${message}`,
         );
       },
-      async restore(item) {
-        await send(`${pathOf(item)}/restore`, { method: "POST" });
+      // Without a folder it goes back where it was. The server answers 409 when that place is in
+      // the trash, and then needs a folder, or null for the top level.
+      async restore(item, folderId) {
+        const body = folderId === undefined ? undefined : { destination_folder_id: folderId };
+        await send(`${pathOf(item)}/restore`, { method: "POST", body });
         await refreshBoth();
       },
     };

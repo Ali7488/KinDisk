@@ -3,7 +3,9 @@ import { folderTree } from "../../utils/files.js";
 import frame from "../dialogs/Dialog.module.css";
 import styles from "./MoveDialog.module.css";
 
-export default function MoveDialog({ file, items, title, onMove, onClose }) {
+const MOVE = { action: "Move", busy: "Moving…", legend: "Move to" };
+
+export default function MoveDialog({ file, items, title, text = MOVE, onMove, onClose }) {
   const dialog = useRef(null),
     cancel = useRef(null);
   // undefined means nothing is chosen yet, because null is the top level.
@@ -43,10 +45,13 @@ export default function MoveDialog({ file, items, title, onMove, onClose }) {
       }}
     >
       <form onSubmit={submit}>
-        <h2 id="move-title">Move {file.name}</h2>
+        <h2 id="move-title">
+          {text.action} {file.name}
+        </h2>
+        {text.note && <p className={styles.note}>{text.note}</p>}
         {hasTarget ? (
           <fieldset className={styles.folders} disabled={pending}>
-            <legend className="sr-only">Move to</legend>
+            <legend className="sr-only">{text.legend}</legend>
             {folders.map((folder) => (
               <label key={folder.id ?? "top"} style={{ "--depth": folder.depth }}>
                 <input
@@ -84,7 +89,7 @@ export default function MoveDialog({ file, items, title, onMove, onClose }) {
             Cancel
           </button>
           <button className="primary-button" disabled={pending || chosen === undefined}>
-            {pending ? "Moving…" : "Move"}
+            {pending ? text.busy : text.action}
           </button>
         </div>
       </form>
