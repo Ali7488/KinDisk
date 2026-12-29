@@ -72,17 +72,19 @@ export default function DemoDataProvider({
     transfers,
     loadContents: nothing,
     loadTrash: nothing,
+    loadStorage: nothing,
+    loadUser: nothing,
     createFolder: async (item) => create("Folder", item),
     createFile: async (item) => create("File", item),
     rename: async (item, name) => edit(item.id, { name }),
-    moveFile: async (file, folderId) => edit(file.id, { parent: folderId }),
+    move: async (item, folderId) => edit(item.id, { parent: folderId }),
     moveToTrash: async (items) =>
       mark(
         items.map((item) => item.id),
         new Date().toISOString(),
       ),
     async restore(item) {
-      mark([item.id], null);
+      mark([...withDescendants(all, [item.id])], null);
       if (item.parent && !resolved.live.some((other) => other.id === item.parent))
         edit(item.id, { parent: null });
     },

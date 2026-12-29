@@ -23,7 +23,7 @@ export default function AccountPanel({ account, contents, storage, onSwitchAccou
         </span>
         <div>
           <p className={styles.name}>{account.username}</p>
-          <p className={styles.role}>{account.role}</p>
+          {account.role && <p className={styles.role}>{account.role}</p>}
         </div>
       </div>
       <div className={styles.actions}>

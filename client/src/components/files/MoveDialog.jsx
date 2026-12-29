@@ -12,7 +12,9 @@ export default function MoveDialog({ file, items, title, text = MOVE, onMove, on
   const [chosen, setChosen] = useState(undefined),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false);
-  const folders = [{ id: null, name: title, path: title, depth: 0 }, ...folderTree(items, title)];
+  // Without the folder being moved, the tree does not reach what is inside it either.
+  const others = items.filter((item) => item.id !== file.id);
+  const folders = [{ id: null, name: title, path: title, depth: 0 }, ...folderTree(others, title)];
   const hasTarget = folders.some((folder) => folder.id !== file.parent);
   useEffect(() => {
     const opener = document.activeElement;

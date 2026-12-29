@@ -53,3 +53,7 @@ export function parseTrash(data) {
     ...data.files.map((file) => ({ ...toFile(file), deletedAt: file.trashed_at })),
   ].sort((a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt));
 }
+
+export function parseStorage(data) {
+  return { used: data.storage_used, total: data.storage_total };
+}

@@ -4,7 +4,7 @@ const json = (status, body) => new Response(JSON.stringify(body), { status });
 
 // Stands in for the API with the server's paths, field names and errors. `reject` maps
 // "METHOD /path" to an error message. `changes` lists what was sent, without the GETs.
-export function fakeServer({ folders = [], files = [], reject = {} } = {}) {
+export function fakeServer({ folders = [], files = [], reject = {}, storage } = {}) {
   const rows = [
     ...folders.map(([id, name, parent = null, trashed_at = null]) => ({
       id,
@@ -49,6 +49,9 @@ export function fakeServer({ folders = [], files = [], reject = {} } = {}) {
           folders: pick("folders", (row) => row.trashed_at).map(toRow),
           files: pick("files", (row) => row.trashed_at).map(toRow),
         });
+      if (path === "/me") return json(200, { user_id: "u1", username: "Mohannad" });
+      if (path === "/storage")
+        return storage ? json(200, storage) : json(500, { status: 500, error: "No storage" });
       const [, kind, id, action] = path.split("/");
       if (!id) {
         const row = {
@@ -67,7 +70,7 @@ export function fakeServer({ folders = [], files = [], reject = {} } = {}) {
       else if (action === "restore") {
         const folder = (id) => rows.find((other) => other.kind === "folders" && other.id === id);
         const target = sent?.destination_folder_id;
-        if (target === undefined && kind === "files") {
+        if (target === undefined) {
           for (let above = folder(row.parent); above; above = folder(above.parent))
             if (above.trashed_at) return json(409, { status: 409, error: "Choose a destination" });
         } else if (target && (!folder(target) || folder(target).trashed_at))
@@ -75,6 +78,7 @@ export function fakeServer({ folders = [], files = [], reject = {} } = {}) {
         else if (target !== undefined) row.parent = target;
         row.trashed_at = null;
       } else if (action === "folder") row.parent = sent.folder_id;
+      else if (action === "parent") row.parent = sent.parent_folder_id;
       else row.name = sent.folder_name ?? sent.file_name;
       return json(200, toRow(row));
     }),

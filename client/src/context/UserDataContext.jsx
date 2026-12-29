@@ -8,18 +8,20 @@ import {
   useState,
 } from "react";
 import { useAuth } from "./AuthContext.jsx";
-import { parseContents, parseTrash } from "../utils/contents.js";
+import { parseContents, parseStorage, parseTrash } from "../utils/contents.js";
 import { request } from "../utils/request.js";
 
 const API = "/api/user";
 const EMPTY = [];
+const NO_NAME = { username: "" };
+const asIs = (data) => data;
 const IDLE = { status: "idle", data: null, error: "" };
 
 // Exported so the demo can provide the same interface from memory.
 // eslint-disable-next-line react-refresh/only-export-components
 export const UserDataContext = createContext(null);
 
-// One list from the API. The ref holds the status between renders: StrictMode runs a page's effect
+// One request to the API. The ref holds the status between renders: StrictMode runs a page's effect
 // twice before the first setState is visible, and the second run has to see "loading".
 function useList(url, parse, send) {
   const [state, setState] = useState(IDLE);
@@ -58,6 +60,7 @@ function useList(url, parse, send) {
 
   const list = useMemo(
     () => ({
+      data: state.data,
       items: state.data ?? EMPTY,
       status: state.status,
       error: state.error,
@@ -101,6 +104,13 @@ export function UserDataProvider({ children }) {
     reset: resetTrash,
   } = useList(`${API}/trash`, parseTrash, send);
 
+  const {
+    list: storage,
+    load: loadStorage,
+    reset: resetStorage,
+  } = useList(`${API}/storage`, parseStorage, send);
+  const { list: me, load: loadUser, reset: resetUser } = useList(`${API}/me`, asIs, send);
+
   // One person's files must not be there for the next one.
   const owner = useRef(null);
   useEffect(() => {
@@ -108,9 +118,11 @@ export function UserDataProvider({ children }) {
     if (owner.current && owner.current !== id) {
       resetContents();
       resetTrash();
+      resetStorage();
+      resetUser();
     }
     owner.current = id;
-  }, [user, resetContents, resetTrash]);
+  }, [user, resetContents, resetTrash, resetStorage, resetUser]);
 
   // Changes reject with the server's message. A failed refetch shows up as the list's own error.
   const actions = useMemo(() => {
@@ -126,9 +138,11 @@ export function UserDataProvider({ children }) {
         await send(pathOf(item), { method: "PATCH", body });
         await refreshContents();
       },
-      async moveFile(file, folderId) {
-        const body = { folder_id: folderId };
-        await send(`${pathOf(file)}/folder`, { method: "PATCH", body });
+      async move(item, folderId) {
+        const folder = item.kind === "Folder";
+        const body = folder ? { parent_folder_id: folderId } : { folder_id: folderId };
+        const path = `${pathOf(item)}/${folder ? "parent" : "folder"}`;
+        await send(path, { method: "PATCH", body });
         await refreshContents();
       },
       async moveToTrash(items) {
@@ -155,20 +169,23 @@ export function UserDataProvider({ children }) {
     };
   }, [send, refreshContents, refreshTrash]);
 
-  // The server has no sharing, storage totals or transfers yet, and no way to create a file or
+  // The server has no sharing or transfers yet, and no way to create a file or
   // delete one for good. `createFile` and `purge` are left out so the pages disable their buttons.
   const value = useMemo(
     () => ({
       contents,
       trash: { ...trash, bytes: null },
       sharedItems: EMPTY,
-      storage: null,
+      storage: storage.data,
+      user: me.data ?? NO_NAME,
       transfers: EMPTY,
       loadContents,
       loadTrash,
+      loadStorage,
+      loadUser,
       ...actions,
     }),
-    [contents, trash, loadContents, loadTrash, actions],
+    [contents, trash, storage, me, loadContents, loadTrash, loadStorage, loadUser, actions],
   );
   return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>;
 }

@@ -28,13 +28,24 @@ function RedirectToLogin({ navigate }) {
 
 function Application() {
   const auth = useAuth();
-  const account = useUser();
-  const { contents, sharedItems, storage, trash, transfers } = useUserData();
+  const signedInUser = useUser();
+  const data = useUserData();
+  const { contents, sharedItems, storage, trash, transfers, loadStorage, loadUser } = data;
+  // Until sign-in exists, the name comes from the API. After that, the session already has it.
+  const account = (auth.user ? null : data.user) ?? signedInUser;
   const [collapsed, setCollapsed] = useState(false);
   const searchInput = useRef(null);
   const { location, navigate, link } = useBrowserLocation(searchInput);
   const files = useFileNavigation({ location, navigate, items: contents.items, sharedItems });
   const { path } = files;
+  const signedIn = auth.status === "signed-in";
+  const needsUser = signedIn && !auth.user;
+  useEffect(() => {
+    if (signedIn) void loadStorage();
+  }, [signedIn, loadStorage]);
+  useEffect(() => {
+    if (needsUser) void loadUser();
+  }, [needsUser, loadUser]);
   const switchAccount = () => navigate("/login");
   const signOut = auth.signOut ?? (() => navigate("/"));
 

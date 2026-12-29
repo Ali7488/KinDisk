@@ -143,13 +143,19 @@ test.each([
   ],
   [
     "moves a file",
-    (d) => d.moveFile(FILE, "d1"),
+    (d) => d.move(FILE, "d1"),
     "PATCH /api/user/files/x1/folder",
     { folder_id: "d1" },
   ],
   [
+    "moves a folder",
+    (d) => d.move(FOLDER, "d2"),
+    "PATCH /api/user/folders/d1/parent",
+    { parent_folder_id: "d2" },
+  ],
+  [
     "moves a file to the top",
-    (d) => d.moveFile(FILE, null),
+    (d) => d.move(FILE, null),
     "PATCH /api/user/files/x1/folder",
     { folder_id: null },
   ],

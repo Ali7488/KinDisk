@@ -43,7 +43,7 @@ export default function FileBrowser({
   onCreateFolder,
   onCreateFile,
   onRename,
-  onMoveFile,
+  onMove,
   onTrash,
   loading = false,
   unavailable = false,
@@ -141,24 +141,25 @@ export default function FileBrowser({
       setNotice(error.message);
     }
   }
-  async function moveFile(file, folderId) {
-    const destination = searchPool.find((item) => item.id === folderId)?.name ?? title;
-    await onMoveFile(file, folderId);
-    setNotice(`Moved ${file.name} to ${destination}.`);
+  async function moveItem(item, folderId) {
+    const destination = searchPool.find((other) => other.id === folderId)?.name ?? title;
+    await onMove(item, folderId);
+    setNotice(`Moved ${item.name} to ${destination}.`);
   }
   async function dropFile(file, folderId) {
     try {
-      await moveFile(file, folderId);
+      await moveItem(file, folderId);
     } catch (error) {
       setNotice(error.message);
     }
   }
   const move = useFileMove(dropFile);
-  // The server can only move files, so folders are places to move to but cannot be moved.
-  const canMove = (item) => Boolean(onMoveFile) && !isShared(item) && item.kind !== "Folder";
+  const canMove = (item) => Boolean(onMove) && !isShared(item);
+  // Folders move with "Move to…". In a drag they are only places to drop on.
   function dragProps(item) {
-    if (canMove(item)) return renaming === item.id ? undefined : move.source(item);
-    return onMoveFile && !isShared(item) ? move.target(item.id) : undefined;
+    if (!canMove(item)) return undefined;
+    if (item.kind === "Folder") return move.target(item.id);
+    return renaming === item.id ? undefined : move.source(item);
   }
   const startRename = (item) => setRenaming(item.id);
   const endRename = (item) => setRenaming((current) => (current === item.id ? null : current));
@@ -314,7 +315,7 @@ export default function FileBrowser({
           file={moving}
           items={items}
           title={title}
-          onMove={moveFile}
+          onMove={moveItem}
           onClose={() => setMoving(null)}
         />
       )}

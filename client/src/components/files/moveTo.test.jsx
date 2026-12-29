@@ -100,11 +100,18 @@ test("Cancel sends nothing and returns to the row", async () => {
   expect(server.changes).toEqual([]);
 });
 
-test("folders have no Move to, because the server cannot move them", async () => {
+test("a folder moves too, but not into itself or a folder inside it", async () => {
   await open("/", "notes.md");
-  fireEvent.contextMenu(row("Projects"));
-  expect(screen.getByRole("menuitem", { name: "Rename" })).toBeInTheDocument();
-  expect(screen.queryByRole("menuitem", { name: "Move to…" })).not.toBeInTheDocument();
+  moveTo("Projects");
+  const names = within(dialog())
+    .getAllByRole("radio")
+    .map((radio) => radio.getAttribute("aria-label"));
+  expect(names).toEqual(["My Files", "My Files / Work"]);
+  expect(folder("My Files")).toBeDisabled();
+  fireEvent.click(folder("My Files / Work"));
+  fireEvent.click(button("Move"));
+  expect(await screen.findByText("Moved Projects to Work.")).toBeInTheDocument();
+  expect(server.changes).toEqual([["PATCH /folders/d1/parent", { parent_folder_id: "d4" }]]);
 });
 
 test("with no folders there is nowhere to move to", async () => {

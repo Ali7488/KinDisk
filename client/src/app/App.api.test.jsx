@@ -26,12 +26,15 @@ test.each([
   ["/file/x1", ["GET /contents"]],
   ["/trash", ["GET /contents", "GET /trash"]],
   ["/group-settings", []],
-])("%s asks for its own data once", async (path, expected) => {
-  const server = fakeServer({ files: [["x1", "a.md"]] });
-  open(path);
-  await waitFor(() => expect(screen.queryByText(/^Loading/)).not.toBeInTheDocument());
-  expect(server.requests).toEqual(expected);
-});
+])(
+  "%s asks for its own data once, and every page for the storage and user",
+  async (path, expected) => {
+    const server = fakeServer({ files: [["x1", "a.md"]] });
+    open(path);
+    await waitFor(() => expect(screen.queryByText(/^Loading/)).not.toBeInTheDocument());
+    expect(server.requests.toSorted()).toEqual([...expected, "GET /me", "GET /storage"].toSorted());
+  },
+);
 
 test("no files are requested before the user is signed in", () => {
   const server = fakeServer();
@@ -102,6 +105,39 @@ test("Trash lists what the server has, without sizes, and only offers Restore", 
   click("Restore Taxes");
   expect(await screen.findByRole("alert")).toHaveTextContent("Folder not found");
   await waitFor(() => expect(screen.getByRole("button", { name: "Restore Taxes" })).toBeEnabled());
+});
+
+test("the storage and the name come from the server", async () => {
+  fakeServer({ storage: { storage_used: 6116750, storage_total: 95e9 } });
+  open("/settings");
+  const profile = screen.getByRole("region", { name: "Account" });
+  expect(profile).not.toHaveTextContent("demo");
+  await waitFor(() => expect(profile).toHaveTextContent("Mohannad"));
+  expect(profile).toHaveTextContent("6.1 MB of 95 GB");
+  expect(screen.getByRole("meter", { name: "Storage used" })).toBeInTheDocument();
+  expect(profile).not.toHaveTextContent("Administrator");
+});
+
+test("a folder whose parent is in Trash asks for a folder too", async () => {
+  const trashed = "2026-12-20T12:00:00Z";
+  const server = fakeServer({
+    folders: [
+      ["d1", "Taxes", null, trashed],
+      ["d2", "2026", "d1", trashed],
+      ["d3", "Projects"],
+    ],
+  });
+  open("/trash");
+  await screen.findByText("2026");
+  click("Restore 2026");
+  const ask = within(await screen.findByRole("dialog", { name: "Restore 2026" }));
+  fireEvent.click(ask.getByRole("radio", { name: "My Files / Projects" }));
+  fireEvent.click(ask.getByRole("button", { name: "Restore" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(server.changes).toEqual([
+    ["POST /folders/d2/restore", undefined],
+    ["POST /folders/d2/restore", { destination_folder_id: "d3" }],
+  ]);
 });
 
 describe("restoring a file whose folder is in Trash", () => {

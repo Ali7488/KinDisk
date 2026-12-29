@@ -12,7 +12,7 @@ export default function MyFilesPage(browser) {
     createFolder,
     createFile,
     rename,
-    moveFile,
+    move,
     moveToTrash,
   } = useUserData();
   const { items, loading, error } = contents;
@@ -36,7 +36,7 @@ export default function MyFilesPage(browser) {
         onCreateFolder={createFolder}
         onCreateFile={createFile}
         onRename={rename}
-        onMoveFile={moveFile}
+        onMove={move}
         onTrash={moveToTrash}
       />
     </>
