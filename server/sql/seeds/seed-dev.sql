@@ -17,12 +17,12 @@ INSERT INTO public.users (
     user_id,
     username,
     password_hash,
-    quota_override_bytes
+    quota_bytes
 )
 VALUES
-    ('11111111-1111-4111-8111-111111111111', 'Mohannad', '!LOCAL_DEV_LOGIN_DISABLED!', NULL),
+    ('11111111-1111-4111-8111-111111111111', 'Mohannad', '!LOCAL_DEV_LOGIN_DISABLED!', 95000000000),
     (DEFAULT, 'Alice',  '!LOCAL_DEV_LOGIN_DISABLED!', 110000000000),
-    (DEFAULT, 'Bob',  '!LOCAL_DEV_LOGIN_DISABLED!', NULL);
+    (DEFAULT, 'Bob',  '!LOCAL_DEV_LOGIN_DISABLED!', 95000000000);
 
 
 -- ============================================================

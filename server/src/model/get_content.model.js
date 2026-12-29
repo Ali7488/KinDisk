@@ -23,12 +23,16 @@ export const getUserFiles = async (userId, db = getPool()) => {
 
 // Trashed files are counted too, since they still take up space
 export const getUserStorage = async (userId, db = getPool()) => {
-  const sql = `SELECT COALESCE(SUM(size_bytes), 0) AS bytes_used
-               FROM public.files
-               WHERE owner_id = $1;`;
+  const sql = `SELECT users.quota_bytes AS storage_total,
+               (SELECT COALESCE(SUM(files.size_bytes), 0)
+                FROM public.files AS files
+                WHERE files.owner_id = $1) AS storage_used
+               FROM public.users AS users
+               WHERE users.user_id = $1;`;
 
   const result = await db.query(sql, [userId]);
+  const { storage_used, storage_total } = result.rows[0];
 
-  // pg returns SUM as a string
-  return Number(result.rows[0].bytes_used);
+  // pg returns BIGINT and SUM as strings
+  return { storage_used: Number(storage_used), storage_total: Number(storage_total) };
 };

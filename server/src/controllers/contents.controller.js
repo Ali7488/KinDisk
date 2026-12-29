@@ -13,10 +13,8 @@ export const trashedContentHandler = async (req, res) => {
   res.status(200).json(userTrash);
 };
 
-const BYTES_PER_GB = 1_000_000_000;
-
 export const storageHandler = async (req, res) => {
-  const bytesUsed = await getUserStorage(req.user.user_id);
+  const userStorage = await getUserStorage(req.user.user_id);
 
-  res.status(200).json({ used_gb: bytesUsed / BYTES_PER_GB });
+  res.status(200).json(userStorage);
 };
