@@ -72,7 +72,7 @@ test("a refused move to Trash keeps the row and says why", async () => {
   expect(screen.getByText("a.md")).toBeInTheDocument();
 });
 
-test("Trash lists what the server has, without sizes, and only offers Restore", async () => {
+test("Trash lists what the server has, with file sizes, and only offers Restore", async () => {
   const days = (count) => new Date(Date.now() - count * 86400000).toISOString();
   const server = fakeServer({
     folders: [
@@ -88,9 +88,10 @@ test("Trash lists what the server has, without sizes, and only offers Restore", 
   const row = await screen.findByRole("row", { name: /plan.pdf/ });
   expect(row).toHaveTextContent("My Files / Projects");
   expect(row).toHaveTextContent("2 days ago");
-  expect(row.querySelector(".size-column")).toHaveTextContent("—");
+  expect(row.querySelector(".size-column")).toHaveTextContent("10 B");
   expect(screen.getByRole("row", { name: /lost.pdf/ })).not.toHaveTextContent("My Files");
-  expect(screen.getByRole("row", { name: /Taxes/ })).toBeInTheDocument();
+  const folder = screen.getByRole("row", { name: /Taxes/ });
+  expect(folder.querySelector(".size-column")).toHaveTextContent("—");
   expect(screen.queryByText(/deleted forever after/)).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Empty Trash" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Delete plan.pdf forever" })).toBeDisabled();

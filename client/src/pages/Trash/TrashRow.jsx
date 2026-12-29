@@ -27,7 +27,7 @@ export default function TrashRow({ item, path, onRestore, onDelete }) {
           </div>
         </div>
       </td>
-      <td className="size-column">{formatBytes(item.bytes)}</td>
+      <td className="size-column">{formatBytes(item.bytes ?? item.sizeBytes)}</td>
       <td className="modified-column">
         {item.daysLeft == null
           ? formatTimestamp(item.deletedAt, {

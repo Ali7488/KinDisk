@@ -28,7 +28,8 @@ export const moveFolderToTrash = async (folderId, userId, db = getPool()) => {
 
 export const getTrashedContent = async (userId, db = getPool()) => {
   const fileQuery = `
-    SELECT file_id, original_name AS file_name, folder_id AS files_parent, trashed_at
+    SELECT file_id, original_name AS file_name, folder_id AS files_parent,
+           size_bytes AS storage_used, trashed_at
     FROM Files
     WHERE owner_id = $1 AND trashed_at IS NOT NULL;
   `;
