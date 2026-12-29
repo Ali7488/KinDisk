@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { Buffer } from "node:buffer";
 import { expect, test } from "vitest";
 function read(relative) {
   return readFileSync(new URL(relative, import.meta.url));
 }
-test("official font assets and embedded bytes match pinned SHA-256 evidence", () => {
+test("official font assets match pinned SHA-256 evidence", () => {
   const manifest = JSON.parse(read("../../FONT-ASSETS.json"));
   for (const [name, sha] of Object.entries(manifest.files)) {
     expect(
@@ -15,16 +14,12 @@ test("official font assets and embedded bytes match pinned SHA-256 evidence", ()
     ).toBe(sha);
   }
   const css = read("../styles/fonts.css").toString();
-  const encoded = [...css.matchAll(/base64,([A-Za-z0-9+/=]+)/g)].map((match) =>
-    Buffer.from(match[1], "base64"),
-  );
-  expect(encoded).toHaveLength(3);
-  for (const [index, name] of [
+  const used = [...css.matchAll(/url\("\.\.\/\.\.\/fonts\/ibm-plex-sans\/([^"]+)"\)/g)];
+  expect(used.map((match) => match[1])).toEqual([
     "IBMPlexSans-Regular.woff2",
     "IBMPlexSans-Medium.woff2",
     "IBMPlexSans-SemiBold.woff2",
-  ].entries())
-    expect(encoded[index].equals(read(`../../fonts/ibm-plex-sans/${name}`))).toBe(true);
+  ]);
 });
 test("redistributed runtime notices are byte-for-byte copies of exact installed notices", () => {
   for (const [packageName, notice, copy] of [
