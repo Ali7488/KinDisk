@@ -26,6 +26,9 @@ test("redistributed runtime notices are byte-for-byte copies of exact installed 
     ["react", "LICENSE", "react-LICENSE.txt"],
     ["react-dom", "LICENSE", "react-dom-LICENSE.txt"],
     ["scheduler", "LICENSE", "scheduler-LICENSE.txt"],
+    ["react-router", "LICENSE.md", "react-router-LICENSE.md"],
+    ["@remix-run/route-pattern", "LICENSE", "route-pattern-LICENSE.txt"],
+    ["cookie-es", "LICENSE", "cookie-es-LICENSE.txt"],
     ["vite", "LICENSE.md", "vite-LICENSE.md"],
     ["rolldown", "LICENSE", "rolldown-LICENSE.txt"],
     ["rolldown", "THIRD-PARTY-LICENSE", "rolldown-THIRD-PARTY-LICENSE.txt"],
@@ -43,7 +46,7 @@ test("redistributed runtime notices are byte-for-byte copies of exact installed 
 });
 test("unused Fontsource dependencies are absent from the final client manifest", () => {
   const manifest = JSON.parse(read("../../package.json"));
-  expect(Object.keys(manifest.dependencies)).toEqual(["react", "react-dom"]);
+  expect(Object.keys(manifest.dependencies)).toEqual(["react", "react-dom", "react-router"]);
 });
 test("the copied Phosphor glyphs ship with their license", () => {
   expect(read("../../public/notices/phosphor-LICENSE.txt").toString()).toMatch(

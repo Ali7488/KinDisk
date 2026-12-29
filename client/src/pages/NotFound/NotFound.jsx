@@ -1,32 +1,35 @@
 import { useEffect } from "react";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../../context/AuthContext.jsx";
 import styles from "./NotFound.module.css";
-export default function NotFound({ authState = "pending", navigate, link, delay = 2000 }) {
-  const target = authState === "signed-in" ? "/" : authState === "signed-out" ? "/login" : null;
+
+const DELAY = 2000;
+
+export default function NotFound() {
+  const navigate = useNavigate();
+  const { status } = useAuth();
+  const target = status === "signed-in" ? "/" : status === "signed-out" ? "/login" : null;
   useEffect(() => {
     if (!target) return;
-    const timer = setTimeout(() => navigate(target, { replace: true }), delay);
+    const timer = setTimeout(() => navigate(target, { replace: true }), DELAY);
     return () => clearTimeout(timer);
-  }, [target, navigate, delay]);
+  }, [target, navigate]);
   return (
     <>
       <h1>Page not found</h1>
       <div className={styles.actions}>
         {target ? (
-          <a className="secondary-button" href={target} onClick={(event) => link(event, target)}>
+          <Link className="secondary-button" to={target}>
             Go to {target === "/" ? "your files" : "sign in"}
-          </a>
+          </Link>
         ) : (
           <>
-            <a className="secondary-button" href="/" onClick={(event) => link(event, "/")}>
+            <Link className="secondary-button" to="/">
               Go to files
-            </a>
-            <a
-              className="secondary-button"
-              href="/login"
-              onClick={(event) => link(event, "/login")}
-            >
+            </Link>
+            <Link className="secondary-button" to="/login">
               Sign in
-            </a>
+            </Link>
           </>
         )}
       </div>

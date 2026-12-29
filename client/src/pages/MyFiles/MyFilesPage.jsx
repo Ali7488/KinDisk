@@ -1,10 +1,12 @@
 import { useEffect } from "react";
+import { useFileNavigation } from "../../app/useFileNavigation.js";
 import FileBrowser from "../../components/files/FileBrowser.jsx";
 import { useUserData } from "../../context/UserDataContext.jsx";
 import { searchableItems } from "../../utils/files.js";
 import styles from "./MyFilesPage.module.css";
 
-export default function MyFilesPage(browser) {
+export default function MyFilesPage() {
+  const { folderId, search, changeLocation, openFile } = useFileNavigation();
   const {
     contents,
     sharedItems,
@@ -27,7 +29,10 @@ export default function MyFilesPage(browser) {
         </p>
       )}
       <FileBrowser
-        {...browser}
+        folderId={folderId}
+        search={search}
+        onLocationChange={changeLocation}
+        onOpenFile={openFile}
         items={items}
         searchPool={searchableItems(items, sharedItems)}
         title="My Files"

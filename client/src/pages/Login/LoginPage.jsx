@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import Brand from "../../components/brand/Brand.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import styles from "./LoginPage.module.css";
 
-export default function LoginPage({ onBrowseFiles, onSignedIn }) {
+export default function LoginPage() {
+  const navigate = useNavigate();
   const { signIn, error: sessionError } = useAuth();
   const [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
@@ -18,7 +20,7 @@ export default function LoginPage({ onBrowseFiles, onSignedIn }) {
     setPending(true);
     try {
       await signIn({ username, password });
-      onSignedIn();
+      navigate("/", { replace: true });
     } catch (caught) {
       setError(caught.message);
       setPassword("");
@@ -66,9 +68,9 @@ export default function LoginPage({ onBrowseFiles, onSignedIn }) {
               {pending ? "Signing in…" : "Sign in"}
             </button>
           </form>
-          <a className={`secondary-button ${styles.back}`} href="/" onClick={onBrowseFiles}>
+          <Link className={`secondary-button ${styles.back}`} to="/">
             Back to files
-          </a>
+          </Link>
         </div>
       </main>
     </div>

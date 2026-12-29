@@ -5,9 +5,8 @@ import NavLink from "./NavLink.jsx";
 import { accountPage, pages, trashPage } from "../../app/pages.js";
 import styles from "./Sidebar.module.css";
 
-export default function Sidebar({ path, link, collapsed, onToggle, storage, trashBytes }) {
+export default function Sidebar({ collapsed, onToggle, storage, trashBytes }) {
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
-  const shared = { path, link, collapsed };
   return (
     <aside className={styles.rail} aria-label="Workspace">
       <div className="rail-head">
@@ -26,12 +25,12 @@ export default function Sidebar({ path, link, collapsed, onToggle, storage, tras
       <div className={styles.scroll}>
         <nav aria-label="Main navigation">
           {pages.map((page) => (
-            <NavLink key={page[0]} page={page} {...shared} />
+            <NavLink key={page[0]} page={page} collapsed={collapsed} />
           ))}
         </nav>
         <div className={styles.foot}>
-          <NavLink page={trashPage} danger {...shared} />
-          <NavLink page={accountPage} {...shared} />
+          <NavLink page={trashPage} collapsed={collapsed} danger />
+          <NavLink page={accountPage} collapsed={collapsed} />
         </div>
         <StorageMeter
           used={storage?.used ?? null}

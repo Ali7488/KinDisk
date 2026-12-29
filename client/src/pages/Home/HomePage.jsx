@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router";
+import { useFileNavigation } from "../../app/useFileNavigation.js";
 import FileGlyph from "../../components/icons/FileGlyph.jsx";
 import Spinner from "../../components/feedback/Spinner.jsx";
 import { useUserData } from "../../context/UserDataContext.jsx";
@@ -8,7 +10,9 @@ import { formatTimestamp } from "../../utils/format.js";
 import { recentItems } from "./utils.js";
 import styles from "./HomePage.module.css";
 
-export default function HomePage({ onOpenFile, onOpenFolder, onAddFiles }) {
+export default function HomePage() {
+  const navigate = useNavigate();
+  const { openFile, changeLocation } = useFileNavigation();
   const { preferences } = useUserPreferences();
   const { contents, loadContents } = useUserData();
   const { items, loading, error } = contents;
@@ -33,7 +37,7 @@ export default function HomePage({ onOpenFile, onOpenFolder, onAddFiles }) {
         !error && (
           <div className={styles.none}>
             <h3>No Recent Files</h3>
-            <button type="button" className="primary-button" onClick={onAddFiles}>
+            <button type="button" className="primary-button" onClick={() => navigate("/")}>
               Add your first files
             </button>
           </div>
@@ -47,7 +51,9 @@ export default function HomePage({ onOpenFile, onOpenFolder, onAddFiles }) {
                 className={styles.card}
                 title={item.name}
                 onClick={() =>
-                  item.kind === "Folder" ? onOpenFolder(item.id) : onOpenFile(item.id, order)
+                  item.kind === "Folder"
+                    ? changeLocation({ folder: item.id })
+                    : openFile(item.id, order)
                 }
               >
                 <FileGlyph type={fileType(item)} empty={!filled.has(item.id)} />

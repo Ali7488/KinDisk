@@ -4,7 +4,6 @@ import App from "../demo/InMemoryApp.jsx";
 import StorageMeter from "../components/storage/StorageMeter.jsx";
 import TransferPanel from "../components/transfers/TransferPanel.jsx";
 import Spinner from "../components/feedback/Spinner.jsx";
-import NotFound from "../pages/NotFound/NotFound.jsx";
 const ITEMS = [
   { id: "a", name: "Projects", parent: null, kind: "Folder" },
   { id: "b", name: "Elsewhere", parent: null, kind: "Folder" },
@@ -191,18 +190,23 @@ test("capacity reports over-quota actual values without overflowing the meter", 
   expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "100");
   expect(screen.getByText("30 B over capacity")).toBeInTheDocument();
 });
-test("not-found waits for supplied auth then replaces history with the appropriate target", () => {
+test("not-found waits for auth, then replaces the address with the right page", () => {
   vi.useFakeTimers();
-  const navigate = vi.fn();
-  const { rerender } = render(<NotFound navigate={navigate} link={() => {}} authState="pending" />);
-  vi.advanceTimersByTime(5000);
-  expect(navigate).not.toHaveBeenCalled();
-  rerender(<NotFound navigate={navigate} link={() => {}} authState="signed-out" />);
-  vi.advanceTimersByTime(2000);
-  expect(navigate).toHaveBeenCalledWith("/login", { replace: true });
-  rerender(<NotFound navigate={navigate} link={() => {}} authState="signed-in" />);
-  vi.advanceTimersByTime(2000);
-  expect(navigate).toHaveBeenCalledWith("/", { replace: true });
+  window.history.replaceState(null, "", "/nowhere");
+  const length = window.history.length;
+  const wait = (time) => act(() => vi.advanceTimersByTime(time));
+  const { rerender } = render(<App />);
+  wait(5000);
+  expect(window.location.pathname).toBe("/nowhere");
+  rerender(<App authState="signed-out" />);
+  wait(2000);
+  expect(window.location.pathname).toBe("/login");
+  cleanup();
+  window.history.replaceState(null, "", "/nowhere");
+  render(<App authState="signed-in" />);
+  wait(2000);
+  expect(window.location.pathname).toBe("/");
+  expect(window.history.length).toBe(length);
 });
 test("a failed load never claims the drive is empty", () => {
   render(<App authState="signed-in" error="Request failed (HTTP 500)." />);

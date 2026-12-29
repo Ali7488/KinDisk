@@ -8,11 +8,11 @@ import { fileType, findFile } from "../../utils/files.js";
 import { neighbours } from "./utils.js";
 import styles from "./FileViewer.module.css";
 
-export default function FileViewer({ fileId, onShow, onClose }) {
+export default function FileViewer({ fileId, order, onShow, onClose }) {
   const { contents, sharedItems, loadContents } = useUserData();
   const items = [...contents.items, ...sharedItems];
   const item = findFile(items, fileId);
-  const { previous, next } = neighbours(item, items, window.history.state?.order);
+  const { previous, next } = neighbours(item, items, order);
   const dialog = useRef(null);
   useEffect(() => {
     void loadContents();

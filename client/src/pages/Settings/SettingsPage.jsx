@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useAccount } from "../../app/useAccount.js";
 import AccountPanel from "./AccountPanel.jsx";
 import AvatarPicker from "./AvatarPicker.jsx";
 import Setting from "./Setting.jsx";
@@ -6,7 +7,8 @@ import { useUserData } from "../../context/UserDataContext.jsx";
 import { useUserPreferences } from "../../context/UserPreferences.jsx";
 import styles from "./SettingsPage.module.css";
 
-export default function SettingsPage({ account, onSwitchAccount, onSignOut }) {
+export default function SettingsPage() {
+  const { account, switchAccount, signOut } = useAccount();
   const { preferences, update } = useUserPreferences();
   const { contents, storage, loadContents } = useUserData();
   useEffect(() => {
@@ -20,8 +22,8 @@ export default function SettingsPage({ account, onSwitchAccount, onSignOut }) {
           account={account}
           contents={contents}
           storage={storage}
-          onSwitchAccount={onSwitchAccount}
-          onSignOut={onSignOut}
+          onSwitchAccount={switchAccount}
+          onSignOut={signOut}
         />
         <AvatarPicker account={account} />
         <div className={styles.list}>

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import Icon from "../icons/Icon.jsx";
 import AccountMenu from "../menus/AccountMenu.jsx";
 import Avatar from "../avatar/Avatar.jsx";
@@ -8,10 +9,10 @@ export default function TopBar({
   search,
   onSearch,
   account,
-  navigate,
   onSwitchUser,
   onSignOut,
 }) {
+  const navigate = useNavigate();
   const userActions = [
     { id: "switch", label: "Switch user", run: onSwitchUser },
     { id: "settings", label: "Settings", run: () => navigate("/settings") },
