@@ -1,6 +1,6 @@
 import { getPool } from "../config/db.js";
 
-export const moveFileToTrash = async (fileId, userId) => {
+export const moveFileToTrash = async (fileId, userId, db = getPool()) => {
   const query = `
     UPDATE Files
     SET trashed_at = NOW()
@@ -8,12 +8,12 @@ export const moveFileToTrash = async (fileId, userId) => {
     RETURNING file_id, trashed_at;
   `;
 
-  const result = await getPool().query(query, [fileId, userId]);
+  const result = await db.query(query, [fileId, userId]);
 
   return result.rows[0];
 };
 
-export const moveFolderToTrash = async (folderId, userId) => {
+export const moveFolderToTrash = async (folderId, userId, db = getPool()) => {
   const query = `
     UPDATE Folders
     SET trashed_at = NOW()
@@ -21,12 +21,12 @@ export const moveFolderToTrash = async (folderId, userId) => {
     RETURNING folder_id, trashed_at;
   `;
 
-  const result = await getPool().query(query, [folderId, userId]);
+  const result = await db.query(query, [folderId, userId]);
 
   return result.rows[0];
 };
 
-export const getTrashedContent = async (userId) => {
+export const getTrashedContent = async (userId, db = getPool()) => {
   const fileQuery = `
     SELECT file_id, original_name AS file_name, folder_id AS files_parent, trashed_at
     FROM Files
@@ -39,16 +39,15 @@ export const getTrashedContent = async (userId) => {
     WHERE owner_id = $1 AND trashed_at IS NOT NULL;
   `;
 
-  const pool = getPool();
   const [folders, files] = await Promise.all([
-    pool.query(folderQuery, [userId]),
-    pool.query(fileQuery, [userId]),
+    db.query(folderQuery, [userId]),
+    db.query(fileQuery, [userId]),
   ]);
 
   return { folders: folders.rows, files: files.rows };
 };
 
-export const restoreFile = async (fileId, userId) => {
+export const restoreFile = async (fileId, userId, db = getPool()) => {
   const query = `
     UPDATE Files
     SET trashed_at = NULL
@@ -56,12 +55,12 @@ export const restoreFile = async (fileId, userId) => {
     RETURNING file_id, trashed_at;
   `;
 
-  const result = await getPool().query(query, [fileId, userId]);
+  const result = await db.query(query, [fileId, userId]);
 
   return result.rows[0];
 };
 
-export const restoreFolder = async (folderId, userId) => {
+export const restoreFolder = async (folderId, userId, db = getPool()) => {
   const query = `
     UPDATE Folders
     SET trashed_at = NULL
@@ -69,7 +68,7 @@ export const restoreFolder = async (folderId, userId) => {
     RETURNING folder_id, trashed_at;
   `;
 
-  const result = await getPool().query(query, [folderId, userId]);
+  const result = await db.query(query, [folderId, userId]);
 
   return result.rows[0];
 };

@@ -1,6 +1,6 @@
 import { getPool } from "../config/db.js";
 
-export const renameFile = async (fileName, fileId, userId) => {
+export const renameFile = async (fileName, fileId, userId, db = getPool()) => {
   const query = `
     UPDATE public.files
     SET original_name = $1
@@ -8,12 +8,12 @@ export const renameFile = async (fileName, fileId, userId) => {
     RETURNING file_id, original_name AS file_name, folder_id AS files_parent;
   `;
 
-  const result = await getPool().query(query, [fileName, fileId, userId]);
+  const result = await db.query(query, [fileName, fileId, userId]);
 
   return result.rows[0];
 };
 
-export const moveFile = async (folderId, fileId, userId) => {
+export const moveFile = async (folderId, fileId, userId, db = getPool()) => {
   const query = `
     UPDATE public.files
     SET folder_id = $1
@@ -22,7 +22,7 @@ export const moveFile = async (folderId, fileId, userId) => {
 
   `;
 
-  const result = await getPool().query(query, [folderId, fileId, userId]);
+  const result = await db.query(query, [folderId, fileId, userId]);
 
   return result.rows[0];
 };

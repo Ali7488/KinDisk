@@ -1,6 +1,6 @@
 import { getPool } from "../config/db.js";
 
-export const createFolder = async (folderName, userId, parentFolder) => {
+export const createFolder = async (folderName, userId, parentFolder, db = getPool()) => {
   const query = `
     INSERT INTO public.folders (
       owner_id,
@@ -10,12 +10,12 @@ export const createFolder = async (folderName, userId, parentFolder) => {
      RETURNING folder_id, folder_name, parent_folder_id;
   `;
 
-  const result = await getPool().query(query, [userId, parentFolder, folderName]);
+  const result = await db.query(query, [userId, parentFolder, folderName]);
 
   return result.rows[0];
 };
 
-export const renameFolder = async (folderName, folderId, userId) => {
+export const renameFolder = async (folderName, folderId, userId, db = getPool()) => {
   const query = `
     UPDATE public.folders
     SET folder_name = $1
@@ -23,7 +23,7 @@ export const renameFolder = async (folderName, folderId, userId) => {
     RETURNING folder_id, folder_name, parent_folder_id;
   `;
 
-  const result = await getPool().query(query, [folderName, folderId, userId]);
+  const result = await db.query(query, [folderName, folderId, userId]);
 
   return result.rows[0];
 };
