@@ -5,9 +5,11 @@ import {
   handleFileRestore,
   handleFileTrash,
 } from "../controllers/files.controller.js";
+import { validate } from "../middleware/validate.js";
+import { fileMoveSchema, fileRenameSchema, fileRestoreSchema } from "../schemas/files.schema.js";
 
 export const fileRouter = Router();
-fileRouter.patch("/:fileId", handleFileRename);
-fileRouter.patch("/:fileId/folder", handleFileMove);
+fileRouter.patch("/:fileId", validate(fileRenameSchema), handleFileRename);
+fileRouter.patch("/:fileId/folder", validate(fileMoveSchema), handleFileMove);
 fileRouter.post("/:fileId/trash", handleFileTrash);
-fileRouter.post("/:fileId/restore", handleFileRestore);
+fileRouter.post("/:fileId/restore", validate(fileRestoreSchema), handleFileRestore);

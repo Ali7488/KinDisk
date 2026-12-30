@@ -1,14 +1,15 @@
 import z from "zod";
+import { name } from "./name.schema.js";
 
 export const fileMoveSchema = z.object({
   folder_id: z.uuid().nullable(),
 });
 
 export const fileRenameSchema = z.object({
-  file_name: z.string().trim().min(1, "Name cannot be empty"),
+  file_name: name,
 });
 
-export const folderRestoreSchema = z
+export const fileRestoreSchema = z
   .object({
     destination_folder_id: z.uuid().nullable().optional(),
   })

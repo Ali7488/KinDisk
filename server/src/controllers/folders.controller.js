@@ -18,7 +18,7 @@ import { HttpError } from "../utils/httpError.js";
 import { logger } from "../utils/logger.js";
 
 export const handleFolderCreation = async (req, res) => {
-  const { folder_name, parent_folder_id = null } = req.body;
+  const { folder_name, parent_folder_id } = req.body;
 
   await checkDestination(parent_folder_id, req.user.user_id);
 
