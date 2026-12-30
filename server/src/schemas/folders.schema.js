@@ -13,6 +13,8 @@ export const folderRenameSchema = z.object({
   folder_name: z.string().trim().min(1, "Name cannot be empty"),
 });
 
-export const folderRestoreSchema = z.object({
-  destination_folder_id: z.uuid().nullable().optional(),
-});
+export const folderRestoreSchema = z
+  .object({
+    destination_folder_id: z.uuid().nullable().optional(),
+  })
+  .optional();
