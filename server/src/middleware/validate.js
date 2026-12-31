@@ -1,3 +1,4 @@
+import z from "zod";
 import { HttpError } from "../utils/httpError.js";
 
 export const validate = (schema) => (req, _res, next) => {
@@ -9,5 +10,14 @@ export const validate = (schema) => (req, _res, next) => {
   }
 
   req.body = result.data;
+  next();
+};
+
+export const validateId = (_req, _res, next, value) => {
+  const result = z.uuid("Param must be a valid UUID").safeParse(value);
+
+  if (!result.success) {
+    throw new HttpError(400, result.error.issues[0].message);
+  }
   next();
 };
