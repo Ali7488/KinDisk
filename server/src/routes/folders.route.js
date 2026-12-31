@@ -6,7 +6,7 @@ import {
   handleFolderRestore,
   handleFolderTrash,
 } from "../controllers/folders.controller.js";
-import { validate } from "../middleware/validate.js";
+import { validate, validateId } from "../middleware/validate.js";
 import {
   folderCreationSchema,
   folderMoveSchema,
@@ -15,6 +15,7 @@ import {
 } from "../schemas/folders.schema.js";
 
 export const folderRouter = Router();
+folderRouter.param("folderId", validateId);
 folderRouter.post("/", validate(folderCreationSchema), handleFolderCreation);
 folderRouter.patch("/:folderId", validate(folderRenameSchema), handleFolderRename);
 folderRouter.patch("/:folderId/parent", validate(folderMoveSchema), handleFolderMove);
